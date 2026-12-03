@@ -315,7 +315,6 @@ float TreeNode::getSplitScoreMultiObj(
     float *penalty_factor_out
 ) {
     if (penalty_factor_out != nullptr) *penalty_factor_out = 1.0f;
-    // Check for duplicate splits along the path
     bool is_numeric = split_candidate.categorical_value == nullptr;
     if (this->depth > 0) {
         if (is_numeric) {
@@ -350,10 +349,8 @@ float TreeNode::getSplitScoreMultiObj(
 
     int left_count = 0, right_count = 0;
 
-    // Per-objective gradient sums: [n_objs * n_cols]
     float *left_sum = new float[n_objs * n_cols];
     float *right_sum = new float[n_objs * n_cols];
-    // Per-label counts for impurity penalty: [n_objs] left + [n_objs] right
     float *label_left = new float[n_objs];
     float *label_right = new float[n_objs];
 
@@ -366,7 +363,6 @@ float TreeNode::getSplitScoreMultiObj(
         }
     }
 
-    // Accumulate per-objective gradient sums and label counts
     for (int n = 0; n < this->n_samples; ++n) {
         int sample_idx = _sample_indices[n];
         int lbl = (obj_labels != nullptr) ? static_cast<int>(obj_labels[sample_idx]) : 0;
@@ -413,8 +409,6 @@ float TreeNode::getSplitScoreMultiObj(
 
     if (split_score_func == L2) {
         if (constrained) {
-            // Pool objective 0 (as split_score_l2_cuda does): convert to means,
-            // pool violating outputs, and convert back to sums.
             float *l0 = new float[n_cols];
             float *r0 = new float[n_cols];
             for (int d = 0; d < n_cols; ++d) {
@@ -430,7 +424,6 @@ float TreeNode::getSplitScoreMultiObj(
             delete[] l0;
             delete[] r0;
         }
-        // L2 gain: Σ_k (||left_sum_k||^2/N_L + ||right_sum_k||^2/N_R) * density_k * λ_k
         for (int k = 0; k < n_objs; ++k) {
             float l_sq = 0.0f, r_sq = 0.0f;
             for (int d = 0; d < n_cols; ++d) {
@@ -442,8 +435,6 @@ float TreeNode::getSplitScoreMultiObj(
             total_gain += (l_gain + r_gain) * node_densities[k] * lambda_objs[k];
         }
     } else {
-        // Cosine gain: need dot products with means
-        // Compute means first
         float *left_mean = new float[n_objs * n_cols];
         float *right_mean = new float[n_objs * n_cols];
         for (int k = 0; k < n_objs; ++k) {
@@ -452,15 +443,10 @@ float TreeNode::getSplitScoreMultiObj(
                 right_mean[k * n_cols + d] = (right_count > 0) ? right_sum[k * n_cols + d] / right_count_f : 0.0f;
             }
         }
-        // Pool objective 0 before the dot products so numerator and denominator
-        // describe the same child vectors (as splitScoreCosineWithConstraint).
         if (constrained)
             pool_constrained_means(left_mean, right_mean, n_cols, left_count_f, right_count_f,
                                    global_feature_idx, mono_constraints, n_mono_constraints);
 
-        // sum_i g_i . mean = (sum_i g_i) . mean, since the mean is the same for
-        // every sample in a child (also after constraint pooling: the sums are
-        // the raw ones). This replaces a second pass over the samples.
         float *l_dot_sum = new float[n_objs];
         float *r_dot_sum = new float[n_objs];
         for (int k = 0; k < n_objs; ++k) {
@@ -493,7 +479,6 @@ float TreeNode::getSplitScoreMultiObj(
         delete[] r_dot_sum;
     }
 
-    // Label-impurity penalty
     if (obj_labels != nullptr && this->conflict_rho > 1e-6f) {
         float lc = 0.0f, rc = 0.0f, l_sq_cnt = 0.0f, r_sq_cnt = 0.0f, p_sq_cnt = 0.0f;
         for (int k = 0; k < n_objs; ++k) {
@@ -520,11 +505,8 @@ float TreeNode::getSplitScoreMultiObj(
         if (penalty > 1.0f) penalty = 1.0f;
 
         if (penalty_factor_out != nullptr) {
-            // Caller applies the factor to its net score (greedy subtracts the
-            // parent first, as the CUDA path does).
             *penalty_factor_out = 1.0f - penalty;
         } else if (total_gain > 0.0f) {
-            // Only shrink positive gains: a negative gain times 0 is -0.0.
             total_gain *= (1.0f - penalty);
         }
     }

@@ -151,8 +151,6 @@ void Predictor::predict_cpu(dataSet *dataset, float *preds, const ensembleData *
         omp_set_num_threads(n_tree_threads);
         #pragma omp parallel
         {
-            // Partition by the team actually granted, which may be smaller
-            // than requested; buffers are indexed by thread_id < team size.
             int thread_id = omp_get_thread_num();
             int team_size = omp_get_num_threads();
             int team_trees = n_trees / team_size;
@@ -171,7 +169,6 @@ void Predictor::predict_cpu(dataSet *dataset, float *preds, const ensembleData *
         omp_set_num_threads(n_sample_threads);
         #pragma omp parallel
         {
-            // Partition by the team actually granted (may be < requested).
             int thread_id = omp_get_thread_num();
             int team_size = omp_get_num_threads();
             int team_samples = n_samples / team_size;
@@ -374,13 +371,11 @@ void Predictor::predict_densities_cpu(dataSet *dataset, float *densities_out, co
     void (*densityFunc)(const float*, const char*, float*, const int, const ensembleData*, const ensembleMetaData*, const int, const int) = nullptr;
     densityFunc = (metadata->grow_policy == OBLIVIOUS) ? &Predictor::predict_densities_over_trees : &Predictor::predict_densities_over_leaves;
 
-    // Each sample writes only to its own row, so parallelizing over samples is race-free.
     int n_sample_threads = calculate_num_threads(n_samples, par_th);
     if (parallel_predict && n_sample_threads > 1){
         omp_set_num_threads(n_sample_threads);
         #pragma omp parallel
         {
-            // Partition by the team actually granted (may be < requested).
             int thread_id = omp_get_thread_num();
             int team_size = omp_get_num_threads();
             int team_samples = n_samples / team_size;
@@ -396,7 +391,6 @@ void Predictor::predict_densities_cpu(dataSet *dataset, float *densities_out, co
         }
     }
 
-    // Average over the traversed trees so each row is a proper distribution.
     const float inv_n_trees = 1.0f / static_cast<float>(n_used_trees);
     const int total = n_samples * n_objs;
     #pragma omp simd

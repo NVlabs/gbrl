@@ -30,10 +30,10 @@ from typing import Dict, List, Optional, Union
 import numpy as np
 import torch as th
 
-from gbrl.common.utils import (NumericalData, clip_grad_norm, normalize_objective_gradients,
+from gbrl.common.utils import (NumericalData, clip_grad_norm, reshape_objective_gradients,
                                setup_optimizer, validate_array)
 from gbrl.learners.gbt_learner import GBTLearner
-from gbrl.models.base import BaseGBT
+from gbrl.models.base import BaseGBT, step_inputs, stored_grad
 
 
 class GBTModel(BaseGBT):
@@ -172,35 +172,15 @@ class GBTModel(BaseGBT):
             obj_labels (Optional[NumericalData]): objective labels vector.
 
         """
-        if X is None:
-            assert self.input is not None, ("Cannot update trees without input."
-                                            "Make sure model is called with requires_grad=True")
-            X = self.input
-        # Same rule as GBTLearner.step: a 1-D input is one sample unless the
-        # model has a single feature.
-        if X.ndim == 1:
-            n_samples = 1 if self.learner.input_dim > 1 else len(X)
-        else:
-            n_samples = len(X)
-
+        X, n_samples = step_inputs(X, self.input, self.learner.input_dim)
         if grads is None:
-            assert self.params is not None, "params must be set to compute gradients."
-            assert isinstance(self.params, th.Tensor), "params must be a Tensor to compute gradients."
-            assert self.params.grad is not None, "params.grad must be set to compute gradients."
-            grads = self.params.grad.detach() * n_samples
-
+            grads = stored_grad(self.params, n_samples)
         if self.learner.n_objs > 1:
-            # Clip per (objective, sample) row, so bring gradients to
-            # (n_objs, n_samples, output_dim) first.
-            grads = normalize_objective_gradients(grads, self.learner.n_objs, n_samples,
-                                                  self.learner.output_dim)
+            grads = reshape_objective_gradients(grads, self.learner.n_objs, n_samples,
+                                                self.learner.output_dim)
         grads = clip_grad_norm(grads, max_grad_norm)
         validate_array(grads)
-        self.learner.step(inputs=X,
-                          grads=grads,
-                          obj_labels=obj_labels
-                          )
-
+        self.learner.step(inputs=X, grads=grads, obj_labels=obj_labels)
         self.grads = grads
         self.input = None
 

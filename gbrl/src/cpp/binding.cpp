@@ -278,7 +278,6 @@ py::capsule create_dlpack_tensor(
 
     // Set the deleter function
     managed_tensor->manager_ctx = nullptr;
-    // Set the deleter function
     managed_tensor->deleter = dlpack_deleter_function;
     
     // Return the PyCapsule containing the DLManagedTensor
@@ -388,25 +387,37 @@ static void infer_input_dims(
                 }
             }
         } else if (obs_shape.size() == 1) {
-            if (static_cast<int>(obs_shape[0]) != static_cast<int>(cat_obs_shape[0])) {
-                std::stringstream ss;
-                ss << "Number of samples is not equal between obs and categorical obs "
-                   << obs_shape[0] << " != " << cat_obs_shape[0];
-                throw std::runtime_error(ss.str());
+            if (cat_obs_shape[0] == 1 &&
+                static_cast<int>(obs_shape[0]) + static_cast<int>(cat_obs_shape[1]) == input_dim) {
+                n_samples = 1;
+                n_num_features = static_cast<int>(obs_shape[0]);
+            } else {
+                if (static_cast<int>(obs_shape[0]) != static_cast<int>(cat_obs_shape[0])) {
+                    std::stringstream ss;
+                    ss << "Number of samples is not equal between obs and categorical obs "
+                       << obs_shape[0] << " != " << cat_obs_shape[0];
+                    throw std::runtime_error(ss.str());
+                }
+                n_samples = static_cast<int>(obs_shape[0]);
+                n_num_features = 1;
             }
-            n_samples = static_cast<int>(obs_shape[0]);
-            n_num_features = 1;
             n_cat_features = static_cast<int>(cat_obs_shape[1]);
         } else if (cat_obs_shape.size() == 1) {
-            if (static_cast<int>(obs_shape[0]) != static_cast<int>(cat_obs_shape[0])) {
-                std::stringstream ss;
-                ss << "Number of samples is not equal between obs and categorical obs "
-                   << obs_shape[0] << " != " << cat_obs_shape[0];
-                throw std::runtime_error(ss.str());
+            if (obs_shape[0] == 1 &&
+                static_cast<int>(obs_shape[1]) + static_cast<int>(cat_obs_shape[0]) == input_dim) {
+                n_samples = 1;
+                n_cat_features = static_cast<int>(cat_obs_shape[0]);
+            } else {
+                if (static_cast<int>(obs_shape[0]) != static_cast<int>(cat_obs_shape[0])) {
+                    std::stringstream ss;
+                    ss << "Number of samples is not equal between obs and categorical obs "
+                       << obs_shape[0] << " != " << cat_obs_shape[0];
+                    throw std::runtime_error(ss.str());
+                }
+                n_samples = static_cast<int>(obs_shape[0]);
+                n_cat_features = 1;
             }
-            n_samples = static_cast<int>(obs_shape[0]);
             n_num_features = static_cast<int>(obs_shape[1]);
-            n_cat_features = 1;
         } else {
             if (static_cast<int>(obs_shape[0]) != static_cast<int>(cat_obs_shape[0])) {
                 std::stringstream ss;
@@ -605,7 +616,6 @@ py::dict ensembleDataToDict(const ensembleData* data, const ensembleMetaData* me
 py::dict ensembleExportDataToDict(const exportData* data) {
     py::dict d;
     if (data != nullptr) {
-        // Scalar metadata
         d["n_trees"] = data->n_trees;
         d["n_leaves"] = data->n_leaves;
         d["input_dim"] = data->input_dim;
@@ -619,7 +629,6 @@ py::dict ensembleExportDataToDict(const exportData* data) {
         auto counts_capsule = py::capsule(data->tree_leaf_counts, [](void* ptr) { delete[] reinterpret_cast<int*>(ptr); });
         d["tree_leaf_counts"] = py::array_t<int>({data->n_trees}, data->tree_leaf_counts, counts_capsule);
 
-        // Array data with ownership transfer via capsules
         auto bias_capsule = py::capsule(data->bias, [](void* ptr) { delete[] reinterpret_cast<float*>(ptr); });
         d["bias"] = py::array_t<float>({data->output_dim}, data->bias, bias_capsule);
 
@@ -783,14 +792,11 @@ treeData* dictToTreeData(const py::dict& d) {
         tree_depth < 0 || tree_depth > max_depth) {
         throw std::runtime_error("tree dict has invalid n_leaves/output_dim/max_depth/n_objs/tree_depth");
     }
-    // add_tree_data writes split_count rows at the tree (oblivious) or leaf
-    // (greedy) offset, so any other count overruns the ensemble arrays.
     if (split_count != (is_oblivious ? 1 : n_leaves)) {
         throw std::runtime_error("tree dict split_count does not match its grow policy");
     }
     const int depth_count = is_oblivious ? 1 : n_leaves;
 
-    // Validate every array before allocating anything, so a bad dict cannot leak.
     auto depths_arr = tree_dict_array<int>(d, "depths", depth_count);
     auto values_arr = tree_dict_array<float>(d, "values", static_cast<py::ssize_t>(n_leaves) * output_dim);
     auto ew_arr = tree_dict_array<float>(d, "edge_weights", static_cast<py::ssize_t>(n_leaves) * max_depth);
@@ -1167,7 +1173,6 @@ PYBIND11_MODULE(gbrl_cpp, m) {
             lambda_dim = static_cast<int>(lambda_shape[1]);
 
             if (n_samples == self.metadata->n_objs && lambda_dim == 1){
-                // Transpose case
                 n_samples = 1;
                 lambda_dim = static_cast<int>(lambda_shape[0]);
             }
@@ -1185,7 +1190,6 @@ PYBIND11_MODULE(gbrl_cpp, m) {
     
 
         dataHolder<const float> lambda_holder{lambdas_ptr, stringTodeviceType(lambda_device)};
-        // lambda_dim, not len(lambdas): len() of a (1, n_objs) row vector is 1.
         py::gil_scoped_release release;
         self.set_lambda_objs(&lambda_holder, lambda_dim);
     }, "Set GBRL model bias");
@@ -1462,7 +1466,6 @@ PYBIND11_MODULE(gbrl_cpp, m) {
         std::string obs_device, cat_obs_device;
         int n_samples = 0, n_num_features = 0, n_cat_features = 0;
 
-        // Handle start_tree_idx and stop_tree_idx - set to 0 if None
         int start_tree_idx = start_tree_obj.is_none() ? 0 : start_tree_obj.cast<int>();
         int stop_tree_idx = stop_tree_obj.is_none() ? 0 : stop_tree_obj.cast<int>();
 
@@ -1533,7 +1536,6 @@ PYBIND11_MODULE(gbrl_cpp, m) {
         exportData *exp_data = self.get_ensemble_export_data(); 
         py::gil_scoped_acquire acquire;
         py::dict result = ensembleExportDataToDict(exp_data);
-        // Arrays are now owned by NumPy capsules; only delete the struct shell
         delete exp_data;
         return result;
     }, "Return export data with optimizer-scaled leaf values for inference");
@@ -1542,7 +1544,6 @@ PYBIND11_MODULE(gbrl_cpp, m) {
         treeData *tdata = self.get_tree(tree_idx);
         py::gil_scoped_acquire acquire;
         py::dict result = treeDataToDict(tdata);
-        // Arrays are now owned by NumPy capsules; only delete the struct shell
         delete tdata;
         return result;
     }, py::arg("tree_idx"),
@@ -1558,7 +1559,6 @@ PYBIND11_MODULE(gbrl_cpp, m) {
             py::gil_scoped_release release;
             self.add_tree(tdata);
         } catch (...) {
-            // add_tree rejects incompatible trees by throwing.
             tree_data_dealloc(tdata);
             throw;
         }
@@ -1571,6 +1571,10 @@ PYBIND11_MODULE(gbrl_cpp, m) {
        "Notes\n-----\n"
        "This is the counterpart to get_tree() for distributed (e.g. MPI)\n"
        "ensemble synchronization. Updates n_trees, n_leaves, and iteration.");
+    gbrl.def("remove_last_tree", [](GBRL &self) {
+        py::gil_scoped_release release;
+        self.remove_last_tree();
+    }, "Undo the most recent add_tree().");
     gbrl.def("get_device", [](GBRL &self) ->  std::string {
         py::gil_scoped_release release; 
         return self.get_device(); 

@@ -39,7 +39,6 @@
 #include <fstream>
 #include "types.h"
 
-// Forward declaration – full definition lives in optimizer.h
 class Optimizer;
 
 // ============================================================================
@@ -136,6 +135,13 @@ treeData* get_tree_data(int tree_idx, ensembleMetaData *metadata, ensembleData *
  * @param device Device where edata resides
  */
 void add_tree_data(const treeData *tdata, ensembleMetaData *metadata, ensembleData *edata, deviceType device);
+
+/**
+ * @brief Undo the most recent add_tree_data() by dropping the last tree.
+ *
+ * Only the counters change; the tree's storage is reused by the next insertion.
+ */
+void remove_last_tree(ensembleMetaData *metadata, ensembleData *edata, deviceType device);
 
 /**
  * @brief Free all memory in a treeData struct

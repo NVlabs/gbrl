@@ -125,9 +125,6 @@ __global__ void selective_copyc(const int n_elements, const int* __restrict__ in
 // - reverse_num_feature_mapping: Internal numerical to original mapping (used in computation)
 // - reverse_cat_feature_mapping: Internal categorical to original mapping (used in computation)
 // Only reverse mappings are actively used; forward mappings maintained for serialization.
-// Default objective weights to 1 (allocations are zero-filled). A weight of 0
-// would zero every split score and policy leaf until set_lambda_objs runs, which
-// never happens for internally created models such as a distillation student.
 static void init_lambda_objs_cuda(float *lambda_objs, const int n_objs){
     if (lambda_objs == nullptr || n_objs <= 0) return;
     float *ones = new float[n_objs];
@@ -636,9 +633,6 @@ ensembleData* ensemble_compressed_data_copy_gpu_gpu(ensembleMetaData *metadata, 
     selective_copyf<<<n_blocks, THREADS_PER_BLOCK>>>(n_compressed_leaves, leaf_indices_gpu, edata->leaf_data->values, other_edata->leaf_data->values, metadata->output_dim);
     selective_copyf<<<n_blocks, THREADS_PER_BLOCK>>>(n_compressed_leaves, leaf_indices_gpu, edata->leaf_data->edge_weights, other_edata->leaf_data->edge_weights, metadata->max_depth);
     selective_copyb<<<n_blocks, THREADS_PER_BLOCK>>>(n_compressed_leaves, leaf_indices_gpu, edata->feature_data->inequality_directions, other_edata->feature_data->inequality_directions, metadata->max_depth);
-    // Multi-objective data and monotonic constraints, matching the CPU
-    // copy_compressed_ensemble_data. Without these, later trees train with
-    // zero objective weights (zero policy leaves) and no constraints.
     selective_copyf<<<n_blocks, THREADS_PER_BLOCK>>>(n_compressed_leaves, leaf_indices_gpu, edata->multi_objective_data->densities, other_edata->multi_objective_data->densities, metadata->n_objs);
     cudaMemcpy(edata->multi_objective_data->lambda_objs, other_edata->multi_objective_data->lambda_objs, metadata->n_objs * sizeof(float), cudaMemcpyDeviceToDevice);
     size_t mono_size = metadata->n_mono_constraints * sizeof(int);
@@ -740,8 +734,6 @@ void allocate_ensemble_memory_cuda(ensembleMetaData *metadata, ensembleData *eda
     if  ((leaf_idx >= metadata->max_leaves) || (tree_idx >= metadata->max_trees)){
         int new_size_leaves = metadata->n_leaves + metadata->max_leaves_batch;
         int new_tree_size = metadata->n_trees + metadata->max_trees_batch;
-        // Publish the new capacities only for the allocation; on failure the
-        // live buffers keep their old sizes, so restore them.
         const int old_max_leaves = metadata->max_leaves, old_max_trees = metadata->max_trees;
         metadata->max_leaves = new_size_leaves;
         metadata->max_trees = new_tree_size;

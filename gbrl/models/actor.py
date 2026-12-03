@@ -29,14 +29,12 @@ for continuous stochastic policies with Gaussian distributions.
 from typing import Dict, Optional, Tuple, Union
 
 import numpy as np
-import torch as th
 
-from gbrl.common.utils import (normalize_objective_gradients, NumericalData, clip_grad_norm,
-                               concatenate_arrays, constant_like,
-                               ensure_leaf_tensor_or_array, numerical_dtype,
+from gbrl.common.utils import (NumericalData, clip_grad_norm, concatenate_arrays, constant_like,
+                               ensure_leaf_tensor_or_array, numerical_dtype, reshape_objective_gradients,
                                setup_optimizer, validate_array)
 from gbrl.learners.gbt_learner import GBTLearner
-from gbrl.models.base import BaseGBT
+from gbrl.models.base import BaseGBT, step_inputs, stored_grad
 
 
 class ParametricActor(BaseGBT):
@@ -112,29 +110,16 @@ class ParametricActor(BaseGBT):
             observations (NumericalData):
             policy_grad_clip (float, optional): . Defaults to None.
             policy_grads (Optional[NumericalData], optional): manually
-                calculated gradients. Defaults to None. Required when n_objs > 1: one block per objective, shape (n_objs, n_samples, policy_dim).
+                calculated gradients. Defaults to None. Required when n_objs > 1:
+                one block per objective, shape (n_objs, n_samples, policy_dim).
             obj_labels (Optional[NumericalData]): objective label vector.
 
         """
-        if observations is None:
-            assert self.input is not None, "Cannot update trees without input."
-            "Make sure model is called with requires_grad=True"
-            observations = self.input
-
-        # Handle 1D observations
-        if observations.ndim == 1:
-            n_samples = 1 if self.learner.input_dim > 1 else len(observations)
-        else:
-            n_samples = len(observations)
-
+        observations, n_samples = step_inputs(observations, self.input, self.learner.input_dim)
         if policy_grads is None:
-            assert self.params is not None, "params must be set to compute gradients."
-            assert isinstance(self.params, th.Tensor), "params must be a Tensor to compute gradients."
-            assert self.params.grad is not None, "params.grad must be set to compute gradients."
-            policy_grads = self.params.grad.detach() * n_samples
-
-        policy_grads = normalize_objective_gradients(policy_grads, self.learner.n_objs, n_samples, self.learner.output_dim)
-
+            policy_grads = stored_grad(self.params, n_samples)
+        policy_grads = reshape_objective_gradients(policy_grads, self.learner.n_objs, n_samples,
+                                                   self.learner.output_dim)
         policy_grads = clip_grad_norm(policy_grads, policy_grad_clip)
         validate_array(policy_grads)
 
@@ -307,36 +292,17 @@ class GaussianActor(BaseGBT):
             obj_labels (Optional[NumericalData]): objective label vector.
 
         """
-        if observations is None:
-            assert self.input is not None, "Cannot update trees without input."
-            "Make sure model is called with requires_grad=True"
-            observations = self.input
-
-        # Handle 1D observations
-        if observations.ndim == 1:
-            n_samples = 1 if self.learner.input_dim > 1 else len(observations)
-        else:
-            n_samples = len(observations)
-
+        observations, n_samples = step_inputs(observations, self.input, self.learner.input_dim)
         if mu_grads is None:
-            assert self.params is not None, "params must be set to compute gradients."
-            assert isinstance(self.params, tuple), "params must be a tuple to compute gradients."
-            assert isinstance(self.params[0], th.Tensor), "params[0] must be a Tensor to compute gradients."
-            assert self.params[0].grad is not None, "params[0].grad must be set to compute gradients."  # type: ignore
-            mu_grads = self.params[0].grad.detach() * n_samples  # type: ignore
+            mu_grads = stored_grad(self.params, n_samples, 0)
         mu_dim = self.learner.output_dim if self.fixed_std else self.learner.output_dim // 2
-        mu_grads = normalize_objective_gradients(mu_grads, self.learner.n_objs, n_samples, mu_dim)
+        mu_grads = reshape_objective_gradients(mu_grads, self.learner.n_objs, n_samples, mu_dim)
         mu_grads = clip_grad_norm(mu_grads, mu_grad_clip)
 
         if not self.fixed_std:
             if log_std_grads is None:
-                assert self.params is not None, "params must be set to compute gradients."
-                assert isinstance(self.params, (list, tuple)), "params must be a (list or tuple) to compute gradients."
-                assert isinstance(self.params[1], th.Tensor), "params[1] must be a Tensor to compute gradients."
-                assert self.params[1].grad is not None, \
-                    "params[1].grad must be set to compute gradients."
-                log_std_grads = self.params[1].grad.detach() * n_samples  # type: ignore
-            log_std_grads = normalize_objective_gradients(log_std_grads, self.learner.n_objs, n_samples, mu_dim)
+                log_std_grads = stored_grad(self.params, n_samples, 1)
+            log_std_grads = reshape_objective_gradients(log_std_grads, self.learner.n_objs, n_samples, mu_dim)
             log_std_grads = clip_grad_norm(log_std_grads, log_std_grad_clip)
 
             theta_grad = concatenate_arrays((mu_grads, log_std_grads))  # type: ignore

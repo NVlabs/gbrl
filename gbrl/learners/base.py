@@ -25,20 +25,75 @@ Base Learner Module
 This module provides the abstract base class for all GBRL learners,
 defining the interface for interacting with the C++ GBRL backend.
 """
+import warnings
 from abc import ABC, abstractmethod
 from typing import Dict, List, Optional, Tuple, Union
 
 import numpy as np
 import torch as th
 
-from gbrl.common.utils import (NumericalData, TensorInfo,
-                               get_tensor_info, numerical_dtype, to_numpy,
-                               normalize_device)
+from gbrl.common.utils import (NumericalData, TensorInfo, get_index_mapping,
+                               get_tensor_info, is_valid_feature_mapping, numerical_dtype,
+                               preprocess_features, resolve_device, to_numpy,
+                               validate_monotonic_features_numerical)
+from gbrl.learners.common import shap_poly_vectors, uses_adam
 
 
-# Leaf counts are computed as 1 << depth in native int arithmetic; checkpoints
-# accept the same limit.
 MAX_DEPTH = 30
+DEFAULT_MAX_DEPTH = 4  # same default as the C++ binding
+
+
+def _check_policy_dim(output_dim, policy_dim) -> None:
+    """policy_dim, when given, must match output_dim in type (and length for lists)."""
+    assert policy_dim is None or type(policy_dim) is type(output_dim), \
+        "policy_dim and output_dim must be of the same type"
+    if isinstance(output_dim, list) and isinstance(policy_dim, list):
+        assert len(policy_dim) == len(output_dim), \
+            "policy_dim and output_dim lists must have the same length"
+
+
+def _max_depth(tree_struct: Dict) -> int:
+    """Return tree_struct['max_depth'] (default DEFAULT_MAX_DEPTH), checked to be in [0, MAX_DEPTH]."""
+    max_depth = tree_struct.get('max_depth', DEFAULT_MAX_DEPTH)
+    if (isinstance(max_depth, bool) or not isinstance(max_depth, (int, np.integer)) or
+            not 0 <= max_depth <= MAX_DEPTH):
+        raise ValueError(f"max_depth must be an integer in [0, {MAX_DEPTH}], got {max_depth!r}")
+    return int(max_depth)
+
+
+def _check_objectives(n_objs, use_control_variates: bool) -> None:
+    if not isinstance(n_objs, int) or n_objs < 1:
+        raise ValueError("n_objs must be a positive integer")
+    if use_control_variates and n_objs > 1:
+        raise ValueError("control_variates is not supported with n_objs > 1")
+
+
+def _lambda_objs(params: Dict, n_objs: int) -> np.ndarray:
+    """Per-objective weights from params['lambda_objs'], defaulting to ones."""
+    if 'lambda_objs' not in params:
+        return np.ones(n_objs, dtype=numerical_dtype)
+    lambda_objs = params['lambda_objs']
+    assert len(lambda_objs) == n_objs, "Length of lambda_objs must match number of objectives"
+    return np.ascontiguousarray(np.array(lambda_objs, dtype=numerical_dtype))
+
+
+def _feature_weights(params: Dict, input_dim: int) -> np.ndarray:
+    """Per-feature split weights from params['feature_weights'] (scalar or array), defaulting to ones."""
+    feature_weights = params.get('feature_weights', None)
+    if feature_weights is None:
+        return np.ones(input_dim, dtype=np.single)
+    if isinstance(feature_weights, (int, float)):
+        feature_weights = np.full(input_dim, feature_weights, dtype=np.single)
+    else:
+        feature_weights = to_numpy(feature_weights).flatten()
+    assert np.all(feature_weights >= 0), "feature weights contains non-positive values"
+    return feature_weights
+
+
+def _check_monotonic_grow_policy(tree_struct: Dict) -> None:
+    grow_policy = tree_struct.get('grow_policy', 'greedy').lower()
+    if grow_policy != 'oblivious':
+        raise ValueError(f"Monotonic constraints require oblivious grow_policy, got '{grow_policy}'")
 
 
 class BaseLearner(ABC):
@@ -81,21 +136,9 @@ class BaseLearner(ABC):
             device (str, optional): Device to run the model on
             ('cpu' or 'cuda'). Defaults to 'cpu'.
         """
-        assert policy_dim is None or type(policy_dim) is type(output_dim), \
-            "policy_dim and output_dim must be of the same type"
-        if isinstance(output_dim, list) and policy_dim is not None and isinstance(policy_dim, list):
-            assert len(policy_dim) == len(output_dim), \
-                "policy_dim and output_dim lists must have the same length"
-        # Normalised before params is built: 'gpu' is an alias for 'cuda', and
-        # the C++ constructor calls to_device(), whose CPU fallback reallocates
-        # the ensemble.
-        device = normalize_device(device)
-        max_depth = tree_struct.get('max_depth')
-        if max_depth is not None and (isinstance(max_depth, bool) or
-                                      not isinstance(max_depth, (int, np.integer)) or
-                                      not 0 <= max_depth <= MAX_DEPTH):
-            raise ValueError(f"max_depth must be an integer in [0, {MAX_DEPTH}], got {max_depth!r}")
-        self.tree_struct = tree_struct
+        _check_policy_dim(output_dim, policy_dim)
+        device = resolve_device(device)
+        self.tree_struct = {**tree_struct, 'max_depth': _max_depth(tree_struct)}
         self.input_dim = input_dim
         self.output_dim = output_dim
         self.policy_dim = policy_dim if policy_dim is not None else output_dim
@@ -104,63 +147,26 @@ class BaseLearner(ABC):
         self.params = {'input_dim': input_dim,
                        'output_dim': output_dim,
                        'policy_dim': self.policy_dim,
-                       'split_score_func': params.get('split_score_func',
-                                                      'Cosine'),
-                       'generator_type': params.get('generator_type',
-                                                    'Quantile'),
-                       'use_control_variates': params.get('control_variates',
-                                                          False),
-                       'lambda_penalty': params.get('lambda_penalty',
-                                                    1.0),
+                       'split_score_func': params.get('split_score_func', 'Cosine'),
+                       'generator_type': params.get('generator_type', 'Quantile'),
+                       'use_control_variates': params.get('control_variates', False),
+                       'lambda_penalty': params.get('lambda_penalty', 1.0),
                        'n_objs': params.get('n_objs', 1),
-                       'verbose': verbose, 'device': device, **tree_struct}
+                       'verbose': verbose, 'device': device, **self.tree_struct}
 
         self.n_objs = self.params['n_objs']
         self.validate_obj_labels = params.get('validate_obj_labels')
-        if not isinstance(self.n_objs, int) or self.n_objs < 1:
-            raise ValueError("n_objs must be a positive integer")
-        if self.params['use_control_variates'] and self.n_objs > 1:
-            # Fitter::control_variates only corrects objective block 0.
-            raise ValueError("control_variates is not supported with n_objs > 1")
-
-        if 'lambda_objs' in params:
-            lambda_objs = params['lambda_objs']
-            assert len(lambda_objs) == self.n_objs, \
-                "Length of lambda_objs must match number of objectives"
-            self.lambda_objs = np.ascontiguousarray(np.array(lambda_objs,
-                                                             dtype=numerical_dtype))
-        else:
-            self.lambda_objs = np.ones(self.n_objs, dtype=numerical_dtype)
+        _check_objectives(self.n_objs, self.params['use_control_variates'])
+        self.lambda_objs = _lambda_objs(params, self.n_objs)
 
         self.iteration = 0
         self.total_iterations = 0
         self.verbose = verbose
-        feature_weights = params.get('feature_weights', None)
-        if feature_weights is not None:
-            if isinstance(feature_weights, (int, float)):
-                weights = np.full(input_dim, feature_weights,
-                                  dtype=np.single)
-                feature_weights = np.ascontiguousarray(weights)
-            else:
-                feature_weights = to_numpy(feature_weights)
-                feature_weights = feature_weights.flatten()
-            message = "feature weights contains non-positive values"
-            assert np.all(feature_weights >= 0), message
-        else:
-            weights = np.ones(input_dim, dtype=np.single)
-            feature_weights = np.ascontiguousarray(weights)
-        self.feature_weights = feature_weights
-        
-        # Store raw monotonic constraints (will be processed in subclass reset)
+        self.feature_weights = _feature_weights(params, input_dim)
         self.monotonic_constraints = params.get('monotonic_constraints', None)
-        
-        # Validate that monotonic constraints require oblivious grow policy
         if self.monotonic_constraints is not None:
-            grow_policy = tree_struct.get('grow_policy', 'greedy').lower()
-            if grow_policy != 'oblivious':
-                msg = f"Monotonic constraints require oblivious grow_policy, got '{grow_policy}'"
-                raise ValueError(msg)
-            
+            _check_monotonic_grow_policy(tree_struct)
+
         self._cpp_model = None
         self.optimizers = None
         self.feature_mapping = None
@@ -173,23 +179,106 @@ class BaseLearner(ABC):
         pass
 
     def _mapping_input(self, inputs: NumericalData) -> NumericalData:
-        """Normalize input shape before deriving the feature mapping.
-
-        get_index_mapping() reads a 1-D array as one row of many features. For a
-        single-feature model, (n_samples,) means many samples of one feature, so
-        without this the mapping is built with length n_samples and C++ rejects
-        it against input_dim == 1.
-        """
+        """Read a 1-D input to a single-feature model as (n_samples, 1)."""
         if getattr(inputs, 'ndim', None) == 1 and self.input_dim == 1:
             return inputs.reshape(-1, 1)
         return inputs
 
-    def step(self, inputs: NumericalData, *args, **kwargs) -> None:
-        """Performs a single update step using provided gradients.
+    def _native_models(self) -> List:
+        """The trained C++ models (main ensembles only)."""
+        raise NotImplementedError
 
-        The feature mapping is derived, validated and published by
-        _ensure_feature_mapping(), so that an invalid batch is never stored.
+    def _student_models(self) -> List:
+        """C++ student models attached by distil(); empty if none."""
+        raise NotImplementedError
+
+    def _reject_student(self, what: str, error: type = ValueError) -> None:
+        """Reject operations that see only the main ensembles once distil() attached students."""
+        if self._student_models():
+            raise error(
+                f"{what} is not supported when a student model is attached: predict() "
+                f"sums the main and student ensembles, but {what} only covers the main one.")
+
+    def _ensure_feature_mapping(self, features: NumericalData) -> None:
+        """Compute the numerical/categorical feature mapping from a batch and install it.
+
+        SHAP, monotonic constraints and feature weights use it to map split
+        features back to input columns. A batch whose numerical/categorical
+        layout differs from the trained model is rejected, and nothing is stored.
         """
+        feature_mapping, numerical_mask = get_index_mapping(self._mapping_input(features))
+        models = self._native_models()
+        metadata = models[0].get_metadata()
+        n_num = int(metadata.get('n_num_features', 0))
+        n_cat = int(metadata.get('n_cat_features', 0))
+        if n_num + n_cat > 0 and not is_valid_feature_mapping(
+                (feature_mapping, numerical_mask), self.input_dim, n_num, n_cat):
+            raise ValueError(
+                f"The given batch does not match the data the model was trained "
+                f"on: it expects {n_num} numerical and {n_cat} categorical "
+                f"columns. Pass a representative batch.")
+        validate_monotonic_features_numerical(self.monotonic_constraints, numerical_mask)
+        for model in models:
+            model.set_feature_mapping(np.ascontiguousarray(feature_mapping),
+                                      np.ascontiguousarray(numerical_mask))
+        self.feature_mapping = (feature_mapping, numerical_mask)
+
+    def _install_feature_mapping_once(self, features: NumericalData) -> None:
+        if not self._feature_mapping_installed:
+            self._ensure_feature_mapping(features)
+            self._feature_mapping_installed = True
+
+    def _shap_inputs(self, features: NumericalData, what: str) -> Tuple:
+        """(num_features, cat_features, norm_values, base_poly, offset) for the C++ SHAP calls."""
+        self._reject_student(what, error=RuntimeError)
+        if isinstance(features, th.Tensor):
+            features = features.detach().cpu().numpy()
+        self._install_feature_mapping_once(features)
+        num_features, cat_features = preprocess_features(self._mapping_input(features))
+        return (num_features, cat_features, *shap_poly_vectors(self.params['max_depth']))
+
+    def _move_to_device(self, device: Union[str, th.device]) -> None:
+        """Move every main and student model to device, all or nothing.
+
+        If CUDA is unavailable the backend stays on CPU and a RuntimeWarning is
+        issued; self.device and params['device'] follow the actual device.
+        """
+        device = resolve_device(device)
+        if device == 'cuda' and uses_adam(self.optimizers):
+            raise ValueError("Adam models are CPU-only and cannot run on CUDA. Use device='cpu'.")
+        models = self._native_models() + self._student_models()
+        origin = models[0].get_device()
+        moved = []
+        try:
+            for model in models:
+                model.to_device(device)
+                moved.append(model)
+        except RuntimeError as e:
+            for model in moved:
+                try:
+                    model.to_device(origin)
+                except RuntimeError as rollback_error:
+                    raise RuntimeError(
+                        f"Failed to move model to device '{device}' ({e}), and "
+                        f"could not restore it to '{origin}' ({rollback_error}). "
+                        f"The learner is now inconsistent and should be reloaded."
+                    ) from e
+            raise RuntimeError(f"Failed to move model to device '{device}': {e}") from e
+
+        actual_devices = {model.get_device() for model in models}
+        if len(actual_devices) != 1:
+            raise RuntimeError(f"Models ended up on different devices: {sorted(actual_devices)}")
+        actual_device = actual_devices.pop()
+        self.device = actual_device
+        self.params['device'] = actual_device
+        if actual_device != device:
+            warnings.warn(
+                f"Requested device '{device}' but GBRL is on '{actual_device}'. "
+                f"The model and all future reset() calls will use "
+                f"'{actual_device}'.", RuntimeWarning, stacklevel=3)
+
+    def step(self, inputs: NumericalData, *args, **kwargs) -> None:
+        """Performs a single update step using provided gradients."""
 
     @abstractmethod
     def fit(self, *args, **kwargs) -> Union[float, List[float]]:

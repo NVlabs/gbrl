@@ -113,12 +113,10 @@ class Optimizer;
  * go to the left or right child of a tree node.
  */
 struct splitCondition {
-    // Scalar types first (optimal memory alignment)
     int feature_idx;                /**< Index of the feature used for splitting */
     float feature_value;            /**< Threshold value for numerical features */
     float edge_weight;              /**< Weight associated with this split edge */
     bool inequality_direction;      /**< Direction of inequality (< or >=) */
-    // Pointer last
     char *categorical_value;        /**< Value for categorical feature comparison */
 };
 /**
@@ -140,11 +138,9 @@ struct splitCandidate {
  * determine promising split candidates.
  */
 struct categoryInfo {
-    // Scalar types first (optimal memory alignment)
     float total_grad_norm;          /**< Sum of gradient norms for this category */
     int cat_count;                  /**< Number of samples in this category */
     int feature_idx;                /**< Index of the categorical feature */
-    // Complex types last
     std::string feature_name;       /**< Name/value of the category */
 };
 
@@ -238,17 +234,14 @@ enum growPolicy : uint8_t {
  * Members ordered for optimal memory alignment: ints/floats first, then complex types.
  */
 struct optimizerConfig {
-    // Integer types first
     int start_idx;                  /**< Starting tree index for optimization */
     int stop_idx;                   /**< Stopping tree index for optimization */
     int T;                          /**< Total number of optimization steps */
-    // Float types
     float init_lr;                  /**< Initial learning rate */
     float stop_lr;                  /**< Final learning rate (for decay) */
     float beta_1;                   /**< First moment decay rate (Adam) */
     float beta_2;                   /**< Second moment decay rate (Adam) */
     float eps;                      /**< Numerical stability epsilon (Adam) */
-    // Complex types last
     std::string algo;               /**< Algorithm name (SGD, Adam, etc.) */
     std::string scheduler_func;     /**< Learning rate scheduler type */
 };
@@ -270,7 +263,6 @@ using BoolVector = std::vector<bool>;
  * Members ordered for optimal memory alignment: ints/floats first, then bools/enums.
  */
 struct ensembleMetaData {
-    // Integer types first
     int n_leaves;
     int n_trees;
     int max_trees;
@@ -290,10 +282,8 @@ struct ensembleMetaData {
     int n_num_features;
     int n_cat_features;
     int iteration;
-    // Float types
     float cv_beta;
     float lambda_penalty;
-    // Smaller types last (bool, enums)
     bool use_cv;
     scoreFunc split_score_func;
     generatorType generator_type;
@@ -376,9 +366,7 @@ struct multiObjectiveData {
  * Members ordered for optimal GPU memory alignment: size_t first, then all pointers.
  */
 struct ensembleData {
-    // Scalar types first
     size_t alloc_data_size;         /**< Total allocated memory size */
-    // Pointers last
     float *bias;                    /**< Global bias terms for each output */
 #ifdef DEBUG
     int *n_samples;                 /**< Sample counts per leaf (debug only) */
@@ -389,7 +377,6 @@ struct ensembleData {
     // Monotonic Constraints
     struct monotonicConstraints *mono_constraints;  /**< Monotonic constraints information */
     struct featureMapping *feature_mappings;       /**< Feature mapping information */
-    // Multi-objective optimization data
     struct multiObjectiveData *multi_objective_data; /**< Multi-objective optimization data */
 };
 
@@ -416,11 +403,9 @@ struct serializationHeader {
  * Members ordered for optimal memory alignment: ints first, then bools.
  */
 struct nodeInfo {
-    // Integer types first
     int idx;                        /**< Relative index within current tree */
     int parent_idx;                 /**< Relative index of parent node */
     int depth;                      /**< Depth level in tree (root = 0) */
-    // Smaller types last
     bool is_left;                   /**< True if this is a left child */
     bool is_right;                  /**< True if this is a right child */
 };

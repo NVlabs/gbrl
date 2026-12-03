@@ -170,9 +170,9 @@ def to_numpy(arr: NumericalData) -> np.ndarray:
     return np.ascontiguousarray(arr, dtype=numerical_dtype)
 
 
-def normalize_vector_input(data: Union[float, NumericalData]) -> Union[np.ndarray, TensorInfo]:
+def to_cpp_vector(data: Union[float, NumericalData]) -> Union[np.ndarray, TensorInfo]:
     """
-    Normalizes scalar, numpy array, or torch tensor input to a 1D vector for C++ pybind.
+    Convert a scalar, numpy array, or torch tensor to a 1D vector for the C++ binding.
 
     This function handles conversion and reshaping of various input types to ensure
     the output is always a 1D vector suitable for passing to C++ pybind interfaces.
@@ -193,16 +193,16 @@ def normalize_vector_input(data: Union[float, NumericalData]) -> Union[np.ndarra
               containing raw pointer information for C++ backend
 
     Examples:
-        >>> normalize_vector_input(3.14)
+        >>> to_cpp_vector(3.14)
         # Returns: np.array([3.14], dtype=float32)
 
-        >>> normalize_vector_input(np.array(5.0))
+        >>> to_cpp_vector(np.array(5.0))
         # Returns: np.array([5.0], dtype=float32)
 
-        >>> normalize_vector_input(np.array([[1, 2], [3, 4]]))
+        >>> to_cpp_vector(np.array([[1, 2], [3, 4]]))
         # Returns: np.array([1, 2, 3, 4], dtype=float32)
 
-        >>> normalize_vector_input(torch.tensor([[1.0, 2.0]]))
+        >>> to_cpp_vector(torch.tensor([[1.0, 2.0]]))
         # Returns: TensorInfo(data_ptr, (2,), 'torch.float32', 'cpu')
     """
     # Convert float to numpy array
@@ -322,12 +322,12 @@ def cuda_usable() -> bool:
         return False
 
 
-def normalize_device(device: Union[str, "th.device"]) -> str:
-    """Canonicalise a device string and reject one that cannot be used.
+def resolve_device(device: Union[str, "th.device"]) -> str:
+    """Map a requested device to 'cpu' or 'cuda' and check that it can be used.
 
-    'gpu' is a documented alias for 'cuda' that the C++ layer accepts, so it has
-    to be normalised here or every later `device == 'cuda'` check silently misses
-    it. Returns 'cpu' or 'cuda' only.
+    Accepts 'cpu', 'cuda', 'gpu' (alias for 'cuda'), in any case, or a
+    torch.device. Later code compares against 'cuda' only, so the alias is
+    resolved here.
 
     Args:
         device (Union[str, th.device]): Requested device.
@@ -345,17 +345,17 @@ def normalize_device(device: Union[str, "th.device"]) -> str:
         raise TypeError(
             f"device must be a string or torch.device, got "
             f"{type(device).__name__}")
-    normalized = device.lower()
-    if normalized == 'gpu':
-        normalized = 'cuda'
-    if normalized not in ('cpu', 'cuda'):
+    name = device.lower()
+    if name == 'gpu':
+        name = 'cuda'
+    if name not in ('cpu', 'cuda'):
         raise ValueError(
             f"Unknown device {device!r}; expected 'cpu', 'cuda' or 'gpu'.")
-    if normalized == 'cuda' and not cuda_usable():
+    if name == 'cuda' and not cuda_usable():
         raise ValueError(
             "CUDA is not available: GBRL was built without CUDA support or no "
             "usable GPU was found. Use device='cpu'.")
-    return normalized
+    return name
 
 
 def validate_optimizer_ranges(optimizers: Union[Dict, List[Dict]]) -> None:
@@ -531,8 +531,6 @@ def clip_grad_norm(grads: NumericalData, grad_clip: Optional[float]) ->\
         grad_norms = th.norm(grads, p=2, dim=-1, keepdim=True)
     else:
         grad_norms = np.linalg.norm(grads, axis=-1, ord=2, keepdims=True)
-    # Drop only the trailing norm axis; squeeze() would also collapse a
-    # single sample or objective axis and break the indexing below.
     mask = (grad_norms > grad_clip)[..., 0]
     grads[mask] = grad_clip * grads[mask] / grad_norms[mask]
     return grads
@@ -661,12 +659,10 @@ def concatenate_arrays(arrays: Sequence[NumericalData],
         assert isinstance(arr, sequence_type), "All arrays must be of the same type"
 
     # Determine the target number of dimensions. 1-D inputs are per-sample
-    # scalars and become columns (two (N,) arrays -> (N, 2)), as in GBRL <= 1.1.9;
-    # concatenating them end to end would give (2N,) and be silently mis-shaped.
     target_ndim = max(max([arr.ndim for arr in arrays]), 2)
 
     # Normalize axis to positive index
-    normalized_axis = axis if axis >= 0 else target_ndim + axis
+    positive_axis = axis if axis >= 0 else target_ndim + axis
 
     # Expand dimensions for arrays with fewer dimensions
     expanded_arrays = []
@@ -674,14 +670,14 @@ def concatenate_arrays(arrays: Sequence[NumericalData],
         if arr.ndim < target_ndim:
             # Add singleton dimension at the concatenation axis
             if isinstance(arr, th.Tensor):
-                arr = arr.unsqueeze(normalized_axis)
+                arr = arr.unsqueeze(positive_axis)
             else:  # NumPy array
-                arr = np.expand_dims(arr, axis=normalized_axis)
+                arr = np.expand_dims(arr, axis=positive_axis)
         expanded_arrays.append(arr)
 
     if isinstance(expanded_arrays[0], th.Tensor):
-        return th.cat(expanded_arrays, dim=normalized_axis)  # type: ignore
-    return np.concatenate(expanded_arrays, axis=normalized_axis)
+        return th.cat(expanded_arrays, dim=positive_axis)  # type: ignore
+    return np.concatenate(expanded_arrays, axis=positive_axis)
 
 
 def pad_array(array: NumericalData, n_dims: int, pad_value: float = 0.0, axis: int = -1) -> NumericalData:
@@ -698,10 +694,8 @@ def pad_array(array: NumericalData, n_dims: int, pad_value: float = 0.0, axis: i
     Returns:
         NumericalData: Padded array with the same type as the input.
     """
-    # concatenate_arrays needs at least two arrays.
     if n_dims <= 0:
         return array
-    # Append exactly n_dims entries along `axis`; 1-D input is treated as a column.
     if array.ndim == 1:
         array = array[:, None]
     pad_axis = axis if axis >= 0 else array.ndim + axis
@@ -899,7 +893,6 @@ def process_monotonic_constraints(
         >>> out   # array([0, 1, 0], dtype=int32)
         >>> dirs  # array([1, 1, -1], dtype=int32)
     """
-    # Type check for constraints parameter
     if constraints is not None and not isinstance(constraints, dict):
         raise ValueError(
             f"constraints must be a dict mapping feature_index->(direction, output_dims), "
@@ -921,14 +914,12 @@ def process_monotonic_constraints(
     }
 
     for feat_idx, (direction, output_dims) in constraints.items():
-        # Validate feature index
         if not isinstance(feat_idx, (int, np.integer)) or feat_idx < 0 or feat_idx >= input_dim:
             raise ValueError(
                 f"Invalid feature index {feat_idx}. "
                 f"Must be an integer in [0, {input_dim})"
             )
 
-        # Parse direction
         if direction not in direction_map:
             raise ValueError(
                 f"Invalid constraint direction '{direction}' for feature {feat_idx}. "
@@ -936,21 +927,17 @@ def process_monotonic_constraints(
             )
         dir_val = direction_map[direction]
 
-        # Normalize output_dims to list (handle numpy arrays, scalars and integers)
         if isinstance(output_dims, np.ndarray):
-            # Use atleast_1d to handle 0-D arrays (e.g., np.array(3))
             output_dims = np.atleast_1d(output_dims).tolist()
         elif isinstance(output_dims, (int, np.integer)) or np.isscalar(output_dims):
             output_dims = np.atleast_1d(output_dims).tolist()
 
-        # Check for empty output_dims after normalization
         if len(output_dims) == 0:
             raise ValueError(
                 f"No output indices provided for feature {feat_idx}. "
                 f"output_dims cannot be empty."
             )
 
-        # Validate and add each output dimension
         for out_idx in output_dims:
             if not isinstance(out_idx, (int, np.integer)) or out_idx < 0 or out_idx >= policy_dim:
                 raise ValueError(
@@ -968,8 +955,11 @@ def process_monotonic_constraints(
     )
 
 
-def normalize_objective_gradients(grads, n_objs, n_samples, output_dim):
-    """Normalize objective arrays or tuples without changing their backend.
+def reshape_objective_gradients(grads, n_objs, n_samples, output_dim):
+    """Reshape gradients to the layout the learner expects and check their size.
+
+    Torch tensors stay torch tensors (on the same device) and numpy arrays stay
+    numpy arrays; no conversion is done.
 
     With n_objs > 1, gradients must hold one block per objective: an array of
     shape (n_objs, n_samples, output_dim) or a sequence of n_objs arrays of
@@ -996,7 +986,13 @@ def normalize_objective_gradients(grads, n_objs, n_samples, output_dim):
 
 
 def expand_critic_gradients(grads, n_objs, n_samples):
-    """Place scalar critic gradients in objective block zero."""
+    """Shape critic gradients to (n_objs, n_samples, 1) so they can be
+    concatenated with per-objective policy gradients for a shared tree.
+
+    The critic has one gradient per sample, not one per objective. It is put in
+    objective block 0 (where the fitter reads critic columns) and the other
+    blocks are zero. Gradients already shaped per objective are only reshaped.
+    """
     if n_objs == 1:
         return grads.reshape(n_samples, 1)
     if grads.ndim == 3:
@@ -1010,7 +1006,16 @@ def expand_critic_gradients(grads, n_objs, n_samples):
 
 
 def prepare_objective_labels(labels, n_samples, n_objs, validate=None):
-    """Check labels before optimizing uniform CPU batches; keep CUDA data on device."""
+    """Validate objective labels and return (labels, default_obj_idx).
+
+    obj_labels gives, for each sample, the index of the objective it belongs to.
+    Checks that it is a vector with one entry per sample and, when validate is
+    true, that every entry is an integer in [0, n_objs). Validation defaults to
+    on for CPU and off for CUDA tensors (checking them needs a GPU-to-CPU sync).
+
+    Returns (None, 0) when no labels are given, and (None, k) when every sample
+    has label k, so the fitter uses a single index instead of a per-sample array.
+    """
     if labels is None:
         return None, 0
     if labels.ndim not in (1, 2) or (labels.ndim == 2 and 1 not in labels.shape):

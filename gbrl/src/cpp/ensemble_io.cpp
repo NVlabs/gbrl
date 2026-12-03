@@ -33,6 +33,7 @@
 #include <cmath>
 #include <limits>
 #include <fstream>
+#include <set>
 
 #include "ensemble_io.h"
 #include "types.h"
@@ -96,7 +97,6 @@ treeData* get_tree_data(int tree_idx, ensembleMetaData *metadata, ensembleData *
     if (device == cpu)
         edata_cpu = edata;
 
-    // Determine leaf range for this tree
     int leaf_start = edata_cpu->ensemble_info->tree_indices[tree_idx];
     int n_leaves_in_tree;
     if (tree_idx < metadata->n_trees - 1)
@@ -109,7 +109,6 @@ treeData* get_tree_data(int tree_idx, ensembleMetaData *metadata, ensembleData *
     int output_dim = metadata->output_dim;
     int n_objs = metadata->n_objs;
 
-    // For OBLIVIOUS: split arrays indexed by tree; for GREEDY: by leaf
     int split_count = is_oblivious ? 1 : n_leaves_in_tree;
 
     treeData *tdata = new treeData;
@@ -120,7 +119,6 @@ treeData* get_tree_data(int tree_idx, ensembleMetaData *metadata, ensembleData *
     tdata->split_count = split_count;
     tdata->is_oblivious = is_oblivious;
 
-    // --- Depths ---
     if (is_oblivious){
         tdata->depths = new int[1];
         tdata->depths[0] = edata_cpu->ensemble_info->depths[tree_idx];
@@ -135,22 +133,18 @@ treeData* get_tree_data(int tree_idx, ensembleMetaData *metadata, ensembleData *
         }
     }
 
-    // --- Leaf values: [n_leaves_in_tree * output_dim] ---
     tdata->values = new float[n_leaves_in_tree * output_dim];
     memcpy(tdata->values, &edata_cpu->leaf_data->values[leaf_start * output_dim],
            n_leaves_in_tree * output_dim * sizeof(float));
 
-    // --- Edge weights: [n_leaves_in_tree * max_depth] ---
     tdata->edge_weights = new float[n_leaves_in_tree * max_depth];
     memcpy(tdata->edge_weights, &edata_cpu->leaf_data->edge_weights[leaf_start * max_depth],
            n_leaves_in_tree * max_depth * sizeof(float));
 
-    // --- Inequality directions: [n_leaves_in_tree * max_depth] ---
     tdata->inequality_directions = new bool[n_leaves_in_tree * max_depth];
     memcpy(tdata->inequality_directions, &edata_cpu->feature_data->inequality_directions[leaf_start * max_depth],
            n_leaves_in_tree * max_depth * sizeof(bool));
 
-    // --- Split-indexed arrays ---
     int split_src_start = is_oblivious ? tree_idx : leaf_start;
     tdata->feature_indices = new int[split_count * max_depth];
     memcpy(tdata->feature_indices, &edata_cpu->feature_data->feature_indices[split_src_start * max_depth],
@@ -168,7 +162,6 @@ treeData* get_tree_data(int tree_idx, ensembleMetaData *metadata, ensembleData *
     memcpy(tdata->categorical_values, &edata_cpu->feature_data->categorical_values[split_src_start * max_depth * MAX_CHAR_SIZE],
            split_count * max_depth * MAX_CHAR_SIZE * sizeof(char));
 
-    // --- Multi-objective densities: [n_leaves_in_tree * n_objs] ---
     tdata->densities = new float[n_leaves_in_tree * n_objs];
     memcpy(tdata->densities, &edata_cpu->multi_objective_data->densities[leaf_start * n_objs],
            n_leaves_in_tree * n_objs * sizeof(float));
@@ -216,7 +209,6 @@ static void reserve_tree_capacity(ensembleMetaData *metadata, ensembleData *edat
 #endif
             allocate_ensemble_memory(metadata, edata);
     } catch (...) {
-        // Storage was not replaced: keep the live capacities and batch sizes.
         metadata->max_leaves = saved_max_leaves;
         metadata->max_trees = saved_max_trees;
         metadata->max_leaves_batch = saved_leaves_batch;
@@ -240,7 +232,6 @@ static void add_tree_data_cpu(const treeData *tdata, ensembleMetaData *metadata,
     int output_dim = metadata->output_dim;
     int n_objs = metadata->n_objs;
 
-    // Ensure enough capacity
     reserve_tree_capacity(metadata, edata, n_leaves_in_tree, cpu);
 
     int leaf_start = metadata->n_leaves;
@@ -248,7 +239,6 @@ static void add_tree_data_cpu(const treeData *tdata, ensembleMetaData *metadata,
 
     edata->ensemble_info->tree_indices[tree_idx] = leaf_start;
 
-    // Depths
     if (is_oblivious){
         edata->ensemble_info->depths[tree_idx] = tdata->depths[0];
     } else {
@@ -256,19 +246,15 @@ static void add_tree_data_cpu(const treeData *tdata, ensembleMetaData *metadata,
                n_leaves_in_tree * sizeof(int));
     }
 
-    // Leaf values
     memcpy(&edata->leaf_data->values[leaf_start * output_dim], tdata->values,
            n_leaves_in_tree * output_dim * sizeof(float));
 
-    // Edge weights
     memcpy(&edata->leaf_data->edge_weights[leaf_start * max_depth], tdata->edge_weights,
            n_leaves_in_tree * max_depth * sizeof(float));
 
-    // Inequality directions
     memcpy(&edata->feature_data->inequality_directions[leaf_start * max_depth], tdata->inequality_directions,
            n_leaves_in_tree * max_depth * sizeof(bool));
 
-    // Split-indexed arrays
     int split_dst_start = is_oblivious ? tree_idx : leaf_start;
     int split_count = tdata->split_count;
 
@@ -281,18 +267,14 @@ static void add_tree_data_cpu(const treeData *tdata, ensembleMetaData *metadata,
     memcpy(&edata->feature_data->categorical_values[split_dst_start * max_depth * MAX_CHAR_SIZE], tdata->categorical_values,
            split_count * max_depth * MAX_CHAR_SIZE * sizeof(char));
 
-    // Multi-objective densities
     memcpy(&edata->multi_objective_data->densities[leaf_start * n_objs], tdata->densities,
            n_leaves_in_tree * n_objs * sizeof(float));
 
-    // Update metadata
     metadata->n_leaves += n_leaves_in_tree;
     metadata->n_trees += 1;
     metadata->iteration += 1;
 }
 
-// Imported trees are checked once, before either backend changes the ensemble.
-// This path is not called by tree fitting or prediction.
 static void validate_imported_tree(const treeData *tree, const ensembleMetaData *metadata) {
     if (tree->n_leaves <= 0 || tree->tree_depth < 0 || tree->tree_depth > tree->max_depth ||
         tree->split_count != (tree->is_oblivious ? 1 : tree->n_leaves)) {
@@ -326,6 +308,26 @@ static void validate_imported_tree(const treeData *tree, const ensembleMetaData 
     if (actual_depth != tree->tree_depth) {
         throw std::runtime_error("treeData tree_depth does not match depths");
     }
+    if (!tree->is_oblivious) {
+        std::set<std::string> paths;
+        for (int leaf = 0; leaf < tree->n_leaves; ++leaf) {
+            std::string path;
+            for (int d = 0; d < tree->depths[leaf]; ++d) {
+                const size_t idx = static_cast<size_t>(leaf) * tree->max_depth + d;
+                path.append(reinterpret_cast<const char*>(&tree->feature_indices[idx]), sizeof(int));
+                path.append(reinterpret_cast<const char*>(&tree->is_numerics[idx]), sizeof(bool));
+                path.append(reinterpret_cast<const char*>(&tree->inequality_directions[idx]), sizeof(bool));
+                if (tree->is_numerics[idx])
+                    path.append(reinterpret_cast<const char*>(&tree->feature_values[idx]), sizeof(float));
+                else
+                    path.append(&tree->categorical_values[idx * MAX_CHAR_SIZE],
+                                strnlen(&tree->categorical_values[idx * MAX_CHAR_SIZE], MAX_CHAR_SIZE));
+                path.push_back('\0');
+            }
+            if (!paths.insert(path).second)
+                throw std::runtime_error("treeData greedy tree has two leaves with the same split path");
+        }
+    }
     for (int leaf = 0; leaf < tree->n_leaves; ++leaf) {
         double sum = 0.0;
         for (int k = 0; k < tree->n_objs; ++k) {
@@ -356,9 +358,12 @@ void add_tree_data(const treeData *tdata, ensembleMetaData *metadata, ensembleDa
     if (tdata->max_depth != metadata->max_depth){
         throw std::runtime_error("treeData max_depth does not match ensemble max_depth");
     }
-    // Densities are copied with the ensemble's n_objs stride.
     if (tdata->n_objs != metadata->n_objs){
         throw std::runtime_error("treeData n_objs does not match ensemble n_objs");
+    }
+    if (metadata->n_mono_constraints > 0){
+        throw std::runtime_error("add_tree is not supported for ensembles with monotonic constraints: "
+                                 "imported trees are not checked against them");
     }
 
     validate_imported_tree(tdata, metadata);
@@ -369,7 +374,6 @@ void add_tree_data(const treeData *tdata, ensembleMetaData *metadata, ensembleDa
     }
 
 #ifdef USE_CUDA
-    // GPU path: ensure capacity, then cudaMemcpy tree slices from host treeData
     int n_leaves_in_tree = tdata->n_leaves;
     int max_depth = metadata->max_depth;
     int output_dim = metadata->output_dim;
@@ -380,19 +384,15 @@ void add_tree_data(const treeData *tdata, ensembleMetaData *metadata, ensembleDa
     int leaf_start = metadata->n_leaves;
     int tree_idx = metadata->n_trees;
 
-    // Every copy writes into the inactive slot past n_leaves/n_trees; publish
-    // the tree only if all of them succeed, so a retry rewrites the same slot.
     cudaError_t copy_status = cudaSuccess;
     auto copy = [&copy_status](void *dst, const void *src, size_t bytes, cudaMemcpyKind kind) {
         if (copy_status != cudaSuccess) return;
         copy_status = cudaMemcpy(dst, src, bytes, kind);
     };
 
-    // tree_indices: single int written from host
     copy(&edata->ensemble_info->tree_indices[tree_idx], &leaf_start,
                sizeof(int), cudaMemcpyHostToDevice);
 
-    // Depths
     if (is_oblivious){
         copy(&edata->ensemble_info->depths[tree_idx], tdata->depths,
                    sizeof(int), cudaMemcpyHostToDevice);
@@ -401,19 +401,15 @@ void add_tree_data(const treeData *tdata, ensembleMetaData *metadata, ensembleDa
                    n_leaves_in_tree * sizeof(int), cudaMemcpyHostToDevice);
     }
 
-    // Leaf values
     copy(&edata->leaf_data->values[leaf_start * output_dim], tdata->values,
                n_leaves_in_tree * output_dim * sizeof(float), cudaMemcpyHostToDevice);
 
-    // Edge weights
     copy(&edata->leaf_data->edge_weights[leaf_start * max_depth], tdata->edge_weights,
                n_leaves_in_tree * max_depth * sizeof(float), cudaMemcpyHostToDevice);
 
-    // Inequality directions
     copy(&edata->feature_data->inequality_directions[leaf_start * max_depth], tdata->inequality_directions,
                n_leaves_in_tree * max_depth * sizeof(bool), cudaMemcpyHostToDevice);
 
-    // Split-indexed arrays
     int split_dst_start = is_oblivious ? tree_idx : leaf_start;
     int split_count = tdata->split_count;
 
@@ -426,7 +422,6 @@ void add_tree_data(const treeData *tdata, ensembleMetaData *metadata, ensembleDa
     copy(&edata->feature_data->categorical_values[split_dst_start * max_depth * MAX_CHAR_SIZE], tdata->categorical_values,
                split_count * max_depth * MAX_CHAR_SIZE * sizeof(char), cudaMemcpyHostToDevice);
 
-    // Multi-objective densities
     copy(&edata->multi_objective_data->densities[leaf_start * n_objs], tdata->densities,
                n_leaves_in_tree * n_objs * sizeof(float), cudaMemcpyHostToDevice);
 
@@ -434,13 +429,32 @@ void add_tree_data(const treeData *tdata, ensembleMetaData *metadata, ensembleDa
         throw std::runtime_error(std::string("add_tree: failed to copy tree to GPU: ") +
                                  cudaGetErrorString(copy_status));
 
-    // Update metadata
     metadata->n_leaves += n_leaves_in_tree;
     metadata->n_trees += 1;
     metadata->iteration += 1;
 #else
     throw std::runtime_error("add_tree_data: GPU device requested but CUDA not compiled");
 #endif
+}
+
+void remove_last_tree(ensembleMetaData *metadata, ensembleData *edata, deviceType device){
+    if (metadata->n_trees == 0)
+        throw std::runtime_error("remove_last_tree: the ensemble has no trees");
+    int leaf_start = 0;
+#ifdef USE_CUDA
+    if (device == gpu){
+        cudaError_t err = cudaMemcpy(&leaf_start, &edata->ensemble_info->tree_indices[metadata->n_trees - 1],
+                                     sizeof(int), cudaMemcpyDeviceToHost);
+        if (err != cudaSuccess)
+            throw std::runtime_error(std::string("remove_last_tree: ") + cudaGetErrorString(err));
+    }
+#endif
+    if (device == cpu)
+        leaf_start = edata->ensemble_info->tree_indices[metadata->n_trees - 1];
+    metadata->n_leaves = leaf_start;
+    metadata->n_trees -= 1;
+    if (metadata->iteration > 0)
+        metadata->iteration -= 1;
 }
 
 // ============================================================================
@@ -513,7 +527,6 @@ exportData* get_export_data(ensembleMetaData *metadata, ensembleData *edata, dev
     int tree_idx = 0;
     float value;
     for (int i  = 0; i < metadata->n_leaves; ++i){
-        // Advance once leaf i reaches the start of the next tree.
         while (tree_idx + 1 < metadata->n_trees && i >= edata_cpu->ensemble_info->tree_indices[tree_idx + 1])
             tree_idx += 1;
         int value_idx = i*metadata->output_dim;
@@ -571,38 +584,21 @@ void export_ensemble_data(std::ofstream& header_file, const std::string& model_n
             return; // Exit the function if the format is invalid
     }
 
-    // GREEDY stores depths and split conditions per leaf; the generated code
-    // walks them per tree.
-    if (metadata->grow_policy == GREEDY){
-        header_file.close();
-        throw std::runtime_error("Export is only supported for oblivious trees");
-    }
-    ensembleData *edata_cpu = nullptr;
+    std::vector<float> lambda_objs(metadata->n_objs);
 #ifdef USE_CUDA
     if (device == gpu){
-        edata_cpu = ensemble_data_copy_gpu_cpu(metadata, edata, nullptr);
+        cudaError_t err = cudaMemcpy(lambda_objs.data(), edata->multi_objective_data->lambda_objs,
+                                     lambda_objs.size() * sizeof(float), cudaMemcpyDeviceToHost);
+        if (err != cudaSuccess)
+            throw std::runtime_error(std::string("export: failed to copy objective weights: ") +
+                                     cudaGetErrorString(err));
     }
-#endif 
+#endif
     if (device == cpu)
-        edata_cpu = edata;
-    
-    int binary_splits = 0;
-    for (int i  = 0; i < metadata->n_trees; ++i){
-        binary_splits += edata_cpu->ensemble_info->depths[i];
-    }
+        std::copy(edata->multi_objective_data->lambda_objs,
+                  edata->multi_objective_data->lambda_objs + metadata->n_objs, lambda_objs.begin());
+    const int binary_splits = packed->binary_features;
 
-    for (size_t opt_idx = 0; opt_idx < opts.size(); ++opt_idx){
-        optimizerAlgo algo = opts[opt_idx]->getAlgo();
-        if (algo != SGD){
-            std::cerr << "Error. Can only export SGD optimizers" << std::endl;
-            header_file.close();
-            throw std::runtime_error("Error. Can only export SGD optimizers");
-            return;
-        }
-    }
-
-    // Write floats (thresholds, leaf values, bias) with round-trip precision so
-    // the exported model routes samples exactly like the trained one.
     const std::streamsize saved_precision =
         header_file.precision(std::numeric_limits<float>::max_digits10);
     header_file << "#ifndef " << prefix << "GBRL_MODEL_H\n";
@@ -634,7 +630,7 @@ void export_ensemble_data(std::ofstream& header_file, const std::string& model_n
     header_file << "batch_size: " << metadata->batch_size << ", ";
     header_file << "lambda_objs: [";
     for (int i  = 0; i < metadata->n_objs; ++i){
-        header_file << edata_cpu->multi_objective_data->lambda_objs[i];;
+        header_file << lambda_objs[i];
         if (i < metadata->n_objs - 1)
             header_file << ", ";
     }
@@ -684,7 +680,7 @@ void export_ensemble_data(std::ofstream& header_file, const std::string& model_n
     if (export_type == exportType::FULL){
         header_file << "\tconst unsigned int depths[" << prefix << "N_TREES] = {";
         for (int i  = 0; i < metadata->n_trees; ++i){
-            header_file << edata_cpu->ensemble_info->depths[i];
+            header_file << packed->tree_depths[i];
             if (i < metadata->n_trees - 1)
                 header_file << ", ";
         }
@@ -695,13 +691,13 @@ void export_ensemble_data(std::ofstream& header_file, const std::string& model_n
         for (int i  = 0; i < metadata->output_dim; ++i){
             switch (export_format){
                 case EXP_FLOAT:
-                    header_file << edata_cpu->bias[i];
+                    header_file << packed->bias[i];
                     break;
                 case EXP_FXP8:
-                    header_file << float_to_int16(edata_cpu->bias[i]);
+                    header_file << float_to_int16(packed->bias[i]);
                     break;
                 case EXP_FXP16:
-                    header_file << float_to_int32(edata_cpu->bias[i]);
+                    header_file << float_to_int32(packed->bias[i]);
                     break;
             }
             if (i < metadata->output_dim - 1)
@@ -712,13 +708,13 @@ void export_ensemble_data(std::ofstream& header_file, const std::string& model_n
         header_file << "\tconst " << type_name << " bias = ";
         switch (export_format){
             case EXP_FLOAT:
-                header_file << edata_cpu->bias[0];
+                header_file << packed->bias[0];
                 break;
             case EXP_FXP8:
-                header_file << float_to_int16(edata_cpu->bias[0]);
+                header_file << float_to_int16(packed->bias[0]);
                 break;
             case EXP_FXP16:
-                header_file << float_to_int32(edata_cpu->bias[0]);
+                header_file << float_to_int32(packed->bias[0]);
                 break;
         }
     }
@@ -812,12 +808,6 @@ void export_ensemble_data(std::ofstream& header_file, const std::string& model_n
     header_file << "}\n";
     header_file << "#endif\n";
     header_file.precision(saved_precision);
-
-#ifdef USE_CUDA
-    if (device == gpu){
-        ensemble_data_dealloc(edata_cpu);
-    }
-#endif 
 }
 
 // ============================================================================
@@ -880,7 +870,6 @@ void save_ensemble_data(std::ofstream& file, ensembleData *edata, ensembleMetaDa
     file.write(reinterpret_cast<char*>(&check), sizeof(NULL_CHECK));
     if (edata_cpu->multi_objective_data->densities != nullptr)
         file.write(reinterpret_cast<char*>(edata_cpu->multi_objective_data->densities), metadata->n_leaves * metadata->n_objs * sizeof(float));
-    // monotonic constraints
     check = edata_cpu->mono_constraints->feature_idx != nullptr ? VALID : NULL_OPT;
     file.write(reinterpret_cast<char*>(&check), sizeof(NULL_CHECK));
     if (edata_cpu->mono_constraints->feature_idx != nullptr)
@@ -934,8 +923,6 @@ void save_ensemble_data(std::ofstream& file, ensembleData *edata, ensembleMetaDa
 #endif 
 }
 
-// Matches the Python-side limit (BaseLearner): leaf counts are computed as
-// 1 << depth in int arithmetic.
 static constexpr int MAX_SUPPORTED_DEPTH = 30;
 
 struct LegacyMetadata {

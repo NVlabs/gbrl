@@ -265,20 +265,9 @@ void _broadcast_mat_elementwise_div_by_vec(float *mat, const float *vec, const f
 
 
 
-// ---------------------------------------------------------------------------
-// Per-column reductions over a row-major (n_samples x n_cols) matrix.
-//
-// `omp simd` is only used on loops whose iterations are independent:
-//  - n_cols >= COL_SIMD_MIN: rows outer, columns inner (each lane owns a column);
-//  - narrower matrices: REDUCE_LANES independent partial results per column,
-//    vectorized across the lanes and combined at the end.
-// No `simd reduction` clause is used (MSVC's experimental OpenMP ignores it).
-// Threads split the rows using the team actually granted by OpenMP.
-// ---------------------------------------------------------------------------
 static constexpr int REDUCE_LANES = 8;
 static constexpr int COL_SIMD_MIN = 8;
 
-// acc[d] = op(acc[d], term(r, d)) over rows [row_start, row_end).
 template <typename Term, typename Op>
 static void reduce_rows(int row_start, int row_end, int n_cols, float *acc,
                         float identity, Term term, Op op) {
@@ -310,7 +299,6 @@ static void reduce_rows(int row_start, int row_end, int n_cols, float *acc,
             acc[d] = op(acc[d], lanes[d * REDUCE_LANES + l]);
 }
 
-// out[d] = op over all rows of term(r, d), starting from identity.
 template <typename Term, typename Op>
 static void column_reduce(int n_samples, int n_cols, int par_th, float *out,
                           float identity, Term term, Op op) {
@@ -340,8 +328,6 @@ static void column_reduce(int n_samples, int n_cols, int par_th, float *out,
 }
 
 struct SumOp { float operator()(float a, float b) const { return a + b; } };
-// NaN entries are ignored (the finite extremum is kept, independent of lane
-// order); a column that is all NaN stays at the identity (-/+inf).
 struct MaxOp { float operator()(float a, float b) const { return (b > a || std::isnan(a)) ? b : a; } };
 struct MinOp { float operator()(float a, float b) const { return (b < a || std::isnan(a)) ? b : a; } };
 
@@ -388,8 +374,6 @@ float* calculate_row_covariance(const float *mat_l, const float *mat_r, const in
 
 float* calculate_var_and_center(float *mat, const float *mean, const int n_samples, const int n_cols, const int par_th){
     float *var = new float[n_cols];
-    // Each (r, d) element is centered exactly once, so the in-place write is
-    // independent across iterations.
     column_reduce(n_samples, n_cols, par_th, var, 0.0f,
                   [mat, mean, n_cols](int r, int d) {
                       const float value = mat[r * n_cols + d] - mean[d];

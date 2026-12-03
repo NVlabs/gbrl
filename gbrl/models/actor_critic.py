@@ -29,16 +29,27 @@ import os
 from typing import Dict, List, Optional, Tuple, Union
 
 import numpy as np
-import torch as th
 
 from gbrl.learners.actor_critic_learner import (SeparateActorCriticLearner,
                                                 SharedActorCriticLearner)
 from gbrl.learners.cost_actor_critic_learner import SharedCostActorCriticLearner, SeparateCostActorCriticLearner
-from gbrl.models.base import BaseGBT
-from gbrl.common.utils import (normalize_objective_gradients, expand_critic_gradients, clip_grad_norm, numerical_dtype,
-                               setup_optimizer, NumericalData,
-                               pad_array, concatenate_arrays,
-                               validate_array)
+from gbrl.models.base import BaseGBT, step_inputs, stored_grad
+from gbrl.common.utils import (NumericalData, clip_grad_norm, expand_critic_gradients, numerical_dtype,
+                               reshape_objective_gradients, setup_optimizer, validate_array)
+
+
+def _saved_separately(load_name: str, names: List[str]) -> bool:
+    """True if the most recent save at this path stem wrote separate learners.
+
+    A stem can hold both a shared model (<stem>.gbrl_model) and a separate
+    family (<stem>_<name>.gbrl_model plus <stem>.gbrl_meta, written last).
+    """
+    meta_file = load_name + '.gbrl_meta'
+    if not all(os.path.isfile(f"{load_name}_{name}.gbrl_model") for name in names) or \
+            not os.path.isfile(meta_file):
+        return False
+    shared_file = load_name + '.gbrl_model'
+    return not os.path.isfile(shared_file) or os.path.getmtime(meta_file) >= os.path.getmtime(shared_file)
 
 
 class ActorCritic(BaseGBT):
@@ -144,12 +155,9 @@ class ActorCritic(BaseGBT):
         Returns:
             ActorCritic: loaded ActorCriticModel
         """
-        policy_file = load_name + '_policy.gbrl_model'
-        value_file = load_name + '_value.gbrl_model'
-
         instance = cls.__new__(cls)
         BaseGBT.__init__(instance)
-        if os.path.isfile(policy_file) and os.path.isfile(value_file):
+        if _saved_separately(load_name, ['policy', 'value']):
             instance.learner = SeparateActorCriticLearner.load(load_name,
                                                                device)
             instance.shared_tree_struct = False
@@ -257,7 +265,7 @@ class ActorCritic(BaseGBT):
         """
         Performs a boosting step for both the actor and critic.
 
-        If `observations` is not provided, it uses the stored input from thelast forward pass.
+        If `observations` is not provided, it uses the stored input from the last forward pass.
 
         Args:
             observations (Optional[NumericalData], optional):Input observations.
@@ -268,32 +276,16 @@ class ActorCritic(BaseGBT):
             value_grad_clip (Optional[float], optional): Gradient clipping value for value updates.
             obj_labels (Optional[NumericalData]): objective label vector.
         """
-        if observations is None:
-            assert self.inputs is not None, ("Cannot update trees without input."
-                                             "Make sure model is called with requires_grad=True")
-            observations = self.inputs
-
-        if observations.ndim == 1:
-            n_samples = 1 if self.learner.input_dim > 1 else len(observations)
-        else:
-            n_samples = len(observations)
+        observations, n_samples = step_inputs(observations, self.inputs, self.learner.input_dim)
 
         if policy_grads is None:
-            assert self.params is not None, "params must be set to compute gradients."
-            assert isinstance(self.params, tuple), "params must be a tuple to compute gradients."
-            assert isinstance(self.params[0], th.Tensor), "params[0] must be a Tensor to compute gradients."
-            assert self.params[0].grad is not None, "params[0].grad must be set to compute gradients."  # type: ignore
-            policy_grads = self.params[0].grad.detach() * n_samples  # type: ignore
+            policy_grads = stored_grad(self.params, n_samples, 0)
 
         if value_grads is None:
-            assert self.params is not None, "params must be set to compute gradients."
-            assert isinstance(self.params, tuple), "params must be a tuple to compute gradients."
-            assert isinstance(self.params[1], th.Tensor), "params[1] must be a Tensor to compute gradients."
-            assert self.params[1].grad is not None, "params[1].grad must be set to compute gradients."  # type: ignore
-            value_grads = self.params[1].grad.detach() * n_samples  # type: ignore
+            value_grads = stored_grad(self.params, n_samples, 1)
 
         policy_dim = self.learner.output_dim - 1 if self.shared_tree_struct else self.learner.output_dim[0]
-        policy_grads = normalize_objective_gradients(policy_grads, self.learner.n_objs, n_samples, policy_dim)
+        policy_grads = reshape_objective_gradients(policy_grads, self.learner.n_objs, n_samples, policy_dim)
         value_grads = expand_critic_gradients(value_grads, self.learner.n_objs if self.shared_tree_struct else 1, n_samples)
 
         policy_grads = clip_grad_norm(policy_grads, policy_grad_clip)  # type: ignore
@@ -302,7 +294,7 @@ class ActorCritic(BaseGBT):
         validate_array(policy_grads)
         validate_array(value_grads)
 
-        # Separate learners need to know which model the labels belong to (the actor).
+        # Objective labels belong to the actor (learner 0) of separate learners.
         label_kwargs = {} if self.shared_tree_struct else {'obj_idx': 0}
         self.learner.step(inputs=observations,
                           grads=(policy_grads, value_grads),
@@ -331,26 +323,14 @@ class ActorCritic(BaseGBT):
         Returns:
             np.ndarray: policy gradient
         """
-        assert not self.shared_tree_struct, "Cannot separate boosting steps"
-        "for actor and critic when using separate tree architectures!"
-        if observations is None:
-            assert self.inputs is not None, ("Cannot update trees without input."
-                                            "Make sure model is called with requires_grad=True")
-            observations = self.inputs
-
-        if observations.ndim == 1:
-            n_samples = 1 if self.learner.input_dim > 1 else len(observations)
-        else:
-            n_samples = len(observations)
+        assert not self.shared_tree_struct, ("Cannot separate boosting steps "
+                                             "for actor and critic when using a shared tree structure!")
+        observations, n_samples = step_inputs(observations, self.inputs, self.learner.input_dim)
 
         if policy_grads is None:
-            assert self.params is not None, "params must be set to compute gradients."
-            assert isinstance(self.params, tuple), "params must be a tuple to compute gradients."
-            assert isinstance(self.params[0], th.Tensor), "params[0] must be a Tensor to compute gradients."
-            assert self.params[0].grad is not None, "params[0].grad must be set to compute gradients."  # type: ignore
-            policy_grads = self.params[0].grad.detach() * n_samples  # type: ignore
+            policy_grads = stored_grad(self.params, n_samples, 0)
 
-        policy_grads = normalize_objective_gradients(policy_grads, self.learner.n_objs, n_samples, self.learner.output_dim[0])
+        policy_grads = reshape_objective_gradients(policy_grads, self.learner.n_objs, n_samples, self.learner.output_dim[0])
 
         policy_grads = clip_grad_norm(policy_grads, policy_grad_clip)
         validate_array(policy_grads)
@@ -376,24 +356,12 @@ class ActorCritic(BaseGBT):
         Returns:
             np.ndarray: value gradient
         """
-        assert not self.shared_tree_struct, ("Cannot separate boosting steps"
-                                             "for actor and critic when using separate tree architectures!")
-        if observations is None:
-            assert self.inputs is not None, ("Cannot update trees without input."
-                                            "Make sure model is called with requires_grad=True")
-            observations = self.inputs
-
-        if observations.ndim == 1:
-            n_samples = 1 if self.learner.input_dim > 1 else len(observations)
-        else:
-            n_samples = len(observations)
+        assert not self.shared_tree_struct, ("Cannot separate boosting steps "
+                                             "for actor and critic when using a shared tree structure!")
+        observations, n_samples = step_inputs(observations, self.inputs, self.learner.input_dim)
 
         if value_grads is None:
-            assert self.params is not None, "params must be set to compute gradients."
-            assert isinstance(self.params, tuple), "params must be a tuple to compute gradients."
-            assert isinstance(self.params[1], th.Tensor), "params[1] must be a Tensor to compute gradients."
-            assert self.params[1].grad is not None, "params[1].grad must be set to compute gradients."  # type: ignore
-            value_grads = self.params[1].grad.detach() * n_samples  # type: ignore
+            value_grads = stored_grad(self.params, n_samples, 1)
 
         value_grads = clip_grad_norm(value_grads, value_grad_clip)
 
@@ -555,13 +523,9 @@ class CostActorCritic(ActorCritic):
         Returns:
             ActorCritic: loaded ActorCriticModel
         """
-        policy_file = load_name + '_policy.gbrl_model'
-        value_file = load_name + '_value.gbrl_model'
-        cost_file = load_name + '_cost.gbrl_model'
-
         instance = cls.__new__(cls)
         BaseGBT.__init__(instance)
-        if os.path.isfile(policy_file) and os.path.isfile(value_file) and os.path.isfile(cost_file):
+        if _saved_separately(load_name, ['policy', 'value', 'cost']):
             instance.learner = SeparateCostActorCriticLearner.load(load_name,
                                                                    device)
             instance.shared_tree_struct = False
@@ -650,7 +614,7 @@ class CostActorCritic(ActorCritic):
         """
         Performs a boosting step for both the actor and critic.
 
-        If `observations` is not provided, it uses the stored input from thelast forward pass.
+        If `observations` is not provided, it uses the stored input from the last forward pass.
 
         Args:
             observations (Optional[NumericalData], optional):Input observations.
@@ -663,39 +627,19 @@ class CostActorCritic(ActorCritic):
             cost_grad_clip (Optional[float], optional): Gradient clipping value for cost updates.
             obj_labels (Optional[NumericalData]): objective label vector.
         """
-        if observations is None:
-            assert self.inputs is not None, ("Cannot update trees without input."
-                                            "Make sure model is called with requires_grad=True")
-            observations = self.inputs
-
-        if observations.ndim == 1:
-            n_samples = 1 if self.learner.input_dim > 1 else len(observations)
-        else:
-            n_samples = len(observations)
+        observations, n_samples = step_inputs(observations, self.inputs, self.learner.input_dim)
 
         if policy_grads is None:
-            assert self.params is not None, "params must be set to compute gradients."
-            assert isinstance(self.params, tuple), "params must be a tuple to compute gradients."
-            assert isinstance(self.params[0], th.Tensor), "params[0] must be a Tensor to compute gradients."
-            assert self.params[0].grad is not None, "params[0].grad must be set to compute gradients."  # type: ignore
-            policy_grads = self.params[0].grad.detach() * n_samples  # type: ignore
+            policy_grads = stored_grad(self.params, n_samples, 0)
 
         if value_grads is None:
-            assert self.params is not None, "params must be set to compute gradients."
-            assert isinstance(self.params, tuple), "params must be a tuple to compute gradients."
-            assert isinstance(self.params[1], th.Tensor), "params[1] must be a Tensor to compute gradients."
-            assert self.params[1].grad is not None, "params[1].grad must be set to compute gradients."  # type: ignore
-            value_grads = self.params[1].grad.detach() * n_samples  # type: ignore
+            value_grads = stored_grad(self.params, n_samples, 1)
 
         if cost_grads is None:
-            assert self.params is not None, "params must be set to compute gradients."
-            assert isinstance(self.params, tuple), "params must be a tuple to compute gradients."
-            assert isinstance(self.params[2], th.Tensor), "params[2] must be a Tensor to compute gradients."
-            assert self.params[2].grad is not None, "params[2].grad must be set to compute gradients."  # type: ignore
-            cost_grads = self.params[2].grad.detach() * n_samples  # type: ignore
+            cost_grads = stored_grad(self.params, n_samples, 2)
 
         policy_dim = self.learner.output_dim - 2 if self.shared_tree_struct else self.learner.output_dim[0]
-        policy_grads = normalize_objective_gradients(policy_grads, self.learner.n_objs, n_samples, policy_dim)
+        policy_grads = reshape_objective_gradients(policy_grads, self.learner.n_objs, n_samples, policy_dim)
         critic_objs = self.learner.n_objs if self.shared_tree_struct else 1
         value_grads = expand_critic_gradients(value_grads, critic_objs, n_samples)
         cost_grads = expand_critic_gradients(cost_grads, critic_objs, n_samples)
@@ -708,7 +652,7 @@ class CostActorCritic(ActorCritic):
         validate_array(value_grads)
         validate_array(cost_grads)
 
-        # Separate learners need to know which model the labels belong to (the actor).
+        # Objective labels belong to the actor (learner 0) of separate learners.
         label_kwargs = {} if self.shared_tree_struct else {'obj_idx': 0}
         self.learner.step(inputs=observations,
                           grads=(policy_grads, value_grads, cost_grads),
@@ -733,24 +677,12 @@ class CostActorCritic(ActorCritic):
         Returns:
             np.ndarray: cost gradient
         """
-        assert not self.shared_tree_struct, ("Cannot separate boosting steps"
-                                             "for actor and critic when using separate tree architectures!")
-        if observations is None:
-            assert self.inputs is not None, ("Cannot update trees without input."
-                                            "Make sure model is called with requires_grad=True")
-            observations = self.inputs
-
-        if observations.ndim == 1:
-            n_samples = 1 if self.learner.input_dim > 1 else len(observations)
-        else:
-            n_samples = len(observations)
+        assert not self.shared_tree_struct, ("Cannot separate boosting steps "
+                                             "for actor and critic when using a shared tree structure!")
+        observations, n_samples = step_inputs(observations, self.inputs, self.learner.input_dim)
 
         if cost_grads is None:
-            assert self.params is not None, "params must be set to compute gradients."
-            assert isinstance(self.params, tuple), "params must be a tuple to compute gradients."
-            assert isinstance(self.params[2], th.Tensor), "params[2] must be a Tensor to compute gradients."
-            assert self.params[2].grad is not None, "params[2].grad must be set to compute gradients."  # type: ignore
-            cost_grads = self.params[2].grad.detach() * n_samples  # type: ignore
+            cost_grads = stored_grad(self.params, n_samples, 2)
 
         cost_grads = clip_grad_norm(cost_grads, cost_grad_clip)  # type: ignore
 

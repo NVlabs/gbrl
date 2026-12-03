@@ -35,6 +35,32 @@ from gbrl.common.utils import NumericalData
 from gbrl.learners.gbt_learner import GBTLearner
 
 
+def step_inputs(observations: Optional[NumericalData], stored: Optional[NumericalData],
+                input_dim: int) -> Tuple[NumericalData, int]:
+    """Return the inputs to train on (stored forward-pass input if None) and their sample count.
+
+    A 1-D input is one sample, unless the model has a single feature.
+    """
+    if observations is None:
+        assert stored is not None, ("Cannot update trees without input. "
+                                    "Make sure model is called with requires_grad=True")
+        observations = stored
+    if observations.ndim == 1:
+        return observations, 1 if input_dim > 1 else len(observations)
+    return observations, len(observations)
+
+
+def stored_grad(params, n_samples: int, index: Optional[int] = None) -> th.Tensor:
+    """Gradient of the stored forward-pass output (params, or params[index]), scaled by n_samples."""
+    assert params is not None, "params must be set to compute gradients."
+    if index is not None:
+        assert isinstance(params, tuple), "params must be a tuple to compute gradients."
+        params = params[index]
+    assert isinstance(params, th.Tensor), "params must be a Tensor to compute gradients."
+    assert params.grad is not None, "params.grad must be set to compute gradients."
+    return params.grad.detach() * n_samples
+
+
 class BaseGBT(ABC):
     """
     Abstract base class for gradient boosting tree models.
@@ -361,7 +387,9 @@ class BaseGBT(ABC):
         Raises:
             AssertionError: If learner is not initialized.
             RuntimeError: If the tree data is incompatible or contains invalid
-                depths, active feature indices, leaf counts, or densities.
+                depths, active feature indices, leaf counts, densities or
+                duplicate greedy leaf paths, or if the ensemble has monotonic
+                constraints.
 
         .. note::
             Initialize the destination feature layout with a prediction on
@@ -460,8 +488,7 @@ class BaseGBT(ABC):
 
         return self.params.detach().clone() if isinstance(self.params, th.Tensor) else self.params.copy()
 
-    def extract_grads(self) -> Optional[Union[Optional[th.Tensor],
-                                                Tuple[Optional[th.Tensor], ...]]]:
+    def extract_grads(self) -> Optional[Union[Optional[th.Tensor], Tuple[Optional[th.Tensor], ...]]]:
         """
         Return detached copies of parameter gradients from the last forward pass.
 
@@ -476,7 +503,6 @@ class BaseGBT(ABC):
             return None
 
         if isinstance(self.params, tuple):
-            # predict_policy()/predict_values() store (x, None) / (None, x).
             assert all((p is None or isinstance(p, th.Tensor)) for p in self.params), \
                 "All elements of params tuple must be torch.Tensor or None."
             return tuple(
@@ -525,9 +551,6 @@ class BaseGBT(ABC):
             AssertionError: If the learner is not initialized.
         """
         assert self.learner is not None, "learner must be initialized first"
-
-        # normalize_device() in the learner accepts the documented 'gpu' alias
-        # and rejects an unusable CUDA request.
         self.learner.set_device(device)
 
     def get_device(self) -> Union[str, Tuple[str, ...]]:

@@ -651,6 +651,9 @@ class GBRL {
          */
         void add_tree(const treeData *tdata);
 
+        /** @brief Undo the most recent add_tree(). */
+        void remove_last_tree();
+
 
         ensembleData *edata;                /**< Ensemble parameter data */
         ensembleMetaData *metadata;         /**< Ensemble metadata */

@@ -299,9 +299,6 @@ class SharedActorCriticLearner(GBTLearner):
         
         return final_loss
 
-    def __copy__(self):
-        return GBTLearner.__copy__(self)
-
 
 class SeparateActorCriticLearner(MultiGBTLearner):
     """
@@ -372,8 +369,8 @@ class SeparateActorCriticLearner(MultiGBTLearner):
             theta_grad (NumericalData): Gradient update for the policy (actor).
             obj_labels (Optional[NumericalData]): objective label vector.
         """
-        super().step(inputs=inputs, grads=grads, model_idx=0,
-                     obj_labels=obj_labels)
+        super().step(inputs=inputs, grads=grads, model_idx=0, obj_labels=obj_labels)
+
     def step_critic(self, inputs: NumericalData,
                     grads: NumericalData) -> None:
         """
@@ -440,6 +437,3 @@ class SeparateActorCriticLearner(MultiGBTLearner):
             NumericalData: Predicted value function outputs.
         """
         return super().predict(obs, requires_grad, start_idx, stop_idx, tensor, model_idx=1)  # type: ignore
-
-    def __copy__(self):
-        return MultiGBTLearner.__copy__(self)

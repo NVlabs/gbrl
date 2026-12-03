@@ -102,7 +102,6 @@ class SharedCostActorCriticLearner(SharedActorCriticLearner):
             Tuple[float, Dict]: The final loss value and updated parameters
             for distillation
         """
-        # Scalar critics: accept (n,) or (n, 1) targets.
         targets = np.concatenate([policy_targets,
                                   np.reshape(value_targets, (len(value_targets), -1)),
                                   np.reshape(cost_targets, (len(cost_targets), -1))], axis=1)
@@ -203,9 +202,6 @@ class SharedCostActorCriticLearner(SharedActorCriticLearner):
                                         tensor)
         return pred_costs
 
-    def __copy__(self):
-        return GBTLearner.__copy__(self)
-
 
 class SeparateCostActorCriticLearner(SeparateActorCriticLearner):
     """
@@ -231,7 +227,7 @@ class SeparateCostActorCriticLearner(SeparateActorCriticLearner):
                  verbose: int = 0,
                  device: str = 'cpu'):
         """
-        Initializes the SeparateCostActorCriticLearner with two independent GBT
+        Initializes the SeparateCostActorCriticLearner with three independent GBT
         models.
 
         Args:
@@ -272,8 +268,8 @@ class SeparateCostActorCriticLearner(SeparateActorCriticLearner):
         Performs a gradient update step for the cost value function (critic) model.
 
         Args:
-            obs (NumericalData): Input observations.
-            value_grad (NumericalData): Gradient update for the cost value function (critic).
+            inputs (NumericalData): Input observations.
+            grads (NumericalData): Gradient update for the cost value function (critic).
         """
         super().step(inputs=inputs, grads=grads, model_idx=2)
 
@@ -290,6 +286,7 @@ class SeparateCostActorCriticLearner(SeparateActorCriticLearner):
             obs (NumericalData): Input observations.
             policy_targets (np.ndarray): Target values for the policy (actor).
             value_targets (np.ndarray): Target values for the value function (critic).
+            cost_targets (np.ndarray): Target values for the cost value function (critic).
             params (Dict): Distillation parameters.
             verbose (int): Verbosity level.
 
@@ -318,6 +315,3 @@ class SeparateCostActorCriticLearner(SeparateActorCriticLearner):
             NumericalData: Predicted cost value function outputs.
         """
         return super().predict(obs, requires_grad, start_idx, stop_idx, tensor, model_idx=2)  # type: ignore
-
-    def __copy__(self):
-        return MultiGBTLearner.__copy__(self)

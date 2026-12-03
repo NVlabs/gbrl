@@ -43,7 +43,6 @@ struct CategoryStats {
     std::string value; // Keep the raw string value
 };
 
-// Custom Hash for Pair<int, string> to avoid string concatenation
 struct PairHash {
     std::size_t operator()(const std::pair<int, std::string>& k) const {
         return std::hash<int>()(k.first) ^ (std::hash<std::string>()(k.second) << 1);

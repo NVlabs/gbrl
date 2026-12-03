@@ -88,19 +88,13 @@ void calc_oblivious_parallelism(
     size_t floats_per_thread = 0;
 
     if (split_score_func == Cosine) {
-        // [Mean L/R (Vector)] + [Count L/R, Dot L/R (Scalar)] + [Label Counts (2*n_objs)]
-        // 2 * n_objs * dim + 4 * n_objs + 2 * n_objs
         floats_per_thread = 2 * n_objs * (output_dim + 3);
     } 
     else if (split_score_func == L2) {
-        // [Sum L/R (Vector)] + [Count L/R (Scalar)] + [Label Counts (2*n_objs)]
-        // 2 * n_objs * dim + 2 * n_objs + 2 * n_objs
         floats_per_thread = 2 * n_objs * (output_dim + 2);
     }
 
     shared_mem = floats_per_thread * sizeof(float);
-    // Each node is scored by its own kernel launch, so only one block's layout
-    // has to fit; the depth does not multiply the requirement.
     (void)depth;
     while (threads_per_block > 1 &&
            static_cast<size_t>(threads_per_block)*shared_mem > deviceProp.sharedMemPerBlock){
@@ -168,7 +162,6 @@ __global__ void reduce_split_scores_kernel(
     const int n_candidates,
     const int n_objs)
 {
-    // Grid-Stride Loop over Candidates
     int idx = blockIdx.x * blockDim.x + threadIdx.x;
     int stride = blockDim.x * gridDim.x;
 
@@ -177,33 +170,22 @@ __global__ void reduce_split_scores_kernel(
         float total_gain = 0.0f;
         bool is_valid = true;
 
-        // Sum across all objective layers
         for (int k = 0; k < n_objs; ++k) {
             
-            // Jump to the K-th layer
-            // Objectives with no weight in this node do not contribute, so
-            // they must not be able to invalidate the split either.
             const float weight = node->densities[k] * lambda_objs[k];
             if (weight == 0.0f) continue;
 
             int offset = cand_idx + (k * n_candidates);
             float score = split_scores[offset];
 
-            // 1. Hard Constraint Check
-            // If ANY objective marked this split as invalid (-inf), 
-            // the whole split is invalid.
             if (score == -CUDART_INF_F) { // Check for -CUDART_INF_F
                 is_valid = false;
                 break;
             }
 
-            // 2. Weighted Accumulation
             total_gain += score * weight;
         }
 
-        // 3. Write Back
-        // We overwrite the slot for Objective 0 with the final Total Gain.
-        // This is safe because 'cand_idx' is processed by a single thread.
         split_scores[cand_idx] = is_valid ? total_gain : -CUDART_INF_F;
     }
 }
@@ -220,18 +202,14 @@ void evaluate_greedy_splits(
     cudaStream_t stream){
     (void)threads_per_block;   // block size is derived from split_data below
 
-    // Launch on specific stream
     cudaMemsetAsync(split_data->split_scores, 0, split_data->size, stream);
 
-    // Work count in size_t: samples x candidates x objectives overflows int
-    // for large batches. The kernels grid-stride, so the grid can be capped.
     const size_t n_work = (size_t)parent_n_samples * candidata->n_candidates * metadata->n_objs;
     int tpb = THREADS_PER_BLOCK;
     const size_t max_blocks = 1u << 20;
     size_t blocks_needed = (n_work + tpb - 1) / tpb;
     int n_blocks = static_cast<int>(blocks_needed == 0 ? 1 : (blocks_needed < max_blocks ? blocks_needed : max_blocks));
     if (metadata->split_score_func == Cosine){
-        // Calculate Sums
         split_conditional_sum_kernel<<<n_blocks, tpb, 0, stream>>>(
             dataset->obs->data,
             dataset->categorical_obs->data,
@@ -354,9 +332,6 @@ void evaluate_greedy_splits(
         );
 
         get_tpb_dimensions(candidata->n_candidates * parent_n_samples, candidata->n_candidates, tpb);
-        // 2 * n_objs floats per thread: at 1024 threads this exceeds the 48KB
-        // default once n_objs >= 7 and the launch fails, silently dropping the
-        // penalty. Halve tpb (kept a power of two for the tree reduction) to fit.
         int max_smem_per_block = 0;
         cudaDeviceGetAttribute(&max_smem_per_block, cudaDevAttrMaxSharedMemoryPerBlock, 0);
         while (tpb > 1 && sizeof(float) * 2 * metadata->n_objs * tpb > static_cast<size_t>(max_smem_per_block))
@@ -390,7 +365,6 @@ void evaluate_greedy_splits(
     }
 #endif
     update_best_candidate_cuda<<<1, THREADS_PER_BLOCK, 0, stream>>>(split_data->split_scores, candidata->n_candidates, split_data->best_idx, split_data->best_score); 
-    // Synchronize the stream to ensure best_score is ready for host read
     cudaStreamSynchronize(stream);
 }
 
@@ -590,7 +564,6 @@ __global__ void split_score_cosine_cuda(
         }
     }
 
-    // Layout: [L_0..L_{K-1}, R_0..R_{K-1}] — per-label counts for categorical impurity
     int label_stride = 2 * n_objs;
     for(int i=0; i<label_stride; ++i) s_labels[threadIdx.x*label_stride + i] = 0.0f;
 
@@ -603,7 +576,6 @@ __global__ void split_score_cosine_cuda(
         
         int lbl = obj_labels ? static_cast<int>(__ldg(&obj_labels[sample_idx])) : 0;
         if (passed){
-            // Per-label count (Right)
             if (lbl >= 0 && lbl < n_objs)  // CUDA labels are unvalidated by default
                 s_labels[threadIdx.x*label_stride + n_objs + lbl] += 1.0f;
             for (int k = 0; k < n_objs; ++k){
@@ -618,7 +590,6 @@ __global__ void split_score_cosine_cuda(
         } 
         else {
 
-            // Per-label count (Left)
             if (lbl >= 0 && lbl < n_objs)
                 s_labels[threadIdx.x*label_stride + lbl] += 1.0f;
             for (int k = 0; k < n_objs; ++k){
@@ -637,7 +608,6 @@ __global__ void split_score_cosine_cuda(
     for(int offset = blockDim.x / 2; offset > 0; offset >>= 1) {
         if(threadIdx.x < offset) {
 
-            // Reduce Labels
             for(int j=0; j<label_stride; ++j) s_labels[threadIdx.x*label_stride + j] += s_labels[(threadIdx.x+offset)*label_stride + j];
             
             for (int k = 0; k < n_objs; ++k){
@@ -717,23 +687,17 @@ __global__ void split_score_cosine_cuda(
             return;
         }
 
-        // Corrections to the objective-0 cosine numerator for pooled dimensions.
         float l_dot_fix = 0.0f, r_dot_fix = 0.0f;
 
-        // Check monotonic constraints and apply pooling if violated
-        // Monotonic constraints apply to first objective (k=0) only
         for (int c = 0; c < n_mono_constraints; ++c) {
             if (mono_feature_idx[c] != feat_idx) continue;
             
             int out_idx = mono_output_idx[c];
             int direction = mono_constraint[c];
             
-            // Convert sums to means for constraint checking (objective 0)
             float l_val = (l_count[0] > 0.0f) ? left_mean[out_idx] / l_count[0] : 0.0f;
             float r_val = (r_count[0] > 0.0f) ? right_mean[out_idx] / r_count[0] : 0.0f;
             
-            // left_mean/right_mean hold raw gradients while the constraint is on
-            // predictions, and SGD applies delta = -lr * g with lr > 0, so the
             // gradient order is the reverse of the prediction order:
             //     increasing  =>  g_left >= g_right
             //     decreasing  =>  g_left <= g_right
@@ -742,19 +706,11 @@ __global__ void split_score_cosine_cuda(
                             (direction == -1 && l_val > r_val);
             
             if (violation) {
-                // Pool the sums using count-weighted averaging
                 float total_cnt = l_count[0] + r_count[0];
                 if (total_cnt > 0.0f) {
-                    // left_mean/right_mean hold sums here, so summing them and
-                    // dividing by the total count is already count-weighted.
                     float pooled_mean = (left_mean[out_idx] + right_mean[out_idx]) / total_cnt;
-                    // Update sums to reflect pooled means
                     left_mean[out_idx] = pooled_mean * l_count[0];
                     right_mean[out_idx] = pooled_mean * r_count[0];
-                    // The dot sums were accumulated against the unpooled sums;
-                    // after the /count below dimension out_idx contributes
-                    // n * mu^2, but the CPU reference (cosine_score on pooled
-                    // means) uses sum_i g_i * pooled = n * mu * pooled.
                     l_dot_fix += l_count[0] * l_val * (pooled_mean - l_val);
                     r_dot_fix += r_count[0] * r_val * (pooled_mean - r_val);
                 }
@@ -811,8 +767,6 @@ __global__ void split_score_cosine_cuda(
             penalty = lambda_penalty * node->conflict_rho * H;
             if (penalty > 1.0f) penalty = 1.0f;
 
-            // Only shrink positive gains: x * 0 for a negative x is -0.0, which
-            // would pass the >= 0 split test.
             if (total_gain > 0.0f) total_gain *= (1.0f - penalty);
         }
         
@@ -886,7 +840,6 @@ __global__ void split_score_l2_cuda(
     float* r_count = &sdata[thread_offset]; // Assuming each part is n_cols floats long
     thread_offset += threads_per_block * n_objs;
 
-    // Label Stats (per-label counts): [L_0..L_{K-1}, R_0..R_{K-1}]
     float *s_labels = &sdata[thread_offset];
     int label_stride = 2 * n_objs;
 
@@ -898,7 +851,6 @@ for (int k = 0; k < n_objs; ++k){
             left_sum[threadIdx.x*vec_stride + k * n_cols + d] = 0.0f;
         }
     }
-    // Init Labels: per-label counts [L_0..L_{K-1}, R_0..R_{K-1}]
     for(int i=0; i<label_stride; ++i) s_labels[threadIdx.x*label_stride + i] = 0.0f;
 
     __syncthreads();
@@ -910,7 +862,6 @@ for (int k = 0; k < n_objs; ++k){
 
         if ((candidate_numeric[cand_idx] && __ldg(&obs[__ldg(&candidate_indices[cand_idx])*global_n_samples + sample_idx]) > __ldg(&candidate_values[cand_idx])) || (!candidate_numeric[cand_idx] && strcmpCuda(&categorical_obs[(sample_idx*node->n_cat_features + __ldg(&candidate_indices[cand_idx]))* MAX_CHAR_SIZE], candidate_categories + cand_idx * MAX_CHAR_SIZE) == 0)){
             
-            // Per-label count (Right)
             if (lbl >= 0 && lbl < n_objs)  // CUDA labels are unvalidated by default
                 s_labels[threadIdx.x*label_stride + n_objs + lbl] += 1.0f;
 
@@ -924,7 +875,6 @@ for (int k = 0; k < n_objs; ++k){
                 }
             }
         } else {
-            // Per-label count (Left)
             if (lbl >= 0 && lbl < n_objs)
                 s_labels[threadIdx.x*label_stride + lbl] += 1.0f;
 
@@ -944,10 +894,8 @@ for (int k = 0; k < n_objs; ++k){
      // // tree reduction
     for(int offset = blockDim.x / 2; offset > 0; offset >>= 1) {
         if(threadIdx.x < offset) {
-            // Reduce Labels
             for(int j=0; j<label_stride; ++j) s_labels[threadIdx.x*label_stride + j] += s_labels[(threadIdx.x + offset)*label_stride + j];
 
-            // Reduce Sums and Counts
             for (int k = 0; k < n_objs; ++k){
 
                 int s_base_curr = threadIdx.x * vec_stride + k * n_cols;
@@ -981,14 +929,12 @@ for (int k = 0; k < n_objs; ++k){
         }
 
         // Check monotonic constraints and apply pooling if violated
-        // Monotonic constraints apply to first objective (k=0) only
         for (int c = 0; c < n_mono_constraints; ++c) {
             if (mono_feature_idx[c] != feat_idx) continue;
             
             int out_idx = mono_output_idx[c];
             int direction = mono_constraint[c];
             
-            // Convert sums to means for constraint checking (objective 0)
             float l_val = (l_count[0] > 0.0f) ? left_sum[out_idx] / l_count[0] : 0.0f;
             float r_val = (r_count[0] > 0.0f) ? right_sum[out_idx] / r_count[0] : 0.0f;
             
@@ -1002,11 +948,9 @@ for (int k = 0; k < n_objs; ++k){
                             (direction == -1 && l_val > r_val);
             
             if (violation) {
-                // Pool the sums using count-weighted averaging
                 float total_cnt = l_count[0] + r_count[0];
                 if (total_cnt > 0.0f) {
                     float pooled_mean = (left_sum[out_idx] + right_sum[out_idx]) / total_cnt;
-                    // Update sums to reflect pooled means
                     left_sum[out_idx] = pooled_mean * l_count[0];
                     right_sum[out_idx] = pooled_mean * r_count[0];
                 }
@@ -1024,14 +968,11 @@ for (int k = 0; k < n_objs; ++k){
                 r_sq_sum += right_sum[base + d] * right_sum[base + d];
             }
 
-            // Gain = ||Sum||^2 / N
             float l_gain = (l_count[k] > 0.0f) ? l_sq_sum / l_count[k] : 0.0f;
             float r_gain = (r_count[k] > 0.0f) ? r_sq_sum / r_count[k] : 0.0f;
 
-            // Weighted Sum
             total_gain += (l_gain + r_gain) * node->densities[k] * lambda_objs[k];
         }
-        // --- SPLIT-RL Penalty (Categorical Impurity H) ---
         float penalty = 0.0f;
         if (obj_labels != nullptr && node->conflict_rho > 1e-6f) {
             float lc = 0.0f, rc = 0.0f, l_sq_cnt = 0.0f, r_sq_cnt = 0.0f, p_sq_cnt = 0.0f;
@@ -1057,8 +998,6 @@ for (int k = 0; k < n_objs; ++k){
             penalty = lambda_penalty * node->conflict_rho * H;
             if (penalty > 1.0f) penalty = 1.0f;
             
-            // Only shrink positive gains: x * 0 for a negative x is -0.0, which
-            // would pass the >= 0 split test.
             if (total_gain > 0.0f) total_gain *= (1.0f - penalty);
         }
         
@@ -1081,42 +1020,31 @@ __global__ void split_impurity_penalty_kernel(
     const float lambda_penalty,
     const int n_objs)
 {
-    // One block per candidate
     int cand_idx = blockIdx.x;
     if (cand_idx >= n_candidates) return;
 
-    // 1. Strict Equality Check for Invalid Splits
     if (split_scores[cand_idx] == -CUDART_INF_F) return;
     
-    // Optimization: If node has no conflict, no need to calculate impurity
     float rho = node->conflict_rho;
     if (rho < 1e-6f){
          return; 
     }
 
-    // --- SHARED MEMORY SETUP ---
     extern __shared__ float sdata[];
     
-    // Layout: 2*n_objs arrays of size [blockDim.x]
-    // [L_0, L_1, ..., L_{K-1}, R_0, R_1, ..., R_{K-1}]  — per-label counts
     int bdim = blockDim.x;
-    // s_labels[k * bdim + threadIdx.x] = left count for label k
-    // s_labels[(n_objs + k) * bdim + threadIdx.x] = right count for label k
     float* s_labels = sdata;
 
-    // Initialize
     for (int k = 0; k < 2 * n_objs; ++k)
         s_labels[k * bdim + threadIdx.x] = 0.0f;
 
     __syncthreads();
 
-    // 2. ACCUMULATE (Grid-Stride Loop)
     int n_samples = node->n_samples;
     for(int i = threadIdx.x; i < n_samples; i += bdim) {
         int sample_idx = __ldg(&node->sample_indices[i]);
         int lbl = static_cast<int>(__ldg(&obj_labels[sample_idx]));
         
-        // Check Split
         bool is_greater = false;
         if (candidate_numeric[cand_idx]) {
              float f_val = __ldg(&obs[sample_idx + global_n_samples * __ldg(&candidate_indices[cand_idx])]);
@@ -1127,7 +1055,6 @@ __global__ void split_impurity_penalty_kernel(
              is_greater = (strcmpCuda(s_cat, c_cat) == 0);
         }
 
-        // CUDA labels are unvalidated by default; skip out-of-range ones as the CPU does.
         if (lbl < 0 || lbl >= n_objs) continue;
         if (is_greater) {
             s_labels[(n_objs + lbl) * bdim + threadIdx.x] += 1.0f;
@@ -1137,7 +1064,6 @@ __global__ void split_impurity_penalty_kernel(
     }
     __syncthreads();
 
-    // 3. TREE REDUCTION
     for(int offset = bdim / 2; offset > 0; offset >>= 1) {
         if(threadIdx.x < offset) {
             for (int k = 0; k < 2 * n_objs; ++k)
@@ -1146,7 +1072,6 @@ __global__ void split_impurity_penalty_kernel(
         __syncthreads();
     }
 
-    // 4. FINAL CALCULATION (Thread 0)
     if (threadIdx.x == 0) {
         float lc = 0.0f, rc = 0.0f, l_sq_cnt = 0.0f, r_sq_cnt = 0.0f, p_sq_cnt = 0.0f;
         for (int k = 0; k < n_objs; ++k) {
@@ -1161,24 +1086,18 @@ __global__ void split_impurity_penalty_kernel(
         }
         float pc = lc + rc;
 
-        // Categorical SSE = N - (sum count_k^2) / N
         float l_sse = (lc > 1e-6f) ? (lc - l_sq_cnt / lc) : 0.0f;
         float r_sse = (rc > 1e-6f) ? (rc - r_sq_cnt / rc) : 0.0f;
         float p_sse = (pc > 1e-6f) ? (pc - p_sq_cnt / pc) : 0.0f;
 
-        // H: Relative Impurity (Remaining / Original)
         float H_impurity = (p_sse > 1e-10f) ? (l_sse + r_sse) / p_sse : 0.0f;
         H_impurity = fminf(1.0f, fmaxf(0.0f, H_impurity));
 
-        // --- APPLY PENALTY ---
-        // Score *= (1 - lambda * rho * H)
         float penalty_factor = lambda_penalty * rho * H_impurity;
         
         if (penalty_factor > 1.0f) penalty_factor = 1.0f;
         if (penalty_factor < 0.0f) penalty_factor = 0.0f;
 
-        // Only shrink positive net scores: a negative score times 0 is -0.0,
-        // which would pass the >= 0 split test.
         if (split_scores[cand_idx] > 0.0f)
             split_scores[cand_idx] *= (1.0f - penalty_factor);
     }
@@ -1192,13 +1111,11 @@ __global__ void calc_node_conflict_kernel(
 {
     int d = threadIdx.x;
     
-    // Early exit if node has no samples (avoid NaN from mean_values)
     if (node->n_samples == 0) {
         if (d == 0) node->conflict_rho = 0.0f;
         return;
     }
 
-    // Shared memory for 2 reductions (Numerator and Denominator)
     extern __shared__ float sdata[];
     float* s_num = &sdata[0];
     float* s_den = &sdata[blockDim.x];
@@ -1207,7 +1124,6 @@ __global__ void calc_node_conflict_kernel(
     float sum_of_squares = 0.0f;
 
     float numerator = 0.0f;
-    // Clamp as on CPU: out-of-range policy_dim means all columns.
     const int conflict_cols = (policy_dim < 0 || policy_dim > n_cols) ? n_cols : policy_dim;
     for (int col = d; col < conflict_cols; col += blockDim.x) {
         sum_of_components = 0.0f;
@@ -1238,7 +1154,6 @@ __global__ void calc_node_conflict_kernel(
 
         float rho = 0.0f;
         
-        // Avoid division by zero
         if (denominator > 1e-12f) {
             float ratio = numerator / denominator;
             
@@ -1252,7 +1167,6 @@ __global__ void calc_node_conflict_kernel(
         printf("  numerator=%.6f, denominator=%.6f, ratio=%.6f, rho=%.6f\n", 
                numerator, denominator, (denominator > 1e-12f ? numerator / denominator : 0.0f), rho);
         
-        // Print individual objective means for debugging
         for (int k = 0; k < n_objs; ++k) {
             printf("  Obj[%d] mean=(", k);
             for (int dim = 0; dim < n_cols; ++dim) {
@@ -1287,17 +1201,12 @@ __global__ void split_conditional_sum_kernel(
     int output_dim = __ldg(&node->output_dim);
 
     int n_node_samples = __ldg(&node->n_samples);
-    // The size of one full "pass" over the node (Legacy size)
     size_t node_pass_stride = (size_t)n_node_samples * n_candidates; 
     
-    // Total items to process across all objectives
     size_t total_items = (size_t)n_objs * node_pass_stride;
-    // Grid-stride: the launch grid is capped, so one thread may cover several items.
     for (size_t global_idx = threadIdx.x + (size_t)blockIdx.x * blockDim.x; global_idx < total_items;
          global_idx += (size_t)gridDim.x * blockDim.x){
 
-        // If n_objs == 1: obj_idx is 0, rem is global_idx. 
-        // This is ZERO REGRESSION for the single-objective case.
         int obj_idx = global_idx / node_pass_stride;
         size_t rem = global_idx % node_pass_stride;
         
@@ -1349,13 +1258,10 @@ __global__ void split_conditional_dot_kernel(
     int n_node_samples = __ldg(&node->n_samples);
     int n_cols = __ldg(&node->output_dim);
 
-    // Stride for one full pass over the node (Legacy size)
     size_t node_pass_stride = (size_t)n_node_samples * n_candidates; 
     
-    // Total items to process across all objectives
     size_t total_items = (size_t)n_objs * node_pass_stride;
 
-    // Grid-stride: the launch grid is capped, so one thread may cover several items.
     for (size_t global_idx = threadIdx.x + (size_t)blockIdx.x * blockDim.x; global_idx < total_items;
          global_idx += (size_t)gridDim.x * blockDim.x){
         int obj_idx = global_idx / node_pass_stride;
@@ -1422,7 +1328,6 @@ __global__ void split_cosine_score_kernel(
     int sum_offset = obj_idx * n_candidates * n_cols + cand_row;
     float lvalue, rvalue;
 
-    // Out-of-range threads must not touch split_scores at all.
     if (global_idx >= n_candidates * n_objs)
         return;
 
@@ -1470,9 +1375,6 @@ __global__ void split_cosine_score_kernel(
         float numerator = ldot[cand_offset] + rdot[cand_offset];
         float cos = 0.0f;
         if (denominator == 0.0f){
-            // Multi-objective: an objective whose gradients are all zero in both
-            // children has zero gain, as on CPU (getSplitScoreMultiObj); it must
-            // not veto the split for the other objectives.
             if (n_objs == 1){
                 split_scores[cand_offset] = -CUDART_INF_F;
                 return;
@@ -1488,8 +1390,6 @@ __global__ void split_cosine_score_kernel(
             split_scores[cand_offset] = -CUDART_INF_F;
             return;
         }
-        // Weight the gain, then subtract the parent score (matches CPU and master):
-        // a zero-weight feature must score -parent, not 0, so it cannot pass >= 0.
         split_scores[cand_offset] = cos * __ldg(feature_weights + feat_idx) - node->scores[obj_idx];
     }
 }
@@ -1527,7 +1427,6 @@ __global__ void split_l2_score_kernel(
     int cand_offset = obj_idx * n_candidates + cand_idx;
     int sum_offset = obj_idx * n_candidates * n_cols + cand_row;
 
-    // Out-of-range threads must not touch split_scores at all.
     if (global_idx >= n_candidates * n_objs)
         return;
 
@@ -1578,7 +1477,6 @@ __global__ void split_l2_score_kernel(
             split_scores[cand_offset] = -CUDART_INF_F;
             return;
         }
-        // Weight the gain, then subtract the parent score (matches CPU and master).
         split_scores[cand_offset] = (l_mean_norm + r_mean_norm) * __ldg(feature_weights + feat_idx) - node->scores[obj_idx];
     }
 }
@@ -1671,9 +1569,6 @@ __global__ void reduce_leaf_sum(
     const int n_objs,
     const int policy_dim                   // Dims < policy_dim get weighted mixture; dims >= policy_dim use plain mean from obj 0
 ) {
-    // Dynamic Shared Memory Layout:
-    // 1. Sums for each objective: [n_objs * blockDim.x]
-    // 2. Count: [blockDim.x]
     extern __shared__ float sdata[];
     
     float* s_sums  = sdata;
@@ -1682,26 +1577,19 @@ __global__ void reduce_leaf_sum(
     int d = blockIdx.x; // Current Output Dimension (Action Dim)
     int output_dim = node->output_dim;
 
-    // 1. Initialize Shared Memory
     for (int k = 0; k < n_objs; ++k) {
         s_sums[k * blockDim.x + threadIdx.x] = 0.0f;
     }
     s_count[threadIdx.x] = 0.0f;
     
-    // Clear Global Output
     if (threadIdx.x == 0) values[global_idx + d] = 0.0f;
         
     __syncthreads();
 
-    // 2. Iterate over ALL Samples
-    // (Note: This re-checks the tree path for every sample. 
-    //  If you have sample_indices available, iterating those is much faster.)
     for (int sample_idx = threadIdx.x; sample_idx < n_samples; sample_idx += blockDim.x) {
         
         bool passed = true;
         
-        // --- PATH TRAVERSAL CHECK ---
-        // Verify if this sample actually falls into this leaf
         int cat_row_idx = sample_idx * node->n_cat_features;
         
         for (int condIdx = node->depth - 1; condIdx >= 0; --condIdx) {
@@ -1709,48 +1597,36 @@ __global__ void reduce_leaf_sum(
             int feat_idx = node->feature_indices[condIdx];
             
             if (node->is_numerics[condIdx]) {
-                // Column-major access for obs
                 float val = obs[sample_idx + n_samples * feat_idx];
                 condition_met = val > node->feature_values[condIdx];
             } else {
-                // Categorical check
                 condition_met = (strcmpCuda(&categorical_obs[(cat_row_idx + feat_idx) * MAX_CHAR_SIZE], 
                                             node->categorical_values + condIdx * MAX_CHAR_SIZE) == 0);
             }
             
-            // Check against the direction recorded in the node
-            // inequality_directions: 1 for Right (> or ==), 0 for Left
             if (condition_met != node->inequality_directions[condIdx]) {
                 passed = false;
                 break;
             }
         }
-            // --- ACCUMULATE ---
             if (passed) {
                 s_count[threadIdx.x] += 1.0f;
 
-                // Base index for this sample and dimension
                 size_t base_idx = (size_t)sample_idx * output_dim + d;
-                // Accumulate gradient for EACH objective
                 for (int k = 0; k < n_objs; ++k) {
-                    // Jump to the correct layer
                     size_t obj_stride = (size_t)k * n_samples * output_dim;
                     float g = __ldg(&grads[base_idx + obj_stride]);
                     
-                    // Store in shared memory slot for Obj K
                     s_sums[k * blockDim.x + threadIdx.x] += g;
                 }
             }
         }
         __syncthreads();
 
-        // 3. REDUCTION
         for (int offset = blockDim.x / 2; offset > 0; offset >>= 1) {
             if (threadIdx.x < offset) {
-                // Reduce Count
                 s_count[threadIdx.x] += s_count[threadIdx.x + offset];
 
-                // Reduce Sums for all objectives
                 for (int k = 0; k < n_objs; ++k) {
                     int base = k * blockDim.x;
                     s_sums[base + threadIdx.x] += s_sums[base + threadIdx.x + offset];
@@ -1759,7 +1635,6 @@ __global__ void reduce_leaf_sum(
             __syncthreads();
         }
 
-        // 4. FINALIZE (Thread 0)
         if (threadIdx.x == 0) {
             float total_count = s_count[0];
             
@@ -1767,8 +1642,6 @@ __global__ void reduce_leaf_sum(
                 float leaf_value;
 
                 if (d < policy_dim) {
-                    // Policy dimensions: weighted mixture across objectives
-                    // V = Sum( density_k * lambda_k * (Sum_G_k / N) )
                     leaf_value = 0.0f;
                     for (int k = 0; k < n_objs; ++k) {
                         float total_sum_k = s_sums[k * blockDim.x];
@@ -1776,9 +1649,6 @@ __global__ void reduce_leaf_sum(
                         leaf_value += mean_k * node->densities[k] * lambda_objs[k];
                     }
                 } else {
-                    // Critic dimensions (d >= policy_dim): plain mean from objective 0 only.
-                    // Other objectives have zero-padded grads here, so the weighted
-                    // mixture would incorrectly attenuate the real critic gradients.
                     leaf_value = s_sums[0] / total_count;
                 }
                 values[global_idx + d] = leaf_value;
@@ -1811,7 +1681,6 @@ __global__ void node_column_mean_reduce(
     sdata[threadIdx.y][threadIdx.x] = 0;
     for (size_t row = threadIdx.y; row < n_rows; row+=BLOCK_ROWS){ // block-stride loop across matrix height
         int sample_idx = node->sample_indices[row];
-        // Gradient layout: (n_objs, n_samples, output_dim)
         size_t grad_offset = obj_idx * global_n_rows * n_cols + sample_idx * n_cols + col;
         float val = (global_col < virtual_col) ? in[grad_offset] : 0.0f;
         sdata[threadIdx.y][threadIdx.x] += val;
@@ -1973,7 +1842,6 @@ TreeNodeGPU* allocate_root_tree_node(
         node,
         metadata->n_objs);
     
-    // Synchronize stream to ensure all initialization kernels complete before node is used
     cudaStreamSynchronize(stream);
     return node;
 }
@@ -2049,7 +1917,6 @@ void allocate_child_tree_node(
     int n_blocks = n_objs / THREADS_PER_BLOCK + 1;
     one_hot_kernel<<<n_blocks, THREADS_PER_BLOCK, 0, stream>>>(host_child.densities, n_objs, default_obj_idx);
 
-    // Synchronize stream to ensure kernel completes before copying to device
     cudaStreamSynchronize(stream);
 
     error = allocateCudaMemory((void**)&(*device_child), sizeof(TreeNodeGPU), "CUDA allocate child tree node error when trying to allocate child:");
@@ -2060,7 +1927,6 @@ void allocate_child_tree_node(
     }
     cudaMemcpyAsync(*device_child, &host_child, sizeof(TreeNodeGPU), cudaMemcpyHostToDevice, stream);
     
-    // Synchronize stream to ensure node structure is copied before returning
     cudaStreamSynchronize(stream);
 }
 
@@ -2082,7 +1948,6 @@ void allocate_child_tree_nodes(
 
     int n_blocks, threads_per_block;
     get_grid_dimensions(n_samples, n_blocks, threads_per_block);
-    // Left/right fill counters; [2] (node ids) is left untouched.
     cudaMemsetAsync(split_data->tree_counters, 0, 2 * sizeof(int), stream);
     partition_samples_kernel<<<n_blocks, threads_per_block, 0, stream>>>(dataset->obs->data, dataset->categorical_obs->data, parent_node, *left_child, *right_child, candidata->candidate_indices, candidata->candidate_values, candidata->candidate_categories, candidata->candidate_numeric, split_data->best_idx, split_data->tree_counters, dataset->n_samples) ;
     
@@ -2110,7 +1975,6 @@ void allocate_child_tree_nodes(
         *right_child,
         metadata->n_objs);
     
-    // Synchronize stream to ensure all kernels complete before nodes are used
     cudaStreamSynchronize(stream);
 }
 
@@ -2122,8 +1986,6 @@ void add_leaf_node(
     dataSet *dataset){
     int leaf_idx = metadata->n_leaves, tree_idx = metadata->n_trees;
     {
-        // Launched even at depth 0: block 0 writes the leaf's depth and densities,
-        // and the kernel only copies split conditions for blockIdx.x < depth.
         int n_threads = WARP_SIZE*((MAX_CHAR_SIZE + WARP_SIZE - 1) / WARP_SIZE);
         int global_idx = (metadata->grow_policy == GREEDY) ? leaf_idx : tree_idx;
         int n_blocks = (depth > 0) ? depth : 1;
@@ -2139,17 +2001,10 @@ void add_leaf_node(
     if (metadata->output_dim <= 0)
         throw std::runtime_error("add_leaf_node: invalid output_dim");
 
-    // reduce_leaf_sum halves blockDim.x in its tree reduction, so the block size
-    // must be a power of two (WARP_SIZE * ceil(n/WARP_SIZE) is not, e.g. 96, and
-    // would drop partial sums).
     int threads_per_block = WARP_SIZE;
     while (threads_per_block < dataset->n_samples && threads_per_block < THREADS_PER_BLOCK)
         threads_per_block <<= 1;
 
-    // Shared memory: (n_objs + 1) * threads_per_block floats
-    // Layout: [n_objs * blockDim.x for sums] + [blockDim.x for count]
-    // Halve the block until it fits; fail (rather than publish a leaf with no
-    // value) only if even one thread cannot hold the objective buffers.
     int max_smem_per_block = 0;
     cudaDeviceGetAttribute(&max_smem_per_block, cudaDevAttrMaxSharedMemoryPerBlock, 0);
     size_t shared_mem = sizeof(float) * threads_per_block * (metadata->n_objs + 1);
@@ -2232,8 +2087,6 @@ __global__ void partition_samples_kernel(
     int* __restrict__ tree_counters,
     const int global_n_samples) {
     int idx = blockIdx.x * blockDim.x + threadIdx.x;
-    // tree_counters[0..1] are zeroed by the host before launch: a per-block
-    // reset raced with other blocks' atomicAdds when the grid had > 1 block.
 
     if (idx < parent_node->n_samples) {
         int sample_idx = parent_node->sample_indices[idx];
@@ -2427,7 +2280,6 @@ __global__ void calc_node_densities_kernel(
             s_label_count[threadIdx.x] += 1.0f;
     }
     __syncthreads();
-    // tree reduction
     for(int offset = blockDim.x / 2; offset > 0; offset >>= 1) {
         if(threadIdx.x < offset) {
             s_label_count[threadIdx.x] += s_label_count[threadIdx.x + offset]; 
@@ -2438,14 +2290,6 @@ __global__ void calc_node_densities_kernel(
     if (threadIdx.x == 0){
         node->densities[obj_idx] = s_label_count[threadIdx.x] / static_cast<float>(node->n_samples);
 
-// #ifdef DEBUG
-//     printf("Node %d Obj %d: Density: %.4f (Count: %.0f / %d)\n", 
-//                node->node_idx, 
-//                obj_idx, 
-//                node->densities[obj_idx], 
-//                s_label_count[threadIdx.x], 
-//                node->n_samples);
-// #endif
     }
 }
 
@@ -2456,10 +2300,6 @@ void fit_tree_oblivious_cuda(
     candidatesData *candidata,
     splitDataGPU *split_data) GBRL_MAY_THROW {
 
-    // Reject configurations whose per-thread split buffers cannot fit even a
-    // one-thread block, before any tree resources are allocated
-    // (calc_oblivious_parallelism halves the block size down to 1 thread).
-    // Depth-0 trees evaluate no splits, so they skip this check.
     if (metadata->max_depth > 0) {
         const size_t floats_per_thread = (metadata->split_score_func == Cosine)
             ? 2 * (size_t)metadata->n_objs * (metadata->output_dim + 3)
@@ -2481,7 +2321,6 @@ void fit_tree_oblivious_cuda(
     // for oblivious trees
     TreeNodeGPU **child_tree_nodes = (TreeNodeGPU **)malloc((1 << metadata->max_depth) * sizeof(TreeNodeGPU *));
 
-        // Create Stream Pool ONCE
     int n_streams = DEFAULT_N_STREAMS;
     int max_nodes = (1 << metadata->max_depth);
     if (n_streams > max_nodes) n_streams = max_nodes;
@@ -2502,8 +2341,6 @@ void fit_tree_oblivious_cuda(
 
     while(depth < metadata->max_depth){
         cudaMemsetAsync(split_data->split_scores, 0, split_data->size, streams[0]);
-        // The clear covers oblivious_split_scores, which per-node kernels on
-        // streams[1..] write; finish it before any of them can run.
         cudaStreamSynchronize(streams[0]);
 
         evaluate_oblivious_splits_cuda(dataset, edata, tree_nodes, depth, candidata, metadata, split_data, streams);
@@ -2534,7 +2371,6 @@ void fit_tree_oblivious_cuda(
         try {
             add_leaf_node(tree_nodes[node_idx], depth, metadata, edata, dataset);
         } catch (...) {
-            // Un-publish this tree's leaves and release everything it owns.
             metadata->n_leaves = leaves_before_tree;
             for (int j = node_idx; j < (1 << depth); ++j)
                 free_tree_node(tree_nodes[j]);
@@ -2579,8 +2415,6 @@ void fit_tree_greedy_cuda(
     allocate_ensemble_memory_cuda(metadata, edata);
     cudaMemcpy(edata->ensemble_info->tree_indices + metadata->n_trees, &metadata->n_leaves, sizeof(int), cudaMemcpyHostToDevice);
       
-// --- OPTIMIZATION START: Stream & Pinned Memory ---
-    // Pinned buffers first, so a failure needs no other cleanup.
     float* h_pinned_score = nullptr;
     int* h_pinned_status = nullptr;
     if (cudaMallocHost(&h_pinned_score, sizeof(float)) != cudaSuccess) {
@@ -2606,7 +2440,6 @@ void fit_tree_greedy_cuda(
 
     int threads_per_block;
     calc_parallelism(candidata->n_candidates, metadata->output_dim, threads_per_block, metadata->split_score_func);
-    // Snapshot for rollback if a leaf cannot be computed.
     const int leaves_before_tree = metadata->n_leaves;
     
     while (crnt_node_ptr_idx > 0)  {
@@ -2657,7 +2490,6 @@ void fit_tree_greedy_cuda(
             try {
                 add_leaf_node(crnt_node, host_node.depth, metadata, edata, dataset);
             } catch (...) {
-                // Un-publish this tree's leaves and release everything it owns.
                 metadata->n_leaves = leaves_before_tree;
                 free_tree_node(crnt_node);
                 for (int j = 0; j < crnt_node_ptr_idx; ++j)
@@ -2677,7 +2509,6 @@ void fit_tree_greedy_cuda(
     metadata->n_trees++;
     free(tree_nodes);
 
-    // Cleanup
     cudaFreeHost(h_pinned_score);
     cudaFreeHost(h_pinned_status);
     cudaStreamDestroy(stream);

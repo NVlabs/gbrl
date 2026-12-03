@@ -310,15 +310,12 @@ ensembleData* ensemble_data_alloc(ensembleMetaData *metadata){
     data_size += sizeof(char) * split_sizes * metadata->max_depth * MAX_CHAR_SIZE;
     memset(edata->feature_data->categorical_values, 0, split_sizes * metadata->max_depth * sizeof(char) * MAX_CHAR_SIZE);
     
-    // Multi-objective optimization data
     edata->multi_objective_data->densities = new float[metadata->max_leaves * metadata->n_objs];
     data_size += sizeof(float) * metadata->max_leaves * metadata->n_objs;
     memset(edata->multi_objective_data->densities, 0, metadata->max_leaves * metadata->n_objs * sizeof(float));
 
     edata->multi_objective_data->lambda_objs = new float[metadata->n_objs];
     data_size += sizeof(float) * metadata->n_objs;
-    // Default weight 1 so single-objective and freshly created models (e.g. a
-    // distillation student) score and update normally before set_lambda_objs.
     for (int k = 0; k < metadata->n_objs; ++k)
         edata->multi_objective_data->lambda_objs[k] = 1.0f;
 
@@ -414,14 +411,11 @@ ensembleData* ensemble_copy_data_alloc(ensembleMetaData *metadata){
     data_size += sizeof(char) * split_sizes * metadata->max_depth * MAX_CHAR_SIZE;
     memset(edata->feature_data->categorical_values, 0, split_sizes * metadata->max_depth * sizeof(char) * MAX_CHAR_SIZE);
     
-    // Multi-objective optimization data
     edata->multi_objective_data->densities = new float[metadata->n_leaves * metadata->n_objs];
     data_size += sizeof(float) * metadata->n_leaves * metadata->n_objs;
     memset(edata->multi_objective_data->densities, 0, metadata->n_leaves * metadata->n_objs * sizeof(float));
     edata->multi_objective_data->lambda_objs = new float[metadata->n_objs];
     data_size += sizeof(float) * metadata->n_objs;
-    // Default weight 1 so single-objective and freshly created models (e.g. a
-    // distillation student) score and update normally before set_lambda_objs.
     for (int k = 0; k < metadata->n_objs; ++k)
         edata->multi_objective_data->lambda_objs[k] = 1.0f;
 
@@ -520,7 +514,6 @@ ensembleData* copy_ensemble_data(ensembleData *other_edata, ensembleMetaData *me
     edata->mono_constraints->feature_idx = new int[metadata->n_mono_constraints];
     data_size += sizeof(int) * metadata->n_mono_constraints;
     memcpy(edata->mono_constraints->feature_idx, other_edata->mono_constraints->feature_idx, metadata->n_mono_constraints * sizeof(int));
-    // Multi-objective data
     edata->multi_objective_data->densities = new float[metadata->n_leaves * metadata->n_objs];
     data_size += sizeof(float) * metadata->n_leaves * metadata->n_objs;
     memcpy(edata->multi_objective_data->densities, other_edata->multi_objective_data->densities, metadata->n_leaves * metadata->n_objs * sizeof(float));
@@ -663,7 +656,6 @@ ensembleData* copy_compressed_ensemble_data(ensembleData *other_edata, ensembleM
     // at 0 silently disables constraints on a copied model.
     edata->mono_constraints->n_constraints = metadata->n_mono_constraints;
     
-    // Multi-objective data
     edata->multi_objective_data->densities = new float[n_compressed_leaves * metadata->n_objs];
     data_size += sizeof(float) * n_compressed_leaves * metadata->n_objs;
     memset(edata->multi_objective_data->densities, 0, n_compressed_leaves * metadata->n_objs * sizeof(float));
@@ -717,7 +709,6 @@ void ensemble_data_dealloc(ensembleData *edata){
     delete[] edata->mono_constraints->constraint;
     delete edata->mono_constraints;
     
-    // Multi-objective data
     delete[] edata->multi_objective_data->densities;
     delete[] edata->multi_objective_data->lambda_objs;
     delete edata->multi_objective_data;
@@ -731,9 +722,6 @@ void allocate_ensemble_memory(ensembleMetaData *metadata, ensembleData *edata){
     if ((leaf_idx >= metadata->max_leaves) || (tree_idx >= metadata->max_trees)){
         int new_size_leaves = metadata->n_leaves + metadata->max_leaves_batch;
         int new_tree_size = metadata->n_trees + metadata->max_trees_batch;
-        // ensemble_data_alloc sizes from metadata, so publish the new capacities
-        // for the allocation but restore them if it fails: the live buffers keep
-        // the old sizes.
         const int old_max_leaves = metadata->max_leaves, old_max_trees = metadata->max_trees;
         metadata->max_leaves = new_size_leaves;
         metadata->max_trees = new_tree_size;

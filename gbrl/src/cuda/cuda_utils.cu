@@ -68,7 +68,6 @@ void get_tpb_dimensions(int n_elements, int blocks, int& threads_per_block) {
     cudaDeviceProp deviceProp;
     cudaGetDeviceProperties(&deviceProp, 0);
 
-    // Handle edge cases: ensure valid inputs
     if (n_elements <= 0 || blocks <= 0) {
         threads_per_block = 1;
         return;
@@ -82,7 +81,6 @@ void get_tpb_dimensions(int n_elements, int blocks, int& threads_per_block) {
         threads_per_block = (threads_per_block > deviceProp.maxThreadsPerBlock) ? deviceProp.maxThreadsPerBlock : threads_per_block;
     }
     
-    // Ensure at least 1 thread
     if (threads_per_block < 1) {
         threads_per_block = 1;
     }

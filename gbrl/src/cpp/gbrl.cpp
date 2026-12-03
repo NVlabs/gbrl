@@ -458,7 +458,6 @@ float* GBRL::get_feature_weights(){
 }
 
 float* GBRL::get_lambda_objs(){
-    // returns a copy. must deallocated new float pointer!
     if (this->edata->multi_objective_data == nullptr ||
         this->edata->multi_objective_data->lambda_objs == nullptr)
         return nullptr;
@@ -1110,8 +1109,6 @@ float GBRL::_fit_gpu(dataHolder<float> *obs,
     bool *candidate_numerical = (bool*)(device_memory_block + trace);
     trace += cand_numerical_size;
     char *candidate_categories = (char*)(device_memory_block + trace);
-    // Reserve the candidate categories before placing the categorical
-    // observations; without this the two regions overlapped.
     trace += cand_cat_size;
 
     if (categorical_obs->data != nullptr){
@@ -1184,10 +1181,6 @@ float GBRL::_fit_gpu(dataHolder<float> *obs,
 
     preprocess_matrices(gpu_build_grads, n_samples, output_dim, this->metadata->split_score_func);
 
-    // Categorical candidate generation is host code: it builds std::strings
-    // straight from this pointer, so it needs the host buffer rather than the
-    // device copy. Only category frequencies are counted, so the shuffled row
-    // order does not matter here.
     int n_candidates = process_candidates_cuda(gpu_obs, categorical_obs->data, candidate_indices, candidate_values, candidate_categories, candidate_numerical, n_samples, n_num_features, n_cat_features, n_bins, this->metadata->generator_type);
 
     candidatesData candidata{n_candidates, candidate_indices, candidate_values, candidate_numerical, candidate_categories};
@@ -1313,8 +1306,6 @@ float GBRL::fit(dataHolder<float> *obs,
 
     lossType loss_type = stringTolossType(_loss_type);
     int output_dim = metadata->output_dim;
-    // fit() has no objective labels and builds single-objective gradients, while
-    // the multi-objective tree/leaf code reads one gradient block per objective.
     if (this->metadata->n_objs > 1){
         throw std::runtime_error("fit() does not support multi-objective models (n_objs > 1). Use step() with per-objective gradients.");
     }
@@ -1560,7 +1551,6 @@ int GBRL::loadFromFile(const std::string& filename){
     // overwrites them with the target-device batch sizes.
     this->metadata->max_trees        = this->metadata->n_trees;
     this->metadata->max_leaves       = this->metadata->n_leaves;
-    // Rejects out-of-range depths; otherwise bounds the batch to fit in int.
     bounded_tree_capacity(TREES_BATCH, this->metadata->max_depth,
                           this->metadata->max_trees_batch, this->metadata->max_leaves_batch);
     // A negative count would size every constraint buffer from a huge size_t.
@@ -2190,6 +2180,10 @@ treeData* GBRL::get_tree(int tree_idx){
 
 void GBRL::add_tree(const treeData *tdata){
     add_tree_data(tdata, this->metadata, this->edata, this->device);
+}
+
+void GBRL::remove_last_tree(){
+    ::remove_last_tree(this->metadata, this->edata, this->device);
 }
 
 ensembleData* GBRL::get_ensemble_data(){

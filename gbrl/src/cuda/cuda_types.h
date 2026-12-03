@@ -96,7 +96,6 @@ struct splitDataGPU {
  * Members ordered for optimal GPU memory alignment: floats/ints first, then pointers.
  */
 struct TreeNodeGPU {
-    // Scalar types first (optimal alignment)
     int n_samples;
     int depth;
     int n_num_features;
@@ -105,7 +104,6 @@ struct TreeNodeGPU {
     int node_idx;
     int n_objs;
     float conflict_rho;
-    // Pointers last (proper GPU memory alignment)
     int *sample_indices;
     int* feature_indices;
     float* feature_values;
@@ -131,8 +129,6 @@ struct candidatesData {
     const char *candidate_categories; /**< Categorical values */
 };
 
-// extern "C" functions are assumed nothrow by MSVC (/EHsc, C4297); mark the
-// ones that may throw so their unwind code is kept. Same macro as cuda_fitter.h.
 #ifndef GBRL_MAY_THROW
 #ifdef __cplusplus
 #define GBRL_MAY_THROW noexcept(false)

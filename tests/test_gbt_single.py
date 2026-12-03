@@ -35,7 +35,7 @@ ROOT_PATH = Path(__file__).parent.parent
 sys.path.insert(0, str(ROOT_PATH))
 
 from gbrl import cuda_available
-from gbrl.common.utils import (cuda_usable, get_poly_vectors, normalize_device,
+from gbrl.common.utils import (cuda_usable, get_poly_vectors, resolve_device,
                                numerical_dtype, preprocess_features)
 from gbrl.models.gbt import GBTModel
 from tests import CATEGORICAL_INPUTS, CATEGORICAL_OUTPUTS
@@ -1826,22 +1826,22 @@ class TestCudaUnavailableIsNonDestructive(unittest.TestCase):
             before, rtol=1e-6,
             err_msg='a failed transfer changed the predictions')
 
-    def test_normalize_device_contract(self):
+    def test_resolve_device_contract(self):
         """Aliases and casing resolve; unknown names and bad types raise."""
-        self.assertEqual(normalize_device('cpu'), 'cpu')
-        self.assertEqual(normalize_device('CPU'), 'cpu')
-        self.assertEqual(normalize_device(th.device('cpu')), 'cpu')
+        self.assertEqual(resolve_device('cpu'), 'cpu')
+        self.assertEqual(resolve_device('CPU'), 'cpu')
+        self.assertEqual(resolve_device(th.device('cpu')), 'cpu')
         for bad in ('tpu', 'cuda:0', ''):
             with self.assertRaises(ValueError, msg=f'{bad!r} should be rejected'):
-                normalize_device(bad)
+                resolve_device(bad)
         with self.assertRaises(TypeError):
-            normalize_device(0)
+            resolve_device(0)
 
     @unittest.skipUnless(cuda_usable(), 'CUDA required')
-    def test_normalize_device_gpu_alias(self):
-        self.assertEqual(normalize_device('gpu'), 'cuda')
-        self.assertEqual(normalize_device('GPU'), 'cuda')
-        self.assertEqual(normalize_device(th.device('cuda')), 'cuda')
+    def test_resolve_device_gpu_alias(self):
+        self.assertEqual(resolve_device('gpu'), 'cuda')
+        self.assertEqual(resolve_device('GPU'), 'cuda')
+        self.assertEqual(resolve_device(th.device('cuda')), 'cuda')
 
 
 class TestLambdaObjsRoundTrip(unittest.TestCase):

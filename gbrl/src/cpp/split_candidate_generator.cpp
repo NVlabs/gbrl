@@ -128,124 +128,72 @@ void SplitCandidateGenerator::quantileSplitCandidates(const float *obs, int* con
 }
 
 
-void SplitCandidateGenerator::processCategoricalCandidates(const char *categorical_obs) {
-    std::unordered_map<std::pair<int, std::string>, categoryInfo, PairHash> unique_cats;
-
-    for (int feature_idx = 0; feature_idx < this->n_cat_features; ++feature_idx) {
-        for (int sample_idx = 0; sample_idx < this->n_samples; ++sample_idx) {
-            
-            const char* start_ptr = categorical_obs + (sample_idx * n_cat_features + feature_idx) * MAX_CHAR_SIZE;
-            size_t safe_len = strnlen(start_ptr, MAX_CHAR_SIZE);
-            std::pair<int, std::string> key = {feature_idx, std::string(start_ptr, safe_len)};
-
-            categoryInfo& info = unique_cats[key];
-            
-            if (info.cat_count == 0) {
-                info.feature_idx = feature_idx;
-                info.feature_name = key.second; 
-            }
-            
-            info.cat_count++;
-        }
-    }
-
-    std::vector<categoryInfo> cat_vec;
-    cat_vec.reserve(unique_cats.size());
-    
-    for (auto& pair : unique_cats) {
-        cat_vec.push_back(std::move(pair.second));
-    }
-    
-    int n_unique = static_cast<int>(cat_vec.size());
-    int limit = this->n_cat_features * this->n_bins;
-
-    if (n_unique > limit) {
-        std::sort(cat_vec.begin(), cat_vec.end(), 
-            [](const categoryInfo& a, const categoryInfo& b) {
-                return a.cat_count > b.cat_count; 
-            });
-
-        n_unique = limit;
-    }
-    
-    int _n_candidates = this->n_candidates;
-    
-    for (int i = 0; i < n_unique; ++i) {
-        const categoryInfo& cat_info = cat_vec[i];
-        
-        this->split_candidates[_n_candidates].feature_idx = cat_info.feature_idx;
-        this->split_candidates[_n_candidates].feature_value = INFINITY;
-        
-        this->split_candidates[_n_candidates].categorical_value = new char[MAX_CHAR_SIZE]; 
-        memset(this->split_candidates[_n_candidates].categorical_value, 0, MAX_CHAR_SIZE);
-        strncpy(this->split_candidates[_n_candidates].categorical_value, cat_info.feature_name.c_str(), MAX_CHAR_SIZE - 1);
-        
-        _n_candidates++;
-    }
-    
-    this->n_candidates = _n_candidates;
-}
-
-
-int processCategoricalCandidates_func(
-    const char *categorical_obs, 
-    const int n_samples, 
-    const int n_cat_features, 
-    const int n_bins, 
-    int* feature_inds, 
-    float *feature_values, 
-    char* category_values, 
-    bool* numerics)
-{
+static std::vector<CategoryStats> rank_categories(const char *categorical_obs, const int n_samples,
+                                                  const int n_cat_features, const int n_bins) {
     std::unordered_map<std::pair<int, std::string>, CategoryStats, PairHash> unique_cats;
-
     for (int feature_idx = 0; feature_idx < n_cat_features; ++feature_idx) {
         for (int sample_idx = 0; sample_idx < n_samples; ++sample_idx) {
-            
-            const char* start_ptr = categorical_obs + (sample_idx * n_cat_features + feature_idx) * MAX_CHAR_SIZE;
-            size_t safe_len = strnlen(start_ptr, MAX_CHAR_SIZE);
-            std::pair<int, std::string> key = {feature_idx, std::string(start_ptr, safe_len)};
-            
-            CategoryStats& stats = unique_cats[key];
+            const char *start_ptr = categorical_obs + (sample_idx * n_cat_features + feature_idx) * MAX_CHAR_SIZE;
+            std::pair<int, std::string> key = {feature_idx, std::string(start_ptr, strnlen(start_ptr, MAX_CHAR_SIZE))};
+            CategoryStats &stats = unique_cats[key];
             if (stats.count == 0) {
                 stats.feature_idx = feature_idx;
-                stats.value = key.second; 
+                stats.value = key.second;
             }
             stats.count++;
         }
     }
+    std::vector<CategoryStats> categories;
+    categories.reserve(unique_cats.size());
+    for (auto &pair : unique_cats)
+        categories.push_back(std::move(pair.second));
 
-    std::vector<CategoryStats> cat_vec;
-    cat_vec.reserve(unique_cats.size());
-    
-    for (auto& pair : unique_cats) {
-        cat_vec.push_back(std::move(pair.second));
+    const size_t limit = static_cast<size_t>(n_cat_features) * n_bins;
+    if (categories.size() > limit) {
+        std::sort(categories.begin(), categories.end(), [](const CategoryStats &a, const CategoryStats &b) {
+            if (a.count != b.count) return a.count > b.count;
+            if (a.feature_idx != b.feature_idx) return a.feature_idx < b.feature_idx;
+            return a.value < b.value;
+        });
+        categories.resize(limit);
     }
-    
-    int n_unique = static_cast<int>(cat_vec.size());
-    int limit = n_cat_features * n_bins;
+    return categories;
+}
 
-    if (n_unique > limit) {
-        std::sort(cat_vec.begin(), cat_vec.end(), 
-            [](const CategoryStats& a, const CategoryStats& b) {
-                return a.count > b.count; 
-            });
+static void encode_category(char *dst, const std::string &value) {
+    memset(dst, 0, MAX_CHAR_SIZE);
+    strncpy(dst, value.c_str(), MAX_CHAR_SIZE - 1);
+}
 
-        n_unique = limit;
+void SplitCandidateGenerator::processCategoricalCandidates(const char *categorical_obs) {
+    for (const CategoryStats &category : rank_categories(categorical_obs, this->n_samples,
+                                                         this->n_cat_features, this->n_bins)) {
+        splitCandidate &candidate = this->split_candidates[this->n_candidates++];
+        candidate.feature_idx = category.feature_idx;
+        candidate.feature_value = INFINITY;
+        candidate.categorical_value = new char[MAX_CHAR_SIZE];
+        encode_category(candidate.categorical_value, category.value);
     }
-    
+}
+
+int processCategoricalCandidates_func(
+    const char *categorical_obs,
+    const int n_samples,
+    const int n_cat_features,
+    const int n_bins,
+    int* feature_inds,
+    float *feature_values,
+    char* category_values,
+    bool* numerics)
+{
     int n_candidates = 0;
-    for (int i = 0; i < n_unique; ++i) {
-        feature_inds[n_candidates] = cat_vec[i].feature_idx;
+    for (const CategoryStats &category : rank_categories(categorical_obs, n_samples, n_cat_features, n_bins)) {
+        feature_inds[n_candidates] = category.feature_idx;
         feature_values[n_candidates] = INFINITY;
         numerics[n_candidates] = false;
-        
-        memset(category_values + n_candidates * MAX_CHAR_SIZE, 0, MAX_CHAR_SIZE);
-        strncpy(category_values + n_candidates * MAX_CHAR_SIZE, cat_vec[i].value.c_str(), MAX_CHAR_SIZE - 1);
-        
+        encode_category(category_values + n_candidates * MAX_CHAR_SIZE, category.value);
         n_candidates++;
     }
-    
     return n_candidates;
 }
 
@@ -338,8 +286,6 @@ float scoreL2(const int *indices, const int n_samples, const float *grads, const
         mean[d] = 0.0f;
     }
 
-    // Rows outer, columns inner: each inner iteration owns one column, so the
-    // simd loop has no cross-iteration dependency.
     for (int row = 0; row < n_samples; ++row){
         const float *grad_row = grads + indices[row] * n_cols;
         #pragma omp simd

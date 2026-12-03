@@ -56,10 +56,8 @@ void Fitter::step_cpu(dataSet *dataset, ensembleData *edata, ensembleMetaData *m
         Fitter::control_variates(dataset, edata, metadata);
     }
 
-    // Copy all objectives' worth of gradients
     float *build_grads = copy_mat(dataset->grads->data, dataset->n_samples*output_dim*n_objs, par_th);
     if (metadata->split_score_func == L2){
-        // Normalize each objective's gradient block independently
         for (int k = 0; k < n_objs; ++k) {
             float *obj_block = build_grads + (size_t)k * dataset->n_samples * output_dim;
             float *mean_grads = calculate_mean(obj_block, dataset->n_samples, output_dim, par_th);
@@ -330,7 +328,6 @@ int Fitter::fit_greedy_tree(dataSet *dataset, ensembleData *edata, ensembleMetaD
     std::vector<TreeNode*> tree_nodes; 
     TreeNode *rootNode = new TreeNode(root_sample_indices, n_samples, metadata->n_num_features, metadata->n_cat_features, metadata->output_dim, depth, 0);
     
-    // Initialize multi-objective fields on root
     if (multi_obj) {
         Fitter::init_node_multi_obj(rootNode,
             (dataset->obj_labels != nullptr) ? dataset->obj_labels->data : nullptr,
@@ -376,10 +373,6 @@ int Fitter::fit_greedy_tree(dataSet *dataset, ensembleData *edata, ensembleMetaD
                     continue;
                 }
             } else {
-                // Multi-obj: parent score is sum_k density_k * lambda_k * score_k, each
-                // objective block scored like the single-objective parent. This
-                // matches the CUDA greedy path (node->scores[k] reduced with
-                // density * lambda) and reduces to the single-objective case at n_objs=1.
                 parent_score = 0.0f;
                 const float *lambda_objs = edata->multi_objective_data->lambda_objs;
                 const size_t block = (size_t)dataset->n_samples * metadata->output_dim;
@@ -394,8 +387,6 @@ int Fitter::fit_greedy_tree(dataSet *dataset, ensembleData *edata, ensembleMetaD
 
             if (crnt_node->depth == 0)
                 parent_score = 0.0f;
-            // Threads outside the granted team never write their slot, so clear
-            // stale results from the previous node.
             std::fill(best_scores.begin(), best_scores.end(), -INFINITY);
             std::fill(best_indices.begin(), best_indices.end(), -1);
 #ifndef DEBUG
@@ -407,9 +398,6 @@ int Fitter::fit_greedy_tree(dataSet *dataset, ensembleData *edata, ensembleMetaD
 #endif
                 float local_best_score = -INFINITY;
                 int local_chosen_idx = -1;
-                // Partition by the team actually granted, not omp_get_max_threads():
-                // OpenMP may run the region with fewer threads (e.g. thread limits on
-                // macOS/libomp), and a max-threads split would leave candidates unscored.
 #ifndef DEBUG
                 const int team_size = omp_get_num_threads();
 #else
@@ -438,9 +426,6 @@ int Fitter::fit_greedy_tree(dataSet *dataset, ensembleData *edata, ensembleMetaD
                     // Unused reverse slots hold -1; reject rather than read out of bounds.
                     if (global_feature_idx < 0 || global_feature_idx >= metadata->input_dim)
                         continue;
-                    // As on CUDA: net = w * gain - parent, then the conflict penalty
-                    // scales a positive net only (a negative net times 0 would be
-                    // -0.0 and pass the >= 0 test). factor is 1 for single-objective.
                     score = score * edata->feature_data->feature_weights[global_feature_idx]
                             - parent_score;
                     if (score > 0.0f)
@@ -476,7 +461,6 @@ int Fitter::fit_greedy_tree(dataSet *dataset, ensembleData *edata, ensembleMetaD
                 std::cerr << "ERROR couldn't split best score" << std::endl;
                 break;
             }
-            // Initialize multi-obj fields on children
             if (multi_obj) {
                 Fitter::init_node_multi_obj(crnt_node->left_child,
                     (dataset->obj_labels != nullptr) ? dataset->obj_labels->data : nullptr,
@@ -522,7 +506,6 @@ int Fitter::fit_oblivious_tree(dataSet *dataset, ensembleData *edata, ensembleMe
     std::vector<TreeNode*> child_tree_nodes(max_n_leaves); 
     TreeNode *rootNode = new TreeNode(root_sample_indices, n_samples, metadata->n_num_features, metadata->n_cat_features, metadata->output_dim, depth, 0);
     
-    // Initialize multi-objective fields on root
     if (multi_obj) {
         Fitter::init_node_multi_obj(rootNode,
             (dataset->obj_labels != nullptr) ? dataset->obj_labels->data : nullptr,
@@ -545,7 +528,6 @@ int Fitter::fit_oblivious_tree(dataSet *dataset, ensembleData *edata, ensembleMe
 
     while (depth < metadata->max_depth)  {
         best_score = -INFINITY;
-        // Threads outside the granted team never write their slot.
         std::fill(best_scores.begin(), best_scores.end(), -INFINITY);
         std::fill(best_indices.begin(), best_indices.end(), -1);
 #ifndef DEBUG
@@ -557,9 +539,6 @@ int Fitter::fit_oblivious_tree(dataSet *dataset, ensembleData *edata, ensembleMe
 #endif
             float local_best_score = -INFINITY;
             int local_chosen_idx = -1;
-            // Partition by the team actually granted, not omp_get_max_threads():
-            // OpenMP may run the region with fewer threads (e.g. thread limits on
-            // macOS/libomp), and a max-threads split would leave candidates unscored.
 #ifndef DEBUG
             const int team_size = omp_get_num_threads();
 #else
@@ -638,7 +617,6 @@ int Fitter::fit_oblivious_tree(dataSet *dataset, ensembleData *edata, ensembleMe
         for (int node_idx = 0; node_idx < (1 << depth); ++node_idx){
             tree_nodes[node_idx] = child_tree_nodes[node_idx];
             child_tree_nodes[node_idx] = nullptr;
-            // Initialize multi-obj fields on new level nodes
             if (multi_obj && tree_nodes[node_idx] != nullptr) {
                 Fitter::init_node_multi_obj(tree_nodes[node_idx],
                     (dataset->obj_labels != nullptr) ? dataset->obj_labels->data : nullptr,
@@ -684,8 +662,6 @@ void Fitter::update_ensemble_per_leaf(ensembleData *edata, ensembleMetaData *met
             edata->leaf_data->edge_weights[row_idx + i] = node->split_conditions[i].edge_weight;
         }
     }
-    // Store per-leaf densities (computed during calc_leaf_value for multi-obj)
-    // Initialize to uniform for now; actual densities set in calc_leaf_value
     for (int k = 0; k < metadata->n_objs; ++k)
         edata->multi_objective_data->densities[idx * metadata->n_objs + k] = (k == 0) ? 1.0f : 0.0f;
     metadata->n_leaves += 1;
@@ -714,7 +690,6 @@ void Fitter::update_ensemble_per_tree(ensembleData *edata, ensembleMetaData *met
                 edata->leaf_data->edge_weights[metadata->n_leaves*metadata->max_depth + i] = node->split_conditions[i].edge_weight;
             }
         }
-        // Initialize densities (actual values set in calc_leaf_value for multi-obj)
         for (int k = 0; k < metadata->n_objs; ++k)
             edata->multi_objective_data->densities[metadata->n_leaves * metadata->n_objs + k] = (k == 0) ? 1.0f : 0.0f;
         metadata->n_leaves += 1;
@@ -740,7 +715,6 @@ void Fitter::calc_leaf_value(dataSet *dataset, ensembleData *edata, ensembleMeta
 
     bool multi_obj = (n_objs > 1);
 
-    // Per-objective gradient sums for density-weighted leaf values
     float *obj_sums = nullptr;
     float *leaf_densities = nullptr;
     float *label_counts = nullptr;
@@ -774,10 +748,8 @@ void Fitter::calc_leaf_value(dataSet *dataset, ensembleData *edata, ensembleMeta
         if (passed){
             count += 1;
             if (multi_obj) {
-                // Count labels for density computation
                 int lbl = (obj_labels != nullptr) ? static_cast<int>(obj_labels[i]) : dataset->default_obj_idx;
                 if (lbl >= 0 && lbl < n_objs) label_counts[lbl] += 1.0f;
-                // Accumulate per-objective gradient sums
                 for (int k = 0; k < n_objs; ++k) {
                     size_t g_base = (size_t)k * n_samples * output_dim + (size_t)i * output_dim;
                     for (int d = 0; d < output_dim; ++d)
@@ -794,19 +766,14 @@ void Fitter::calc_leaf_value(dataSet *dataset, ensembleData *edata, ensembleMeta
 
     if (count > 0){
         if (multi_obj) {
-            // Compute leaf densities from label counts
             for (int k = 0; k < n_objs; ++k)
                 leaf_densities[k] = label_counts[k] / count;
 
-            // Store densities in ensemble data
             for (int k = 0; k < n_objs; ++k)
                 edata->multi_objective_data->densities[leaf_idx * n_objs + k] = leaf_densities[k];
 
-            // Compute density-weighted leaf values
             for (int d = 0; d < output_dim; ++d) {
                 if (d < policy_dim) {
-                    // Policy dimensions: weighted mixture across objectives
-                    // V = Σ(density_k × λ_k × mean_grad_k)
                     float leaf_value = 0.0f;
                     for (int k = 0; k < n_objs; ++k) {
                         float mean_k = obj_sums[k * output_dim + d] / count;
@@ -814,7 +781,6 @@ void Fitter::calc_leaf_value(dataSet *dataset, ensembleData *edata, ensembleMeta
                     }
                     edata->leaf_data->values[leaf_idx * output_dim + d] = leaf_value;
                 } else {
-                    // Critic dimensions (d >= policy_dim): plain mean from objective 0 only
                     edata->leaf_data->values[leaf_idx * output_dim + d] = obj_sums[0 * output_dim + d] / count;
                 }
             }
@@ -849,10 +815,8 @@ void Fitter::init_node_multi_obj(
     node->n_objs = n_objs;
     node->global_n_samples = global_n_samples;
 
-    // Allocate and compute densities from labels
     node->densities = new float[n_objs];
     if (obj_labels == nullptr || n_objs <= 1) {
-        // No labels: all density on the default objective (caller-supplied label index).
         for (int k = 0; k < n_objs; ++k)
             node->densities[k] = (k == default_obj_idx) ? 1.0f : 0.0f;
     } else {
@@ -871,22 +835,17 @@ void Fitter::init_node_multi_obj(
         }
     }
 
-    // Compute conflict rho from per-objective mean gradients
     node->conflict_rho = 0.0f;
     if (n_objs > 1 && node->n_samples > 0) {
-        // Compute per-obj mean gradients, then ρ = 1 - ||Σ_k μ_k||² / Σ_k ||μ_k||²
         float numerator = 0.0f;   // ||Σ_k μ_k||²
         float denominator = 0.0f; // Σ_k ||μ_k||²
         float n_inv = 1.0f / static_cast<float>(node->n_samples);
 
-        // Only policy columns: critic outputs have a single objective (their
-        // other blocks are zero) and must not dilute the conflict measure.
         const int conflict_dims = (policy_dim < 0 || policy_dim > output_dim) ? output_dim : policy_dim;
         for (int d = 0; d < conflict_dims; ++d) {
             float sum_of_means = 0.0f;
             float sum_of_sq = 0.0f;
             for (int k = 0; k < n_objs; ++k) {
-                // Compute mean of obj k, dim d over samples in this node
                 float mean_kd = 0.0f;
                 for (int i = 0; i < node->n_samples; ++i) {
                     int sample_idx = node->sample_indices[i];

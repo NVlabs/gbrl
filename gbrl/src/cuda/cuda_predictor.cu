@@ -339,7 +339,6 @@ void predict_densities_cuda(dataSet *dataset, float *&densities_out, ensembleMet
     char *device_batch_cat_obs = nullptr;
     char *device_data;
     char *extra_data = nullptr;
-    // assuming row-major order
     size_t densities_matrix_size = static_cast<size_t>(dataset->n_samples) * metadata->n_objs * sizeof(float);
     size_t obs_matrix_size = static_cast<size_t>(dataset->n_samples) * metadata->n_num_features * sizeof(float);
     size_t cat_obs_matrix_size = static_cast<size_t>(dataset->n_samples) * metadata->n_cat_features * sizeof(char) * MAX_CHAR_SIZE;
@@ -432,7 +431,6 @@ void predict_densities_cuda(dataSet *dataset, float *&densities_out, ensembleMet
     }
     cudaDeviceSynchronize();
 
-    // Average over the traversed trees so each row is a proper distribution.
     const int total = dataset->n_samples * metadata->n_objs;
     int norm_blocks, norm_threads;
     get_grid_dimensions(total, norm_blocks, norm_threads);

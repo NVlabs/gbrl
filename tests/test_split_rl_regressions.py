@@ -102,6 +102,49 @@ class TestSplitRLContracts(unittest.TestCase):
             np.testing.assert_allclose(target(X, tensor=False), source(X, tensor=False))
             np.testing.assert_allclose(target.learner.predict_densities(X), source.learner.predict_densities(X))
 
+    def test_imported_greedy_tree_rejects_duplicate_leaf_paths(self):
+        source = GBTModel(dict(TREE, grow_policy='greedy'), 1, 1, OPT)
+        source.step(X, X + 1)
+        tree = source.get_tree(0)
+        self.assertGreater(tree['n_leaves'], 1)
+        for field in ('depths', 'feature_indices', 'feature_values', 'is_numerics',
+                      'inequality_directions'):
+            tree[field][1] = tree[field][0]
+        target = GBTModel(dict(TREE, grow_policy='greedy'), 1, 1, OPT)
+        target(X, tensor=False)
+        with self.assertRaisesRegex(RuntimeError, 'same split path'):
+            target.add_tree(tree)
+        self.assertEqual(target.get_num_trees(), 0)
+
+    def test_add_tree_rejects_monotonic_destination(self):
+        source = GBTModel(TREE, 1, 1, OPT)
+        source.step(X, X + 1)
+        target = GBTModel(TREE, 1, 1, OPT, params=dict(monotonic_constraints={0: ('increasing', 0)}))
+        target(X, tensor=False)
+        with self.assertRaisesRegex(RuntimeError, 'monotonic'):
+            target.add_tree(source.get_tree(0))
+        self.assertEqual(target.get_num_trees(), 0)
+
+    def test_multi_learner_add_tree_is_atomic(self):
+        def learner():
+            model = MultiGBTLearner(1, 1, TREE, OPT, params={}, n_learners=2)
+            model.reset()
+            return model
+        source = learner()
+        source.step(X, [X + 1, 2 * X + 1])
+        trees = source.get_tree(0)
+        target = learner()
+        target.predict(X, tensor=False)
+        invalid = dict(trees[1], densities=trees[1]['densities'] * 0)
+        with self.assertRaisesRegex(RuntimeError, 'sum to one'):
+            target.add_tree((trees[0], invalid))
+        self.assertEqual(target.get_num_trees(), (0, 0))
+        self.assertEqual(target.iteration, [0, 0])
+        self.assertEqual(target.total_iterations, 0)
+        target.add_tree(trees)
+        for got, want in zip(target.predict(X, tensor=False), source.predict(X, tensor=False)):
+            np.testing.assert_allclose(got, want)
+
     def test_imported_tree_checks_only_active_features_and_accepts_stumps(self):
         for policy in ('greedy', 'oblivious'):
             for depth in (0, 3):
