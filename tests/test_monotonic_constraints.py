@@ -1113,6 +1113,8 @@ class TestMonotonicConstraintsPersistence(unittest.TestCase):
             model.save_learner(save_path)
             
             loaded_model = GBTModel.load_learner(save_path, device='cpu')
+        self.assertIsNotNone(loaded_model.learner.monotonic_constraints,
+                             "load() must restore monotonic constraints so reset() keeps them")
         
         # Check predictions match
         pred_after = loaded_model(self.X, requires_grad=False, tensor=False)
