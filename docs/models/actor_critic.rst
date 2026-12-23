@@ -5,8 +5,11 @@ GBRL model implementing actor-critic architecture using gradient-boosted decisio
 
 .. autoclass:: gbrl.models.actor_critic.ActorCritic
    :members:
+   :special-members: __call__
    :undoc-members:
    :show-inheritance:
+
+.. _cost-actor-critic:
 
 CostActorCritic
 ---------------
@@ -17,4 +20,5 @@ for objective-gradient conventions and current limitations.
 
 .. autoclass:: gbrl.models.actor_critic.CostActorCritic
    :members:
+   :special-members: __call__
    :show-inheritance:

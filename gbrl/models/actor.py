@@ -324,15 +324,16 @@ class GaussianActor(BaseGBT):
                  tensor: bool = True) -> Tuple[NumericalData, NumericalData]:
         """
         Returns actor's outputs as tensor. If `requires_grad=True` then stores
-           differentiable parameters in self.params. Return type/device is
-           identical to the input type/device.
-           Requires_grad is ignored if input is a numpy array.
+        differentiable parameters in self.params. Return type/device is
+        identical to the input type/device.
+        Requires_grad is ignored if input is a numpy array.
+
         Args:
             observations (NumericalData)
-            requires_grad bool: Defaults to None.
+            requires_grad (bool, optional). Defaults to True.
             start_idx (int, optional): start tree index for prediction.
             Defaults to 0.
-            stop_idx (_type_, optional): stop tree index for prediction (uses
+            stop_idx (int, optional): stop tree index for prediction (uses
             all trees in the ensemble if set to 0). Defaults to None.
             tensor (bool, optional): Return PyTorch Tensor, False returns a
             numpy array. Defaults to True.

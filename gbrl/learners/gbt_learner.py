@@ -666,8 +666,8 @@ class GBTLearner(BaseLearner):
         Sets the device the model should run on.
 
         The main and student models are moved together; if either move fails,
-        both are returned to the original device. If CUDA is unavailable the
-        backend stays on CPU and a RuntimeWarning is issued.
+        both are returned to the original device. Requesting unavailable CUDA
+        or moving an Adam model to CUDA raises ValueError.
 
         Args:
             device (Union[str, th.device]): The device to set.

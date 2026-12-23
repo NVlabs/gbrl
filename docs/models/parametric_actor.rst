@@ -5,5 +5,6 @@ GBRL model that outputs a deterministic or parametric policy, typically used for
 
 .. autoclass:: gbrl.models.actor.ParametricActor
    :members:
+   :special-members: __call__
    :undoc-members:
    :show-inheritance:

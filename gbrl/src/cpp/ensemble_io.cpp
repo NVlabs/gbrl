@@ -43,10 +43,6 @@
 #include "cuda_types.h"
 #endif
 
-// ============================================================================
-// Tree Data Deallocation
-// ============================================================================
-
 /**
  * @brief Deallocate all memory owned by a treeData struct
  *
@@ -65,10 +61,6 @@ void tree_data_dealloc(treeData *tdata){
     delete[] tdata->densities;
     delete tdata;
 }
-
-// ============================================================================
-// Tree Extraction
-// ============================================================================
 
 /**
  * @brief Extract all data for a single tree from the ensemble
@@ -174,10 +166,6 @@ treeData* get_tree_data(int tree_idx, ensembleMetaData *metadata, ensembleData *
 
     return tdata;
 }
-
-// ============================================================================
-// Tree Insertion (CPU + GPU)
-// ============================================================================
 
 /**
  * @brief Grow the ensemble so n_new_leaves leaves and one tree fit.
@@ -457,10 +445,6 @@ void remove_last_tree(ensembleMetaData *metadata, ensembleData *edata, deviceTyp
         metadata->iteration -= 1;
 }
 
-// ============================================================================
-// Export Data
-// ============================================================================
-
 /**
  * @brief Extract simplified export data for inference
  *
@@ -546,10 +530,6 @@ exportData* get_export_data(ensembleMetaData *metadata, ensembleData *edata, dev
 
     return exp_data;
 }
-
-// ============================================================================
-// C-Header Export
-// ============================================================================
 
 void export_ensemble_data(std::ofstream& header_file, const std::string& model_name, ensembleData *edata, ensembleMetaData *metadata, deviceType device, std::vector<Optimizer*> opts, exportFormat export_format, exportType export_type, const std::string &prefix)
 {
@@ -809,10 +789,6 @@ void export_ensemble_data(std::ofstream& header_file, const std::string& model_n
     header_file << "#endif\n";
     header_file.precision(saved_precision);
 }
-
-// ============================================================================
-// Binary Serialization
-// ============================================================================
 
 void save_ensemble_data(std::ofstream& file, ensembleData *edata, ensembleMetaData *metadata, deviceType device){
     if (!file.is_open() || file.fail()) {

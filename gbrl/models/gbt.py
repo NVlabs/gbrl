@@ -135,8 +135,7 @@ class GBTModel(BaseGBT):
             bias = bias[:, np.newaxis]
         self.learner.set_bias(bias.astype(np.single))
 
-    def set_bias_from_targets(self, targets: Union[np.ndarray,
-                                                   th.Tensor]) -> None:
+    def set_bias_from_targets(self, targets: NumericalData) -> None:
         """Sets bias as mean of targets
 
         Args:
@@ -215,28 +214,28 @@ class GBTModel(BaseGBT):
             GBRL instance
         """
         instance = cls.__new__(cls)
+        BaseGBT.__init__(instance)
         instance.learner = GBTLearner.load(load_name, device)
-        instance.params = None
         return instance
 
-    def __call__(self, X: Union[th.Tensor, np.ndarray],
+    def __call__(self, X: NumericalData,
                  requires_grad: bool = True, start_idx: Optional[int] = None,
-                 stop_idx: Optional[int] = None, tensor: bool = True) -> Union[th.Tensor, np.ndarray]:
+                 stop_idx: Optional[int] = None, tensor: bool = True) -> NumericalData:
         """
         Returns GBRL's output as either a Tensor or a numpy array. if
         `requires_grad=True` then stores differentiable parameters
         in self.params. Return type/device is identical to the input type/device.
 
         Args:
-            X (Union[th.Tensor, np.ndarray]): Input
+            X (NumericalData): Input
             requires_grad (bool, optional). Defaults to True.
             start_idx (int, optional): start tree index for prediction. Defaults to 0.
-            stop_idx (_type_, optional): stop tree index for prediction
+            stop_idx (int, optional): stop tree index for prediction
             (uses all trees in the ensemble if set to 0). Defaults to None.
             tensor (bool, optional): Return PyTorch Tensor, False returns a numpy array. Defaults to True.
 
         Returns:
-            Union[th.Tensor, np.ndarray]: Returns model predictions
+            NumericalData: Returns model predictions
         """
         y_pred = self.learner.predict(X, requires_grad, start_idx, stop_idx, tensor)
         if requires_grad:

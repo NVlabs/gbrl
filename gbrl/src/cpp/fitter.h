@@ -244,27 +244,22 @@ class Fitter {
          * @brief Initialize multi-objective fields on a TreeNode
          * 
          * Computes per-objective densities from labels and conflict rho
-         * from per-objective mean gradients for the given node.
+         * from per-objective mean gradients for the given node. Only the policy
+         * outputs enter conflict_rho (critic columns have no objectives).
          * 
          * @param node TreeNode to initialize
-         * @param obj_labels Per-sample objective labels (or nullptr)
-         * @param grads Build gradients (stacked: [n_objs, n_samples, output_dim])
-         * @param n_objs Number of objectives
-         * @param global_n_samples Global sample count for stacked grad stride
-         * @param output_dim Output dimensionality (gradient row stride)
-         * @param default_obj_idx Objective used when labels are absent
-         * @param policy_dim Columns entering conflict_rho (policy outputs only;
-         *        critic columns have no objectives). -1 means all columns.
+         * @param parent Parent node; an empty node inherits its densities
+         *        (nullptr for the root)
+         * @param dataset Training dataset with the build gradients (stacked:
+         *        [n_objs, n_samples, output_dim]), the per-sample objective labels
+         *        (or nullptr) and the objective used when labels are absent
+         * @param metadata Ensemble metadata (n_objs, output_dim, policy_dim)
          */
         static void init_node_multi_obj(
             TreeNode *node,
-            const float *obj_labels,
-            const float *grads,
-            int n_objs,
-            int global_n_samples,
-            int output_dim,
-            int default_obj_idx = 0,
-            int policy_dim = -1
+            const TreeNode *parent,
+            const dataSet *dataset,
+            const ensembleMetaData *metadata
         );
 };
 

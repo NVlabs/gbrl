@@ -41,10 +41,6 @@
 
 class Optimizer;
 
-// ============================================================================
-// Data Structures
-// ============================================================================
-
 /**
  * @brief Simplified export data for model deployment and inference
  *
@@ -99,10 +95,6 @@ struct treeData {
     float *densities;          /**< Multi-objective densities [n_leaves * n_objs] */
 };
 
-// ============================================================================
-// Tree Extract / Insert
-// ============================================================================
-
 /**
  * @brief Extract data for a single tree from the ensemble
  *
@@ -150,10 +142,6 @@ void remove_last_tree(ensembleMetaData *metadata, ensembleData *edata, deviceTyp
  */
 void tree_data_dealloc(treeData *tdata);
 
-// ============================================================================
-// Export Data
-// ============================================================================
-
 /**
  * @brief Extract simplified export data from the ensemble for inference
  *
@@ -169,10 +157,6 @@ void tree_data_dealloc(treeData *tdata);
  * @return Pointer to newly allocated exportData; caller owns all memory
  */
 exportData* get_export_data(ensembleMetaData *metadata, ensembleData *edata, deviceType device, std::vector<Optimizer*> opts);
-
-// ============================================================================
-// Serialization / C-Header Export
-// ============================================================================
 
 /**
  * @brief Export ensemble model to a C header file

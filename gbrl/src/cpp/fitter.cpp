@@ -329,10 +329,7 @@ int Fitter::fit_greedy_tree(dataSet *dataset, ensembleData *edata, ensembleMetaD
     TreeNode *rootNode = new TreeNode(root_sample_indices, n_samples, metadata->n_num_features, metadata->n_cat_features, metadata->output_dim, depth, 0);
     
     if (multi_obj) {
-        Fitter::init_node_multi_obj(rootNode,
-            (dataset->obj_labels != nullptr) ? dataset->obj_labels->data : nullptr,
-            dataset->build_grads->data, n_objs, n_samples, metadata->output_dim,
-            dataset->default_obj_idx, metadata->policy_dim);
+        Fitter::init_node_multi_obj(rootNode, nullptr, dataset, metadata);
     }
     
     tree_nodes.push_back(rootNode);
@@ -462,14 +459,8 @@ int Fitter::fit_greedy_tree(dataSet *dataset, ensembleData *edata, ensembleMetaD
                 break;
             }
             if (multi_obj) {
-                Fitter::init_node_multi_obj(crnt_node->left_child,
-                    (dataset->obj_labels != nullptr) ? dataset->obj_labels->data : nullptr,
-                    dataset->build_grads->data, n_objs, n_samples, metadata->output_dim,
-            dataset->default_obj_idx, metadata->policy_dim);
-                Fitter::init_node_multi_obj(crnt_node->right_child,
-                    (dataset->obj_labels != nullptr) ? dataset->obj_labels->data : nullptr,
-                    dataset->build_grads->data, n_objs, n_samples, metadata->output_dim,
-            dataset->default_obj_idx, metadata->policy_dim);
+                Fitter::init_node_multi_obj(crnt_node->left_child, crnt_node, dataset, metadata);
+                Fitter::init_node_multi_obj(crnt_node->right_child, crnt_node, dataset, metadata);
             }
             // assign node values
             tree_nodes.push_back(crnt_node->right_child);
@@ -507,10 +498,7 @@ int Fitter::fit_oblivious_tree(dataSet *dataset, ensembleData *edata, ensembleMe
     TreeNode *rootNode = new TreeNode(root_sample_indices, n_samples, metadata->n_num_features, metadata->n_cat_features, metadata->output_dim, depth, 0);
     
     if (multi_obj) {
-        Fitter::init_node_multi_obj(rootNode,
-            (dataset->obj_labels != nullptr) ? dataset->obj_labels->data : nullptr,
-            dataset->build_grads->data, n_objs, n_samples, metadata->output_dim,
-            dataset->default_obj_idx, metadata->policy_dim);
+        Fitter::init_node_multi_obj(rootNode, nullptr, dataset, metadata);
     }
     
     tree_nodes[0] = rootNode;
@@ -610,6 +598,11 @@ int Fitter::fit_oblivious_tree(dataSet *dataset, ensembleData *edata, ensembleMe
                 break;
             }
 
+            if (multi_obj) {
+                Fitter::init_node_multi_obj(crnt_node->left_child, crnt_node, dataset, metadata);
+                Fitter::init_node_multi_obj(crnt_node->right_child, crnt_node, dataset, metadata);
+            }
+
             child_tree_nodes[node_idx*2] = crnt_node->left_child;
             child_tree_nodes[node_idx*2+ 1] = crnt_node->right_child;
         }
@@ -617,12 +610,6 @@ int Fitter::fit_oblivious_tree(dataSet *dataset, ensembleData *edata, ensembleMe
         for (int node_idx = 0; node_idx < (1 << depth); ++node_idx){
             tree_nodes[node_idx] = child_tree_nodes[node_idx];
             child_tree_nodes[node_idx] = nullptr;
-            if (multi_obj && tree_nodes[node_idx] != nullptr) {
-                Fitter::init_node_multi_obj(tree_nodes[node_idx],
-                    (dataset->obj_labels != nullptr) ? dataset->obj_labels->data : nullptr,
-                    dataset->build_grads->data, n_objs, n_samples, metadata->output_dim,
-            dataset->default_obj_idx, metadata->policy_dim);
-            }
         }
     }
 
@@ -663,7 +650,7 @@ void Fitter::update_ensemble_per_leaf(ensembleData *edata, ensembleMetaData *met
         }
     }
     for (int k = 0; k < metadata->n_objs; ++k)
-        edata->multi_objective_data->densities[idx * metadata->n_objs + k] = (k == 0) ? 1.0f : 0.0f;
+        edata->multi_objective_data->densities[idx * metadata->n_objs + k] = (node->densities != nullptr) ? node->densities[k] : 1.0f;
     metadata->n_leaves += 1;
 }
 
@@ -691,7 +678,7 @@ void Fitter::update_ensemble_per_tree(ensembleData *edata, ensembleMetaData *met
             }
         }
         for (int k = 0; k < metadata->n_objs; ++k)
-            edata->multi_objective_data->densities[metadata->n_leaves * metadata->n_objs + k] = (k == 0) ? 1.0f : 0.0f;
+            edata->multi_objective_data->densities[metadata->n_leaves * metadata->n_objs + k] = (node->densities != nullptr) ? node->densities[k] : 1.0f;
         metadata->n_leaves += 1;
     }
 }
@@ -802,37 +789,32 @@ void Fitter::calc_leaf_value(dataSet *dataset, ensembleData *edata, ensembleMeta
 }
 
 
-void Fitter::init_node_multi_obj(
-    TreeNode *node,
-    const float *obj_labels,
-    const float *grads,
-    int n_objs,
-    int global_n_samples,
-    int output_dim,
-    int default_obj_idx,
-    int policy_dim
-) {
+void Fitter::init_node_multi_obj(TreeNode *node, const TreeNode *parent, const dataSet *dataset, const ensembleMetaData *metadata){
+    const int n_objs = metadata->n_objs;
+    const int output_dim = metadata->output_dim;
+    const int policy_dim = metadata->policy_dim;
+    const int global_n_samples = dataset->n_samples;
+    const float *grads = dataset->build_grads->data;
+    const float *obj_labels = (dataset->obj_labels != nullptr) ? dataset->obj_labels->data : nullptr;
+
     node->n_objs = n_objs;
     node->global_n_samples = global_n_samples;
 
     node->densities = new float[n_objs];
-    if (obj_labels == nullptr || n_objs <= 1) {
-        for (int k = 0; k < n_objs; ++k)
-            node->densities[k] = (k == default_obj_idx) ? 1.0f : 0.0f;
-    } else {
+    if (obj_labels != nullptr && node->n_samples > 0) {
         for (int k = 0; k < n_objs; ++k)
             node->densities[k] = 0.0f;
         for (int i = 0; i < node->n_samples; ++i) {
-            int sample_idx = node->sample_indices[i];
-            int lbl = static_cast<int>(obj_labels[sample_idx]);
+            int lbl = static_cast<int>(obj_labels[node->sample_indices[i]]);
             if (lbl >= 0 && lbl < n_objs)
                 node->densities[lbl] += 1.0f;
         }
-        if (node->n_samples > 0) {
-            float n_inv = 1.0f / static_cast<float>(node->n_samples);
-            for (int k = 0; k < n_objs; ++k)
-                node->densities[k] *= n_inv;
-        }
+        for (int k = 0; k < n_objs; ++k)
+            node->densities[k] /= static_cast<float>(node->n_samples);
+    } else {
+        // empty nodes use the parent's densities (same as CUDA)
+        for (int k = 0; k < n_objs; ++k)
+            node->densities[k] = (parent != nullptr) ? parent->densities[k] : ((k == dataset->default_obj_idx) ? 1.0f : 0.0f);
     }
 
     node->conflict_rho = 0.0f;

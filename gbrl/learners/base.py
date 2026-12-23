@@ -240,8 +240,7 @@ class BaseLearner(ABC):
     def _move_to_device(self, device: Union[str, th.device]) -> None:
         """Move every main and student model to device, all or nothing.
 
-        If CUDA is unavailable the backend stays on CPU and a RuntimeWarning is
-        issued; self.device and params['device'] follow the actual device.
+        Requesting unavailable CUDA or moving an Adam model to CUDA raises ValueError.
         """
         device = resolve_device(device)
         if device == 'cuda' and uses_adam(self.optimizers):

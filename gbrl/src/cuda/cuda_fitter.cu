@@ -331,7 +331,7 @@ void evaluate_greedy_splits(
             metadata->policy_dim
         );
 
-        get_tpb_dimensions(candidata->n_candidates * parent_n_samples, candidata->n_candidates, tpb);
+        get_tpb_dimensions(parent_n_samples, 1, tpb);
         int max_smem_per_block = 0;
         cudaDeviceGetAttribute(&max_smem_per_block, cudaDevAttrMaxSharedMemoryPerBlock, 0);
         while (tpb > 1 && sizeof(float) * 2 * metadata->n_objs * tpb > static_cast<size_t>(max_smem_per_block))
@@ -2946,13 +2946,13 @@ __device__ int strcmpCuda(const char* __restrict__ str_a,
     unsigned i = 0;
     unsigned done = 0;
     while ((i < MAX_CHAR_SIZE) && (match == 0) && !done){
-        if ((str_a[i] == 0) || (str_b[i] == 0)) 
-            done = 1;
-        else if (str_a[i] != str_b[i]){
+        if (str_a[i] != str_b[i]){
             match = i+1;
-            if (((int)str_a[i] - (int)str_b[i]) < 0) 
+            if (((int)str_a[i] - (int)str_b[i]) < 0)
                 match = 0 - (i + 1);
         }
+        else if (str_a[i] == 0)
+            done = 1;
         i++;
     }
     return match;

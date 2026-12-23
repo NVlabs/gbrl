@@ -5,5 +5,6 @@ Abstract base class for all GBRL models. It defines the core API and shared logi
 
 .. autoclass:: gbrl.models.base.BaseGBT
    :members:
+   :special-members: __call__
    :undoc-members:
    :show-inheritance:

@@ -21,24 +21,40 @@ GBRL features a shared tree-based structure for policy and value functions, sign
 
 ## Split-RL
 
-GBRL contains the core tree-learning implementation used in
-[**Split-RL: Local Conflict Resolution in Reinforcement Learning**](https://arxiv.org/abs/2611.34799),
-by Benjamin Fuhrer, Chen Tessler, and Gal Dalal, NeurIPS 2026.
+A robot can save time by crossing a frozen river. If it’s carrying a
+fragile crate, we’d rather it took the bridge. A load sensor tells us
+when to put the crate first. The robot still has to learn which way
+to turn.
 
-Split-RL uses objective-specific policy gradients and sample labels to guide
-tree construction. When objective gradients conflict, its split penalty favors
-splits that separate the objectives. Leaf updates combine gradients using the
-local objective proportions and configurable objective weights. This supports
-experiments with competing reward signals or reward and cost objectives;
-`CostActorCritic` provides policy, reward-value, and cost-value outputs.
+Split-RL uses labels like these to decide where to split a tree and how
+to combine gradients in each leaf. You only need the labels during
+training. The [routing example](docs/examples/split.py) compares Split-RL
+with an MLP and a GBT.
 
-Configure `n_objs`, `lambda_objs`, and `lambda_penalty`, and pass objective labels
+- **Agents and experiments** — [NVlabs/split_rl](https://github.com/NVlabs/split_rl) contains the constrained and offline RL agents, baselines, and scripts to reproduce the paper.
+- **Build your own agent** with the tree models in [NVlabs/gbrl](https://github.com/NVlabs/gbrl). The [Split-RL guide](docs/split_rl.rst) covers split scoring, data shapes, examples, and limitations.
+
+For reward and cost objectives, `CostActorCritic` provides a policy and separate
+reward and cost value estimates. Configure `n_objs`, `lambda_objs`, and `lambda_penalty`, and pass objective labels
 to `step`. The implementation includes CPU and CUDA paths for greedy and
-oblivious trees. See the [Split-RL guide](https://github.com/NVlabs/gbrl/blob/master/docs/split_rl.rst)
-for data shapes, examples, and current limitations.
+oblivious trees.
 
-The Split-RL algorithm and experiment code is available at
-[NVlabs/split_rl](https://github.com/NVlabs/split_rl).
+For the Split-RL method, agents, or experiments, cite [Split-RL: Local Conflict Resolution in Reinforcement Learning](https://arxiv.org/abs/2611.34799) (NeurIPS 2026).
+
+<details>
+<summary>Split-RL BibTeX</summary>
+
+```bibtex
+@inproceedings{fuhrer2026splitrl,
+  title={Split-{RL}: Local Conflict Resolution in Reinforcement Learning},
+  author={Benjamin Fuhrer and Chen Tessler and Gal Dalal},
+  booktitle={The Fortieth Annual Conference on Neural Information Processing Systems},
+  year={2026},
+  url={https://arxiv.org/abs/2611.34799}
+}
+```
+
+</details>
 
 ## Performance
 
@@ -62,7 +78,7 @@ GBRL provides pre-compiled binaries for easy installation. Choose **one** of the
 For further installation details and dependencies see the documentation. 
 
 ### Usage Example
-For a detailed usage example, see `tutorial.ipynb`
+[Read the tutorial](https://nvlabs.github.io/gbrl/tutorial.html) or run [tutorial.ipynb](tutorial.ipynb) with Gymnasium installed. It covers regression, CartPole, SHAP and a Split-RL routing example on CPU.
 
 ## Current Supported Features
 ### Tree Fitting
@@ -87,7 +103,7 @@ For a detailed usage example, see `tutorial.ipynb`
 - Control Variates (gradient variance reduction technique) - (CPU only)
 - Shared Tree for policy and value function - (CPU/GPU)
 - Linear and constant learning rate scheduler - (CPU/GPU, linear scheduler GPU only for Oblivious trees)
-- Support for up to two different optimizers (e.g., policy/value) - (CPU/GPU if both are SGD)
+- Separate optimizer ranges for policy, reward and cost outputs (use SGD for all outputs on GPU)
 - SHAP value calculation (optimizer-aware; `return_base=True` gives values that reconstruct the prediction)
 
 # Documentation 
@@ -96,30 +112,17 @@ For comprehensive documentation, visit the [GBRL documentation](https://nvlabs.g
 # Contributing
 To contribute to GBRL, please review and sign the Contributor License Agreement (CLA) available at: [https://github.com/NVlabs/gbrl/blob/master/CLA.md](https://github.com/NVlabs/gbrl/blob/master/CLA.md)
 
-# Citation
-For the original GBRL paper:
+# Cite GBRL
 
-``` 
-@inproceedings{
-fuhrer2025gradient,
-title={Gradient Boosting Reinforcement Learning},
-author={Benjamin Fuhrer and Chen Tessler and Gal Dalal},
-booktitle={Forty-second International Conference on Machine Learning},
-year={2025},
-url={https://arxiv.org/abs/2407.08250}
-}
-```
+For the GBRL tree library, cite the [ICML 2025 paper](https://arxiv.org/abs/2407.08250).
 
-For work using the Split-RL extensions, please also cite:
-
-```
-@inproceedings{
-fuhrer2026splitrl,
-title={Split-{RL}: Local Conflict Resolution in Reinforcement Learning},
-author={Benjamin Fuhrer and Chen Tessler and Gal Dalal},
-booktitle={The Fortieth Annual Conference on Neural Information Processing Systems},
-year={2026},
-url={https://arxiv.org/abs/2611.34799}
+```bibtex
+@inproceedings{fuhrer2025gradient,
+  title={Gradient Boosting Reinforcement Learning},
+  author={Benjamin Fuhrer and Chen Tessler and Gal Dalal},
+  booktitle={Forty-second International Conference on Machine Learning},
+  year={2025},
+  url={https://arxiv.org/abs/2407.08250}
 }
 ```
 

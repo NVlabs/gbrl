@@ -184,7 +184,7 @@ class ActorCritic(BaseGBT):
             observations (NumericalData)
             requires_grad (bool, optional). Defaults to True. Ignored if input is a numpy array.
             start_idx (int, optional): start tree index for prediction. Defaults to 0.
-            stop_idx (_type_, optional): stop tree index for prediction (uses
+            stop_idx (int, optional): stop tree index for prediction (uses
             all trees in the ensemble if set to 0). Defaults to None.
             tensor (bool, optional): Return PyTorch Tensor, False returns a numpy array. Defaults to True.
 
@@ -211,7 +211,7 @@ class ActorCritic(BaseGBT):
             observations (NumericalData)
             requires_grad (bool, optional). Defaults to True. Ignored if input is a numpy array.
             start_idx (int, optional): start tree index for prediction. Defaults to 0.
-            stop_idx (_type_, optional): stop tree index for prediction (uses
+            stop_idx (int, optional): stop tree index for prediction (uses
             all trees in the ensemble if set to 0). Defaults to None.
             tensor (bool, optional): Return PyTorch Tensor, False returns a numpy array. Defaults to True.
 
@@ -233,12 +233,14 @@ class ActorCritic(BaseGBT):
         """
         Predicts  and returns actor and critic outputs as tensors.
         If `requires_grad=True` then stores differentiable parameters in self.params
-           Return type/device is identical to the input type/device.
+
+        Return type/device is identical to the input type/device.
+
         Args:
             observations (NumericalData)
             requires_grad (bool, optional). Defaults to True. Ignored if input is a numpy array.
             start_idx (int, optional): start tree index for prediction. Defaults to 0.
-            stop_idx (_type_, optional): stop tree index for prediction (uses
+            stop_idx (int, optional): stop tree index for prediction (uses
             all trees in the ensemble if set to 0). Defaults to None.
             tensor (bool, optional): Return PyTorch Tensor, False returns a numpy array. Defaults to True.
 
@@ -555,7 +557,7 @@ class CostActorCritic(ActorCritic):
             observations (NumericalData)
             requires_grad (bool, optional). Defaults to True. Ignored if input is a numpy array.
             start_idx (int, optional): start tree index for prediction. Defaults to 0.
-            stop_idx (_type_, optional): stop tree index for prediction (uses
+            stop_idx (int, optional): stop tree index for prediction (uses
             all trees in the ensemble if set to 0). Defaults to None.
             tensor (bool, optional): Return PyTorch Tensor, False returns a numpy array. Defaults to True.
 
@@ -579,12 +581,14 @@ class CostActorCritic(ActorCritic):
         """
         Predicts  and returns actor and critic outputs as tensors.
         If `requires_grad=True` then stores differentiable parameters in self.params
-           Return type/device is identical to the input type/device.
+
+        Return type/device is identical to the input type/device.
+
         Args:
             observations (NumericalData)
             requires_grad (bool, optional). Defaults to True. Ignored if input is a numpy array.
             start_idx (int, optional): start tree index for prediction. Defaults to 0.
-            stop_idx (_type_, optional): stop tree index for prediction (uses
+            stop_idx (int, optional): stop tree index for prediction (uses
             all trees in the ensemble if set to 0). Defaults to None.
             tensor (bool, optional): Return PyTorch Tensor, False returns a numpy array. Defaults to True.
 

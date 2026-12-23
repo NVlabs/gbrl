@@ -12,3 +12,4 @@ This section contains all low-level learners used by GBRL. These learners provid
    multi_gbt_learner
    shared_actor_critic_learner
    separate_actor_critic_learner
+   cost_actor_critic

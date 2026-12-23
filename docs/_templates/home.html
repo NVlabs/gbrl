@@ -1,0 +1,87 @@
+<section class="stage">
+  <div class="hero wrap">
+    <div class="intro">
+      <a class="release" href="#split-rl"><span>New</span> Split-RL for competing objectives {{ icon('arrow') }}</a>
+      <h1>Gradient Boosting <em>Reinforcement Learning</em></h1>
+      <p>Train policies and value functions with gradient-boosted decision trees. GBRL brings a C++ and CUDA backend to your Python training loop.</p>
+      <div class="actions">
+        <a class="button primary" href="{{ pathto('quickstart') }}">Get started {{ icon('arrow') }}</a>
+        <a class="button" href="{{ pathto('tutorial') }}">{{ icon('notebook') }} Open tutorial</a>
+      </div>
+    </div>
+  </div>
+  <canvas class="forest" width="360" height="220" aria-hidden="true"></canvas>
+  <script defer src="{{ pathto('_static/forest.js', 1) }}"></script>
+</section>
+
+<section class="wrap install" aria-label="Quick install">
+  <div class="install-title">{{ icon('terminal') }}<h2>Quick install</h2></div>
+  <div class="switch" role="group" aria-label="Choose installation">
+    <button aria-pressed="true" data-package="gbrl">CPU</button>
+    <button aria-pressed="false" data-package="gbrl-gpu">GPU</button>
+  </div>
+  <div class="command">
+    <code id="command">pip install gbrl</code>
+    <button class="copy" aria-label="Copy install command">{{ icon('copy') }}{{ icon('check') }}</button>
+    <span role="status"></span>
+  </div>
+  <a href="{{ pathto('quickstart') }}#installation">Installation guide {{ icon('arrow') }}</a>
+</section>
+
+<section class="wrap features" aria-label="Key features">
+  <div>
+    {{ icon('tree') }}
+    <h2>Tree-based policies</h2>
+    <p>Train a policy and a value function in the same tree ensemble, or give each its own trees.</p>
+    <a href="{{ pathto('models/actor_critic') }}">Actor-critic models {{ icon('arrow') }}</a>
+  </div>
+  <div>
+    {{ icon('chip') }}
+    <h2>CPU and CUDA</h2>
+    <p>Build greedy or oblivious trees with a C++ backend that runs on CPUs and NVIDIA GPUs.</p>
+    <a id="feature-support-matrix" href="{{ pathto('features') }}">Feature support {{ icon('arrow') }}</a>
+  </div>
+  <div>
+    {{ icon('code') }}
+    <h2>PyTorch integration</h2>
+    <p>Compute gradients with autograd, then add a tree with each call to <code>step()</code> in your training loop.</p>
+    <a href="{{ pathto('examples') }}">Training examples {{ icon('arrow') }}</a>
+  </div>
+</section>
+
+<section class="spotlight" id="split-rl">
+  <div class="wrap">
+    <div>
+      <div class="eyebrow">NeurIPS 2026</div>
+      <h2>Split-RL</h2>
+      <p>The ice is faster. Would you take it with a fragile crate on board?</p>
+      <p>A sensor tells the robot when it’s carrying a crate. Split-RL uses that signal to teach the robot when to take the shortcut. Try moving the ice to the other side of the map.</p>
+      <div class="actions">
+        <a class="button primary" href="{{ split_repo }}">{{ icon('github') }} Agents and experiments {{ icon('external') }}</a>
+        <a href="{{ pathto('split_rl') }}">Run the example {{ icon('arrow') }}</a>
+      </div>
+    </div>
+    {% include 'split.html' %}
+  </div>
+</section>
+
+<section class="wrap citations" id="citation">
+  <h2>Cite GBRL or Split-RL</h2>
+  <p>For the tree library, cite GBRL (ICML 2025). For the Split-RL method, agents or experiments, cite Split-RL (NeurIPS 2026).</p>
+  {% for conference, title, paper, bib, url, description in [
+    ('ICML 2025', 'Gradient Boosting Reinforcement Learning', '2407.08250', 'gbrl.bib', repo, 'Tree library'),
+    ('NeurIPS 2026', 'Split-RL: Local Conflict Resolution in Reinforcement Learning', '2611.34799', 'split_rl.bib', split_repo, 'Agents and scripts to reproduce the paper')
+  ] %}
+    <article>
+      <span class="eyebrow">{{ conference }}</span>
+      <div>
+        <h3><a href="https://arxiv.org/abs/{{ paper }}">{{ title }} {{ icon('external') }}</a></h3>
+        <a class="paper-code" href="{{ url }}">{{ icon('github') }} {{ url|replace('https://github.com/', '') }}</a> · {{ description }}
+      </div>
+      <details>
+        <summary>BibTeX {{ icon('down') }}</summary>
+        <div class="highlight"><pre><code>{% include bib %}</code></pre></div>
+      </details>
+    </article>
+  {% endfor %}
+</section>

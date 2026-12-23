@@ -1,59 +1,92 @@
-name: Deploy Documentation to GitHub Pages
+name: GBRL website
 
 on:
+  pull_request:
+    branches: [master]
   push:
-    branches:
-      - master  # Or the branch you want to deploy from
-    paths:
-      - 'docs/**'   # Trigger on changes to files in the docs directory
-      - 'gbrl/**'   # Trigger on changes to files in the gbrl directory
-      - '.github/workflows/deploy.yml'  # Trigger on changes to this workflow file
-  workflow_dispatch:
+    branches: [master]
+
+permissions:
+  contents: read
 
 jobs:
-  deploy:
+  build:
     runs-on: ubuntu-latest
-
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Set up Python
-        uses: actions/setup-python@v4
+      - uses: actions/checkout@v6
         with:
-          python-version: '3.x'
-
-      - name: Install dependencies
-        run: |
-          python -m pip install --upgrade pip
-          pip install sphinx
-          pip install sphinx-rtd-theme
-          # pip install numpy
-          # pip install torch
-          # pip install .
-
-      - name: Build documentation
-        run: |
-          set -e
-          cd docs
-          make html
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -r docs/requirements.txt
+      - name: Build and check the website
         env:
-          SPHINX_BUILD: "1"
-          
-      - name: Deploy to GitHub Pages
+          SPHINX_BUILD: '1'
         run: |
-          set -e
-          mkdir gh-pages
-          cp -r docs/_build/html/* gh-pages/
-          touch gh-pages/.nojekyll
-          cd gh-pages
-          git init
-          git config --global user.name 'github-actions[bot]'
-          git config --global user.email 'github-actions[bot]@users.noreply.github.com'
-          git add .
-          git commit -m "Deploy documentation to GitHub Pages"
-          git branch -M gh-pages
-          git remote add origin https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/NVlabs/gbrl.git
-          git push --force origin gh-pages
+          python -m sphinx -W -b html -d docs/_build/doctrees docs docs/_build/html
+          python docs/check_site.py docs/_build/html
+      - uses: actions/upload-artifact@v7
+        if: github.event_name == 'push' && github.ref == 'refs/heads/master' && github.repository == 'NVlabs/gbrl'
+        with:
+          name: gbrl-website
+          path: docs/_build/html/
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/master' && github.repository == 'NVlabs/gbrl'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pages: write
+    concurrency:
+      group: gbrl-pages
+      cancel-in-progress: false
+    steps:
+      # Pages serves the root of gh-pages. Keep its history and credentials
+      # separate from the source branch and never execute the artifact.
+      - uses: actions/checkout@v6
+        with:
+          ref: gh-pages
+      - uses: actions/download-artifact@v8
+        with:
+          name: gbrl-website
+          path: ${{ runner.temp }}/site
+      - name: Publish the checked website
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          latest=$(gh api "repos/$GITHUB_REPOSITORY/commits/master" --jq .sha)
+          if [[ "$latest" != "$GITHUB_SHA" ]]; then
+            echo "A newer master commit has superseded this build."
+            exit 0
+          fi
+          site="$RUNNER_TEMP/site"
+          test -s "$site/index.html"
+          touch "$site/.nojekyll"
+          echo "$GITHUB_SHA" > "$site/revision.txt"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git --work-tree="$site" add --all
+          if ! git diff --cached --quiet; then
+            git commit -m "Publish GBRL website for $GITHUB_SHA"
+            git push origin HEAD:gh-pages
+          fi
+
+          # A token-authored push may not trigger Pages. Request a build if
+          # needed, then check the published revision rather than just the push.
+          url="https://nvlabs.github.io/gbrl"
+          for attempt in {1..30}; do
+            if [[ "$(curl -fsS --max-time 10 "$url/revision.txt?run=$GITHUB_RUN_ID-$attempt")" == "$GITHUB_SHA" ]]; then
+              echo "Published $url/ at $GITHUB_SHA"
+              exit 0
+            fi
+            if [[ "$attempt" == 6 ]]; then
+              gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds" || echo "::warning::Could not request another Pages build"
+            fi
+            sleep 15
+          done
+          echo "::error::The public website did not serve $GITHUB_SHA"
+          exit 1
