@@ -1,86 +1,127 @@
-
-
 <!DOCTYPE html>
-<html class="writer-html5" lang="en" data-content_root="../../../">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>gbrl.models.actor_critic &mdash; GBRL 1.1.9 documentation</title>
-      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=b86133f3" />
-      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
 
-  
-      <script src="../../../_static/jquery.js?v=5d32c60e"></script>
-      <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=7b68ca77"></script>
-      <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
-      <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
-    <script src="../../../_static/js/theme.js"></script>
+<html lang="en" data-content_root="../../../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>gbrl.models.actor_critic — GBRL 1.2.0 documentation</title>
+
+    <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=d75fae25" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/basic.css?v=29da98fa" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/site.css?v=94c7a1f6" />
+    <script src="../../../_static/documentation_options.js?v=6efca38a"></script>
+    <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script defer="defer" src="../../../_static/site.js?v=da2f39f1"></script>
     <link rel="index" title="Index" href="../../../genindex.html" />
-    <link rel="search" title="Search" href="../../../search.html" /> 
-</head>
+    <link rel="search" title="Search" href="../../../search.html" />
+<link rel="icon" type="image/svg+xml" sizes="any" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMiIgaGVpZ2h0PSIzMiIgdmlld0JveD0iMCAwIDMyIDMyIiBzaGFwZS1yZW5kZXJpbmc9ImNyaXNwRWRnZXMiPgogIDxwYXRoIGZpbGw9IiNiNGVmNTYiIGQ9Ik0xNCAxaDR2NGg0djRoNHY0aC01djNoNXY0aDR2NUgxOHY2aC00di02SDJ2LTVoNHYtNGg1di0zSDZWOWg0VjVoNHoiLz4KICA8cGF0aCBmaWxsPSIjNDliOTgxIiBkPSJNMTYgNWgydjRoNHY0aC00djRoNHY0aDR2NGgtOHY2aC0yeiIvPgo8L3N2Zz4K">
 
-<body class="wy-body-for-nav"> 
-  <div class="wy-grid-for-nav">
-    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
-      <div class="wy-side-scroll">
-        <div class="wy-side-nav-search" >
+<noscript>
+  <style>
+    .menu, .contents, .switch, .copy, .searchbox { display: none; }
+    @media (max-width: 1010px) {
+      .masthead { position: static; }
+      .bar { height: auto; flex-wrap: wrap; padding-block: 12px; gap: 12px; }
+      .github { margin-left: auto; }
+      #navigation { position: static; display: flex; flex-wrap: wrap; order: 1; gap: 12px; padding: 0; border: 0; box-shadow: none; }
+      #chapters { display: block; }
+    }
+  </style>
+</noscript>
 
-          
-          
-          <a href="../../../index.html" class="icon icon-home">
-            GBRL
-          </a>
-<div role="search">
-  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
-    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
-    <input type="hidden" name="check_keywords" value="yes" />
-    <input type="hidden" name="area" value="default" />
-  </form>
-</div>
-        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
-              <p class="caption" role="heading"><span class="caption-text">User Guide:</span></p>
+  </head><body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <g id="search"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></g>
+    <path id="menu" d="M3 6h18M3 12h18M3 18h18"/>
+    <path id="arrow" d="M4 12h16m-7-7 7 7-7 7"/>
+    <path id="external" d="M5 19 19 5M6 5h13v13"/>
+    <path id="down" d="m5 9 7 7 7-7"/>
+    <path id="notebook" d="M5 3h15v18H5ZM3 7h4m-4 5h4m-4 5h4m4-9h5m-5 4h5"/>
+    <path id="github" stroke="none" fill="currentColor" d="M12 .7a11.6 11.6 0 0 0-3.67 22.6c.58.1.79-.25.79-.56v-2.18c-3.23.7-3.91-1.37-3.91-1.37-.53-1.34-1.3-1.7-1.3-1.7-1.05-.72.08-.7.08-.7 1.16.08 1.78 1.19 1.78 1.19 1.04 1.77 2.72 1.26 3.38.96.11-.75.41-1.26.74-1.55-2.58-.29-5.29-1.29-5.29-5.74 0-1.27.45-2.31 1.19-3.12-.12-.29-.52-1.48.11-3.08 0 0 .98-.31 3.2 1.19a11.2 11.2 0 0 1 5.82 0c2.22-1.5 3.19-1.19 3.19-1.19.64 1.6.24 2.79.12 3.08.74.81 1.19 1.85 1.19 3.12 0 4.46-2.72 5.44-5.31 5.73.42.36.79 1.07.79 2.16v3.2c0 .31.21.67.8.56A11.6 11.6 0 0 0 12 .7Z"/>
+    <g id="copy"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v9a1 1 0 0 0 1 1h1"/></g>
+    <path id="terminal" d="m4 6 6 6-6 6m9 0h7"/>
+    <path id="check" d="m4 12 5 5L20 6"/>
+    <g id="tree"><rect x="9" y="2" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="16" y="16" width="6" height="6" rx="1"/><path d="M12 8v4m-7 4v-4h14v4"/></g>
+    <g id="chip"><rect x="5" y="5" width="14" height="14" rx="2"/><path d="M9 9h6v6H9zM9 2v3m6-3v3m-6 14v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3"/></g>
+    <path id="code" d="m7 7-5 5 5 5m10-10 5 5-5 5m-3-14-4 18"/>
+  </defs>
+</svg>
+<a class="skip" href="#main">Skip to content</a>
+<header class="masthead">
+  <div class="wrap bar">
+    <a class="brand" href="../../../index.html">
+      <img class="nvidia" src="../../../_static/nvidia-logo-horiz-rgb-wht-for-screen.svg" alt="NVIDIA" width="142" height="49">
+      <img class="tree" src="../../../_static/mark.svg" alt="" width="32" height="32">GBRL
+    </a>
+    <button class="menu" aria-label="Menu" aria-controls="navigation" aria-expanded="false"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <use href="#menu"/>
+</svg></button>
+    <nav aria-label="Main" id="navigation">
+      
+        <a href="../../../index.html">Overview</a>
+      
+        <a href="../../../quickstart.html">Docs</a>
+      
+        <a href="../../../tutorial.html">Tutorial</a>
+      
+        <a href="../../../examples.html">Examples</a>
+      
+        <a href="../../../split_rl.html">Split-RL</a>
+      
+      <a href="../../../index.html#citation">Cite</a>
+    </nav>
+    <form class="searchbox" role="search" action="../../../search.html">
+      <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <use href="#search"/>
+</svg>
+      <input type="search" name="q" placeholder="Search" aria-label="Search docs" required>
+      <kbd>/</kbd>
+    </form>
+    <a class="github" href="https://github.com/NVlabs/gbrl" aria-label="GBRL on GitHub"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <use href="#github"/>
+</svg><span>GitHub</span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <use href="#external"/>
+</svg></a>
+  </div>
+</header>
+
+
+  <div class="wrap docs">
+    <nav class="sidebar" aria-label="Documentation">
+      <button class="contents" aria-expanded="false" aria-controls="chapters">Documentation <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <use href="#down"/>
+</svg></button>
+      <div id="chapters">
+        <p class="caption" role="heading"><span class="caption-text">User guide</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../../quickstart.html">Quickstart</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../quickstart.html#source-compilation">Source Compilation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../tutorial.html">Train a tree policy with GBRL</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../examples.html">Examples</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../configuration.html">Model configuration</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../split_rl.html">Split-RL</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../features.html">Feature Support Matrix</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Documentation:</span></p>
+<p class="caption" role="heading"><span class="caption-text">API reference</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../../models/index.html">Models</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../learners/index.html">Learners</a></li>
 </ul>
 
-        </div>
+        <a href="../../../genindex.html">General index</a>
       </div>
     </nav>
-
-    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
-          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../../index.html">GBRL</a>
-      </nav>
-
-      <div class="wy-nav-content">
-        <div class="rst-content">
-          <div role="navigation" aria-label="Page navigation">
-  <ul class="wy-breadcrumbs">
-      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
-          <li class="breadcrumb-item"><a href="../../index.html">Module code</a></li>
-      <li class="breadcrumb-item active">gbrl.models.actor_critic</li>
-      <li class="wy-breadcrumbs-aside">
-      </li>
-  </ul>
-  <hr/>
-</div>
-          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
-           <div itemprop="articleBody">
-             
+    <main id="main" class="article" role="main">
+      <div class="eyebrow">GBRL &nbsp;/&nbsp; v1.2.0</div>
+      <div class="body">
   <h1>Source code for gbrl.models.actor_critic</h1><div class="highlight"><pre>
 <span></span><span class="c1">##############################################################################</span>
 <span class="c1"># Copyright (c) 2024-2026, NVIDIA Corporation. All rights reserved.</span>
 <span class="c1">#</span>
 <span class="c1"># Permission is hereby granted, free of charge, to any person obtaining a</span>
-<span class="c1"># copy of this software and associated documentation files (the &quot;Software&quot;),</span>
+<span class="c1"># copy of this software and associated documentation files (the "Software"),</span>
 <span class="c1"># to deal in the Software without restriction, including without limitation</span>
 <span class="c1"># the rights to use, copy, modify, merge, publish, distribute, sublicense,</span>
 <span class="c1"># and/or sell copies of the Software, and to permit persons to whom the</span>
@@ -89,7 +130,7 @@
 <span class="c1"># The above copyright notice and this permission notice shall be included in</span>
 <span class="c1"># all copies or substantial portions of the Software.</span>
 <span class="c1">#</span>
-<span class="c1"># THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR</span>
+<span class="c1"># THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR</span>
 <span class="c1"># IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,</span>
 <span class="c1"># FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL</span>
 <span class="c1"># THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER</span>
@@ -97,33 +138,47 @@
 <span class="c1"># FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER</span>
 <span class="c1"># DEALINGS IN THE SOFTWARE.</span>
 <span class="c1">##############################################################################</span>
-<span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">"""</span>
 <span class="sd">Actor-Critic Model Module</span>
 
 <span class="sd">This module provides the ActorCritic model, which combines policy and value</span>
 <span class="sd">function learning in a single or separate tree architecture.</span>
-<span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">"""</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Dict</span><span class="p">,</span> <span class="n">List</span><span class="p">,</span> <span class="n">Optional</span><span class="p">,</span> <span class="n">Tuple</span><span class="p">,</span> <span class="n">Union</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">torch</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">th</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">gbrl.common.utils</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span><span class="n">NumericalData</span><span class="p">,</span> <span class="n">clip_grad_norm</span><span class="p">,</span> <span class="n">numerical_dtype</span><span class="p">,</span>
-                               <span class="n">setup_optimizer</span><span class="p">,</span> <span class="n">validate_array</span><span class="p">)</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">gbrl.learners.actor_critic_learner</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span><span class="n">SeparateActorCriticLearner</span><span class="p">,</span>
                                                 <span class="n">SharedActorCriticLearner</span><span class="p">)</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">gbrl.models.base</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseGBT</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">gbrl.learners.cost_actor_critic_learner</span><span class="w"> </span><span class="kn">import</span> <span class="n">SharedCostActorCriticLearner</span><span class="p">,</span> <span class="n">SeparateCostActorCriticLearner</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">gbrl.models.base</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseGBT</span><span class="p">,</span> <span class="n">step_inputs</span><span class="p">,</span> <span class="n">stored_grad</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">gbrl.common.utils</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span><span class="n">NumericalData</span><span class="p">,</span> <span class="n">clip_grad_norm</span><span class="p">,</span> <span class="n">expand_critic_gradients</span><span class="p">,</span> <span class="n">numerical_dtype</span><span class="p">,</span>
+                               <span class="n">reshape_objective_gradients</span><span class="p">,</span> <span class="n">setup_optimizer</span><span class="p">,</span> <span class="n">validate_array</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_saved_separately</span><span class="p">(</span><span class="n">load_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">names</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""True if the most recent save at this path stem wrote separate learners.</span>
+
+<span class="sd">    A stem can hold both a shared model (&lt;stem&gt;.gbrl_model) and a separate</span>
+<span class="sd">    family (&lt;stem&gt;_&lt;name&gt;.gbrl_model plus &lt;stem&gt;.gbrl_meta, written last).</span>
+<span class="sd">    """</span>
+    <span class="n">meta_file</span> <span class="o">=</span> <span class="n">load_name</span> <span class="o">+</span> <span class="s1">'.gbrl_meta'</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="nb">all</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">isfile</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">load_name</span><span class="si">}</span><span class="s2">_</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">.gbrl_model"</span><span class="p">)</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">names</span><span class="p">)</span> <span class="ow">or</span> \
+            <span class="ow">not</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">isfile</span><span class="p">(</span><span class="n">meta_file</span><span class="p">):</span>
+        <span class="k">return</span> <span class="kc">False</span>
+    <span class="n">shared_file</span> <span class="o">=</span> <span class="n">load_name</span> <span class="o">+</span> <span class="s1">'.gbrl_model'</span>
+    <span class="k">return</span> <span class="ow">not</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">isfile</span><span class="p">(</span><span class="n">shared_file</span><span class="p">)</span> <span class="ow">or</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">getmtime</span><span class="p">(</span><span class="n">meta_file</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">getmtime</span><span class="p">(</span><span class="n">shared_file</span><span class="p">)</span>
 
 
 <div class="viewcode-block" id="ActorCritic">
 <a class="viewcode-back" href="../../../models/actor_critic.html#gbrl.models.actor_critic.ActorCritic">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">ActorCritic</span><span class="p">(</span><span class="n">BaseGBT</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    GBRL model for a shared Actor and Critic ensemble.</span>
 
 <span class="sd">    Supports both shared and separate actor-critic tree structures.</span>
-<span class="sd">    &quot;&quot;&quot;</span>
+<span class="sd">    """</span>
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span>
                  <span class="n">tree_struct</span><span class="p">:</span> <span class="n">Dict</span><span class="p">,</span>
                  <span class="n">input_dim</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
@@ -135,14 +190,14 @@
                  <span class="n">bias</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Union</span><span class="p">[</span><span class="n">Union</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="n">NumericalData</span><span class="p">],</span>
                                 <span class="n">List</span><span class="p">[</span><span class="n">Union</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="n">NumericalData</span><span class="p">]]]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
                  <span class="n">verbose</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
-                 <span class="n">device</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">&#39;cpu&#39;</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+                 <span class="n">device</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">'cpu'</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        GBRL model for a shared Actor and Critic ensemble.</span>
 
 <span class="sd">        Args:</span>
 <span class="sd">         tree_struct (Dict): Dictionary containing tree structure information:</span>
 <span class="sd">                max_depth (int): maximum tree depth.</span>
-<span class="sd">                grow_policy (str): &#39;greedy&#39; or &#39;oblivious&#39;.</span>
+<span class="sd">                grow_policy (str): 'greedy' or 'oblivious'.</span>
 <span class="sd">                n_bins (int): number of bins per feature for candidate generation.</span>
 <span class="sd">                min_data_in_leaf (int): minimum number of samples in a leaf.</span>
 <span class="sd">                par_th (int): minimum number of samples for parallelizing on CPU.</span>
@@ -155,17 +210,24 @@
 <span class="sd">        Defaults to True.</span>
 <span class="sd">        params (Dict, optional): GBRL parameters such as:</span>
 <span class="sd">            control_variates (bool): use control variates (variance reduction technique CPU only).</span>
-<span class="sd">            split_score_func (str): &quot;cosine&quot; or &quot;l2&quot;</span>
-<span class="sd">            generator_type- (str): candidate generation method &quot;Quantile&quot; or &quot;Uniform&quot;.</span>
+<span class="sd">            split_score_func (str): "cosine" or "l2"</span>
+<span class="sd">            generator_type- (str): candidate generation method "Quantile" or "Uniform".</span>
 <span class="sd">            feature_weights - (list[float]): Per-feature multiplication</span>
 <span class="sd">            weights used when choosing the best split. Weights should be &gt;= 0</span>
+<span class="sd">            Split-RL (multi-objective) parameters, see https://nvlabs.github.io/gbrl/split_rl.html:</span>
+<span class="sd">            n_objs (int): number of objectives. Defaults to 1.</span>
+<span class="sd">            lambda_objs (list[float]): one weight per objective. Defaults to ones.</span>
+<span class="sd">            lambda_penalty (float): conflict/label-impurity split penalty.</span>
+<span class="sd">                Defaults to 1.0; 0.0 disables it.</span>
+<span class="sd">            validate_obj_labels (Optional[bool]): validate objective label</span>
+<span class="sd">                values (default: CPU yes, CUDA no).</span>
 <span class="sd">        bias (np.ndarray, optional): manually set a bias. Defaults to None = np.zeros.</span>
 <span class="sd">        verbose (int, optional): verbosity level. Defaults to 0.</span>
-<span class="sd">        device (str, optional): GBRL device &#39;cpu&#39; or &#39;cuda/gpu&#39;. Defaults to &#39;cpu&#39;.</span>
-<span class="sd">        &quot;&quot;&quot;</span>
+<span class="sd">        device (str, optional): GBRL device 'cpu' or 'cuda/gpu'. Defaults to 'cpu'.</span>
+<span class="sd">        """</span>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
-        <span class="n">policy_optimizer</span> <span class="o">=</span> <span class="n">setup_optimizer</span><span class="p">(</span><span class="n">policy_optimizer</span><span class="p">,</span> <span class="n">prefix</span><span class="o">=</span><span class="s1">&#39;policy_&#39;</span><span class="p">)</span>
-        <span class="n">value_optimizer</span> <span class="o">=</span> <span class="n">setup_optimizer</span><span class="p">(</span><span class="n">value_optimizer</span><span class="p">,</span> <span class="n">prefix</span><span class="o">=</span><span class="s1">&#39;value_&#39;</span><span class="p">)</span>
+        <span class="n">policy_optimizer</span> <span class="o">=</span> <span class="n">setup_optimizer</span><span class="p">(</span><span class="n">policy_optimizer</span><span class="p">,</span> <span class="n">prefix</span><span class="o">=</span><span class="s1">'policy_'</span><span class="p">)</span>
+        <span class="n">value_optimizer</span> <span class="o">=</span> <span class="n">setup_optimizer</span><span class="p">(</span><span class="n">value_optimizer</span><span class="p">,</span> <span class="n">prefix</span><span class="o">=</span><span class="s1">'value_'</span><span class="p">)</span>
 
         <span class="bp">self</span><span class="o">.</span><span class="n">shared_tree_struct</span> <span class="o">=</span> <span class="kc">True</span> <span class="k">if</span> <span class="n">value_optimizer</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> \
             <span class="n">shared_tree_struct</span>
@@ -177,15 +239,14 @@
                 <span class="n">bias</span> <span class="o">=</span> <span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">output_dim</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">numerical_dtype</span><span class="p">),</span> <span class="mi">0</span><span class="p">]</span>
 
         <span class="k">if</span> <span class="ow">not</span> <span class="n">shared_tree_struct</span> <span class="ow">and</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">bias</span><span class="p">,</span> <span class="nb">list</span><span class="p">):</span>
-            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;When using separate tree structures for actor&quot;</span>
-                             <span class="s2">&quot; and critic, bias must be a list of two &quot;</span>
-                             <span class="s2">&quot;elements: [actor_bias, critic_bias]&quot;</span><span class="p">)</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"When using separate tree structures for actor"</span>
+                             <span class="s2">" and critic, bias must be a list of two "</span>
+                             <span class="s2">"elements: [actor_bias, critic_bias]"</span><span class="p">)</span>
 
         <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">bias</span><span class="p">,</span> <span class="nb">float</span><span class="p">):</span>
             <span class="n">bias</span> <span class="o">=</span> <span class="n">bias</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="n">output_dim</span> <span class="k">if</span> <span class="n">shared_tree_struct</span> <span class="k">else</span> <span class="n">output_dim</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span>
                                   <span class="n">dtype</span><span class="o">=</span><span class="n">numerical_dtype</span><span class="p">)</span>
 
-        <span class="c1"># init model</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">shared_tree_struct</span><span class="p">:</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">learner</span> <span class="o">=</span> <span class="n">SharedActorCriticLearner</span><span class="p">(</span><span class="n">input_dim</span><span class="o">=</span><span class="n">input_dim</span><span class="p">,</span>
                                                     <span class="n">output_dim</span><span class="o">=</span><span class="n">output_dim</span><span class="p">,</span>
@@ -208,20 +269,18 @@
 <div class="viewcode-block" id="ActorCritic.load_learner">
 <a class="viewcode-back" href="../../../models/actor_critic.html#gbrl.models.actor_critic.ActorCritic.load_learner">[docs]</a>
     <span class="nd">@classmethod</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">load_learner</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">load_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">device</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">&quot;ActorCritic&quot;</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Loads GBRL model from a file</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">load_learner</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">load_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">device</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"ActorCritic"</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Loads GBRL model from a file</span>
 
 <span class="sd">        Args:</span>
 <span class="sd">            load_name (str): full path to file name</span>
 
 <span class="sd">        Returns:</span>
 <span class="sd">            ActorCritic: loaded ActorCriticModel</span>
-<span class="sd">        &quot;&quot;&quot;</span>
-        <span class="n">policy_file</span> <span class="o">=</span> <span class="n">load_name</span> <span class="o">+</span> <span class="s1">&#39;_policy.gbrl_model&#39;</span>
-        <span class="n">value_file</span> <span class="o">=</span> <span class="n">load_name</span> <span class="o">+</span> <span class="s1">&#39;_value.gbrl_model&#39;</span>
-
+<span class="sd">        """</span>
         <span class="n">instance</span> <span class="o">=</span> <span class="bp">cls</span><span class="o">.</span><span class="fm">__new__</span><span class="p">(</span><span class="bp">cls</span><span class="p">)</span>
-        <span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">isfile</span><span class="p">(</span><span class="n">policy_file</span><span class="p">)</span> <span class="ow">and</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">isfile</span><span class="p">(</span><span class="n">value_file</span><span class="p">):</span>
+        <span class="n">BaseGBT</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">instance</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">_saved_separately</span><span class="p">(</span><span class="n">load_name</span><span class="p">,</span> <span class="p">[</span><span class="s1">'policy'</span><span class="p">,</span> <span class="s1">'value'</span><span class="p">]):</span>
             <span class="n">instance</span><span class="o">.</span><span class="n">learner</span> <span class="o">=</span> <span class="n">SeparateActorCriticLearner</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">load_name</span><span class="p">,</span>
                                                                <span class="n">device</span><span class="p">)</span>
             <span class="n">instance</span><span class="o">.</span><span class="n">shared_tree_struct</span> <span class="o">=</span> <span class="kc">False</span>
@@ -243,7 +302,7 @@
                        <span class="n">requires_grad</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span> <span class="n">start_idx</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
                        <span class="n">stop_idx</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">tensor</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">)</span> <span class="o">-&gt;</span> \
             <span class="n">NumericalData</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Predict only policy. If `requires_grad=True` then stores differentiable parameters in self.params</span>
 <span class="sd">           Return type/device is identical to the input type/device.</span>
 
@@ -251,13 +310,13 @@
 <span class="sd">            observations (NumericalData)</span>
 <span class="sd">            requires_grad (bool, optional). Defaults to True. Ignored if input is a numpy array.</span>
 <span class="sd">            start_idx (int, optional): start tree index for prediction. Defaults to 0.</span>
-<span class="sd">            stop_idx (_type_, optional): stop tree index for prediction (uses</span>
+<span class="sd">            stop_idx (int, optional): stop tree index for prediction (uses</span>
 <span class="sd">            all trees in the ensemble if set to 0). Defaults to None.</span>
 <span class="sd">            tensor (bool, optional): Return PyTorch Tensor, False returns a numpy array. Defaults to True.</span>
 
 <span class="sd">        Returns:</span>
 <span class="sd">            NumericalData: policy</span>
-<span class="sd">        &quot;&quot;&quot;</span>
+<span class="sd">        """</span>
         <span class="n">policy</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">learner</span><span class="o">.</span><span class="n">predict_policy</span><span class="p">(</span><span class="n">observations</span><span class="p">,</span> <span class="n">requires_grad</span><span class="p">,</span>
                                              <span class="n">start_idx</span><span class="p">,</span> <span class="n">stop_idx</span><span class="p">,</span> <span class="n">tensor</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">requires_grad</span><span class="p">:</span>
@@ -273,7 +332,7 @@
                        <span class="n">requires_grad</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span> <span class="n">start_idx</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
                        <span class="n">stop_idx</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">tensor</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">)</span> <span class="o">-&gt;</span> \
             <span class="n">NumericalData</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Predict only values. If `requires_grad=True` then stores differentiable parameters in self.params</span>
 <span class="sd">           Return type/device is identical to the input type/device.</span>
 
@@ -281,13 +340,13 @@
 <span class="sd">            observations (NumericalData)</span>
 <span class="sd">            requires_grad (bool, optional). Defaults to True. Ignored if input is a numpy array.</span>
 <span class="sd">            start_idx (int, optional): start tree index for prediction. Defaults to 0.</span>
-<span class="sd">            stop_idx (_type_, optional): stop tree index for prediction (uses</span>
+<span class="sd">            stop_idx (int, optional): stop tree index for prediction (uses</span>
 <span class="sd">            all trees in the ensemble if set to 0). Defaults to None.</span>
 <span class="sd">            tensor (bool, optional): Return PyTorch Tensor, False returns a numpy array. Defaults to True.</span>
 
 <span class="sd">        Returns:</span>
 <span class="sd">            NumericalData: values</span>
-<span class="sd">        &quot;&quot;&quot;</span>
+<span class="sd">        """</span>
         <span class="n">values</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">learner</span><span class="o">.</span><span class="n">predict_critic</span><span class="p">(</span><span class="n">observations</span><span class="p">,</span> <span class="n">requires_grad</span><span class="p">,</span>
                                              <span class="n">start_idx</span><span class="p">,</span> <span class="n">stop_idx</span><span class="p">,</span> <span class="n">tensor</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">requires_grad</span><span class="p">:</span>
@@ -297,25 +356,29 @@
         <span class="k">return</span> <span class="n">values</span></div>
 
 
+<div class="viewcode-block" id="ActorCritic.__call__">
+<a class="viewcode-back" href="../../../models/actor_critic.html#gbrl.models.actor_critic.ActorCritic.__call__">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="fm">__call__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">observations</span><span class="p">:</span> <span class="n">NumericalData</span><span class="p">,</span>
                  <span class="n">requires_grad</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span> <span class="n">start_idx</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
                  <span class="n">stop_idx</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">tensor</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">)</span> <span class="o">-&gt;</span> \
             <span class="n">Tuple</span><span class="p">[</span><span class="n">NumericalData</span><span class="p">,</span> <span class="n">NumericalData</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Predicts  and returns actor and critic outputs as tensors.</span>
 <span class="sd">        If `requires_grad=True` then stores differentiable parameters in self.params</span>
-<span class="sd">           Return type/device is identical to the input type/device.</span>
+
+<span class="sd">        Return type/device is identical to the input type/device.</span>
+
 <span class="sd">        Args:</span>
 <span class="sd">            observations (NumericalData)</span>
 <span class="sd">            requires_grad (bool, optional). Defaults to True. Ignored if input is a numpy array.</span>
 <span class="sd">            start_idx (int, optional): start tree index for prediction. Defaults to 0.</span>
-<span class="sd">            stop_idx (_type_, optional): stop tree index for prediction (uses</span>
+<span class="sd">            stop_idx (int, optional): stop tree index for prediction (uses</span>
 <span class="sd">            all trees in the ensemble if set to 0). Defaults to None.</span>
 <span class="sd">            tensor (bool, optional): Return PyTorch Tensor, False returns a numpy array. Defaults to True.</span>
 
 <span class="sd">        Returns:</span>
 <span class="sd">            Tuple[NumericalData, NumericalData]: actor and critic output</span>
-<span class="sd">        &quot;&quot;&quot;</span>
+<span class="sd">        """</span>
         <span class="n">params</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">learner</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">observations</span><span class="p">,</span> <span class="n">requires_grad</span><span class="p">,</span> <span class="n">start_idx</span><span class="p">,</span>
                                       <span class="n">stop_idx</span><span class="p">,</span> <span class="n">tensor</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">requires_grad</span><span class="p">:</span>
@@ -323,7 +386,8 @@
             <span class="bp">self</span><span class="o">.</span><span class="n">value_grads</span> <span class="o">=</span> <span class="kc">None</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">params</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">params</span><span class="p">)</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">inputs</span> <span class="o">=</span> <span class="n">observations</span>
-        <span class="k">return</span> <span class="n">params</span>  <span class="c1"># type: ignore</span>
+        <span class="k">return</span> <span class="n">params</span>  <span class="c1"># type: ignore</span></div>
+
 
 <div class="viewcode-block" id="ActorCritic.step">
 <a class="viewcode-back" href="../../../models/actor_critic.html#gbrl.models.actor_critic.ActorCritic.step">[docs]</a>
@@ -333,43 +397,33 @@
              <span class="n">value_grads</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">NumericalData</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
              <span class="n">policy_grad_clip</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
              <span class="n">value_grad_clip</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+             <span class="n">obj_labels</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">NumericalData</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
              <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Performs a boosting step for both the actor and critic.</span>
 
-<span class="sd">        If `observations` is not provided, it uses the stored input from thelast forward pass.</span>
+<span class="sd">        If `observations` is not provided, it uses the stored input from the last forward pass.</span>
 
 <span class="sd">        Args:</span>
 <span class="sd">            observations (Optional[NumericalData], optional):Input observations.</span>
 <span class="sd">            policy_grads (Optional[NumericalData], optional):Manually computed gradients for the policy.</span>
+<span class="sd">                Required when n_objs &gt; 1: one block per objective, shape (n_objs, n_samples, policy_dim).</span>
 <span class="sd">            value_grads (Optional[NumericalData], optional): Manually computed gradients for the value function.</span>
 <span class="sd">            policy_grad_clip (Optional[float], optional):Gradient clipping value for policy updates.</span>
 <span class="sd">            value_grad_clip (Optional[float], optional): Gradient clipping value for value updates.</span>
-<span class="sd">        &quot;&quot;&quot;</span>
-        <span class="k">if</span> <span class="n">observations</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="k">assert</span> <span class="bp">self</span><span class="o">.</span><span class="n">inputs</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">,</span> <span class="p">(</span><span class="s2">&quot;Cannot update trees without input.&quot;</span>
-                                             <span class="s2">&quot;Make sure model is called with requires_grad=True&quot;</span><span class="p">)</span>
-            <span class="n">observations</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">inputs</span>
-
-        <span class="c1"># Handle 1D observations</span>
-        <span class="k">if</span> <span class="n">observations</span><span class="o">.</span><span class="n">ndim</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
-            <span class="n">n_samples</span> <span class="o">=</span> <span class="mi">1</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">learner</span><span class="o">.</span><span class="n">input_dim</span> <span class="o">&gt;</span> <span class="mi">1</span> <span class="k">else</span> <span class="nb">len</span><span class="p">(</span><span class="n">observations</span><span class="p">)</span>
-        <span class="k">else</span><span class="p">:</span>
-            <span class="n">n_samples</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">observations</span><span class="p">)</span>
+<span class="sd">            obj_labels (Optional[NumericalData]): objective label vector.</span>
+<span class="sd">        """</span>
+        <span class="n">observations</span><span class="p">,</span> <span class="n">n_samples</span> <span class="o">=</span> <span class="n">step_inputs</span><span class="p">(</span><span class="n">observations</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">inputs</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">learner</span><span class="o">.</span><span class="n">input_dim</span><span class="p">)</span>
 
         <span class="k">if</span> <span class="n">policy_grads</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="k">assert</span> <span class="bp">self</span><span class="o">.</span><span class="n">params</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">,</span> <span class="s2">&quot;params must be set to compute gradients.&quot;</span>
-            <span class="k">assert</span> <span class="nb">isinstance</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">params</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">),</span> <span class="s2">&quot;params must be a tuple to compute gradients.&quot;</span>
-            <span class="k">assert</span> <span class="nb">isinstance</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">params</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">th</span><span class="o">.</span><span class="n">Tensor</span><span class="p">),</span> <span class="s2">&quot;params[0] must be a Tensor to compute gradients.&quot;</span>
-            <span class="k">assert</span> <span class="bp">self</span><span class="o">.</span><span class="n">params</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">grad</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">,</span> <span class="s2">&quot;params[0].grad must be set to compute gradients.&quot;</span>  <span class="c1"># type: ignore</span>
-            <span class="n">policy_grads</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">params</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">grad</span><span class="o">.</span><span class="n">detach</span><span class="p">()</span> <span class="o">*</span> <span class="n">n_samples</span>  <span class="c1"># type: ignore</span>
+            <span class="n">policy_grads</span> <span class="o">=</span> <span class="n">stored_grad</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">params</span><span class="p">,</span> <span class="n">n_samples</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
 
         <span class="k">if</span> <span class="n">value_grads</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="k">assert</span> <span class="bp">self</span><span class="o">.</span><span class="n">params</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">,</span> <span class="s2">&quot;params must be set to compute gradients.&quot;</span>
-            <span class="k">assert</span> <span class="nb">isinstance</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">params</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">),</span> <span class="s2">&quot;params must be a tuple to compute gradients.&quot;</span>
-            <span class="k">assert</span> <span class="nb">isinstance</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">params</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">th</span><span class="o">.</span><span class="n">Tensor</span><span class="p">),</span> <span class="s2">&quot;params[1] must be a Tensor to compute gradients.&quot;</span>
-            <span class="k">assert</span> <span class="bp">self</span><span class="o">.</span><span class="n">params</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">grad</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">,</span> <span class="s2">&quot;params[1].grad must be set to compute gradients.&quot;</span>  <span class="c1"># type: ignore</span>
-            <span class="n">value_grads</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">params</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">grad</span><span class="o">.</span><span class="n">detach</span><span class="p">()</span> <span class="o">*</span> <span class="n">n_samples</span>  <span class="c1"># type: ignore</span>
+            <span class="n">value_grads</span> <span class="o">=</span> <span class="n">stored_grad</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">params</span><span class="p">,</span> <span class="n">n_samples</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+
+        <span class="n">policy_dim</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">learner</span><span class="o">.</span><span class="n">output_dim</span> <span class="o">-</span> <span class="mi">1</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">shared_tree_struct</span> <span class="k">else</span> <span class="bp">self</span><span class="o">.</span><span class="n">learner</span><span class="o">.</span><span class="n">output_dim</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+        <span class="n">policy_grads</span> <span class="o">=</span> <span class="n">reshape_objective_gradients</span><span class="p">(</span><span class="n">policy_grads</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">learner</span><span class="o">.</span><span class="n">n_objs</span><span class="p">,</span> <span class="n">n_samples</span><span class="p">,</span> <span class="n">policy_dim</span><span class="p">)</span>
+        <span class="n">value_grads</span> <span class="o">=</span> <span class="n">expand_critic_gradients</span><span class="p">(</span><span class="n">value_grads</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">learner</span><span class="o">.</span><span class="n">n_objs</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">shared_tree_struct</span> <span class="k">else</span> <span class="mi">1</span><span class="p">,</span> <span class="n">n_samples</span><span class="p">)</span>
 
         <span class="n">policy_grads</span> <span class="o">=</span> <span class="n">clip_grad_norm</span><span class="p">(</span><span class="n">policy_grads</span><span class="p">,</span> <span class="n">policy_grad_clip</span><span class="p">)</span>  <span class="c1"># type: ignore</span>
         <span class="n">value_grads</span> <span class="o">=</span> <span class="n">clip_grad_norm</span><span class="p">(</span><span class="n">value_grads</span><span class="p">,</span> <span class="n">value_grad_clip</span><span class="p">)</span>  <span class="c1"># type: ignore</span>
@@ -377,8 +431,11 @@
         <span class="n">validate_array</span><span class="p">(</span><span class="n">policy_grads</span><span class="p">)</span>
         <span class="n">validate_array</span><span class="p">(</span><span class="n">value_grads</span><span class="p">)</span>
 
+        <span class="c1"># Objective labels belong to the actor (learner 0) of separate learners.</span>
+        <span class="n">label_kwargs</span> <span class="o">=</span> <span class="p">{}</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">shared_tree_struct</span> <span class="k">else</span> <span class="p">{</span><span class="s1">'obj_idx'</span><span class="p">:</span> <span class="mi">0</span><span class="p">}</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">learner</span><span class="o">.</span><span class="n">step</span><span class="p">(</span><span class="n">inputs</span><span class="o">=</span><span class="n">observations</span><span class="p">,</span>
-                          <span class="n">grads</span><span class="o">=</span><span class="p">(</span><span class="n">policy_grads</span><span class="p">,</span> <span class="n">value_grads</span><span class="p">))</span>
+                          <span class="n">grads</span><span class="o">=</span><span class="p">(</span><span class="n">policy_grads</span><span class="p">,</span> <span class="n">value_grads</span><span class="p">),</span>
+                          <span class="n">obj_labels</span><span class="o">=</span><span class="n">obj_labels</span><span class="p">,</span> <span class="o">**</span><span class="n">label_kwargs</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">policy_grads</span> <span class="o">=</span> <span class="n">policy_grads</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">value_grads</span> <span class="o">=</span> <span class="n">value_grads</span>
 
@@ -389,9 +446,10 @@
 <a class="viewcode-back" href="../../../models/actor_critic.html#gbrl.models.actor_critic.ActorCritic.actor_step">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">actor_step</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">observations</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">NumericalData</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
                    <span class="n">policy_grads</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">NumericalData</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-                   <span class="n">policy_grad_clip</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+                   <span class="n">policy_grad_clip</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+                   <span class="n">obj_labels</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">NumericalData</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
                    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Performs a single boosting step for the actor (should only be used</span>
 <span class="sd">        if actor and critic use separate models)</span>
 
@@ -399,35 +457,27 @@
 <span class="sd">            observations (NumericalData):</span>
 <span class="sd">            policy_grad_clip (float, optional): Defaults to None.</span>
 <span class="sd">            policy_grads (Optional[NumericalData], optional): manually calculated gradients. Defaults to None.</span>
+<span class="sd">                Required when n_objs &gt; 1: one block per objective, shape (n_objs, n_samples, policy_dim).</span>
+<span class="sd">            obj_labels (Optional[NumericalData]): objective labels vector.</span>
 
 <span class="sd">        Returns:</span>
 <span class="sd">            np.ndarray: policy gradient</span>
-<span class="sd">        &quot;&quot;&quot;</span>
-        <span class="k">assert</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">shared_tree_struct</span><span class="p">,</span> <span class="s2">&quot;Cannot separate boosting steps&quot;</span>
-        <span class="s2">&quot;for actor and critic when using separate tree architectures!&quot;</span>
-        <span class="k">if</span> <span class="n">observations</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="k">assert</span> <span class="bp">self</span><span class="o">.</span><span class="n">inputs</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">,</span> <span class="p">(</span><span class="s2">&quot;Cannot update trees without input.&quot;</span>
-                                             <span class="s2">&quot;Make sure model is called with requires_grad=True&quot;</span><span class="p">)</span>
-            <span class="n">observations</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">inputs</span>
-
-        <span class="c1"># Handle 1D observations</span>
-        <span class="k">if</span> <span class="n">observations</span><span class="o">.</span><span class="n">ndim</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
-            <span class="n">n_samples</span> <span class="o">=</span> <span class="mi">1</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">learner</span><span class="o">.</span><span class="n">input_dim</span> <span class="o">&gt;</span> <span class="mi">1</span> <span class="k">else</span> <span class="nb">len</span><span class="p">(</span><span class="n">observations</span><span class="p">)</span>
-        <span class="k">else</span><span class="p">:</span>
-            <span class="n">n_samples</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">observations</span><span class="p">)</span>
+<span class="sd">        """</span>
+        <span class="k">assert</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">shared_tree_struct</span><span class="p">,</span> <span class="p">(</span><span class="s2">"Cannot separate boosting steps "</span>
+                                             <span class="s2">"for actor and critic when using a shared tree structure!"</span><span class="p">)</span>
+        <span class="n">observations</span><span class="p">,</span> <span class="n">n_samples</span> <span class="o">=</span> <span class="n">step_inputs</span><span class="p">(</span><span class="n">observations</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">inputs</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">learner</span><span class="o">.</span><span class="n">input_dim</span><span class="p">)</span>
 
         <span class="k">if</span> <span class="n">policy_grads</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="k">assert</span> <span class="bp">self</span><span class="o">.</span><span class="n">params</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">,</span> <span class="s2">&quot;params must be set to compute gradients.&quot;</span>
-            <span class="k">assert</span> <span class="nb">isinstance</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">params</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">),</span> <span class="s2">&quot;params must be a tuple to compute gradients.&quot;</span>
-            <span class="k">assert</span> <span class="nb">isinstance</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">params</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">th</span><span class="o">.</span><span class="n">Tensor</span><span class="p">),</span> <span class="s2">&quot;params[0] must be a Tensor to compute gradients.&quot;</span>
-            <span class="k">assert</span> <span class="bp">self</span><span class="o">.</span><span class="n">params</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">grad</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">,</span> <span class="s2">&quot;params[0].grad must be set to compute gradients.&quot;</span>  <span class="c1"># type: ignore</span>
-            <span class="n">policy_grads</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">params</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">grad</span><span class="o">.</span><span class="n">detach</span><span class="p">()</span> <span class="o">*</span> <span class="n">n_samples</span>  <span class="c1"># type: ignore</span>
+            <span class="n">policy_grads</span> <span class="o">=</span> <span class="n">stored_grad</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">params</span><span class="p">,</span> <span class="n">n_samples</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+
+        <span class="n">policy_grads</span> <span class="o">=</span> <span class="n">reshape_objective_gradients</span><span class="p">(</span><span class="n">policy_grads</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">learner</span><span class="o">.</span><span class="n">n_objs</span><span class="p">,</span> <span class="n">n_samples</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">learner</span><span class="o">.</span><span class="n">output_dim</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
 
         <span class="n">policy_grads</span> <span class="o">=</span> <span class="n">clip_grad_norm</span><span class="p">(</span><span class="n">policy_grads</span><span class="p">,</span> <span class="n">policy_grad_clip</span><span class="p">)</span>
         <span class="n">validate_array</span><span class="p">(</span><span class="n">policy_grads</span><span class="p">)</span>
 
         <span class="bp">self</span><span class="o">.</span><span class="n">learner</span><span class="o">.</span><span class="n">step_actor</span><span class="p">(</span><span class="n">inputs</span><span class="o">=</span><span class="n">observations</span><span class="p">,</span>  <span class="c1"># type: ignore</span>
-                                <span class="n">grads</span><span class="o">=</span><span class="n">policy_grads</span><span class="p">)</span>
+                                <span class="n">grads</span><span class="o">=</span><span class="n">policy_grads</span><span class="p">,</span>
+                                <span class="n">obj_labels</span><span class="o">=</span><span class="n">obj_labels</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">policy_grads</span> <span class="o">=</span> <span class="n">policy_grads</span></div>
 
 
@@ -437,7 +487,7 @@
                     <span class="n">value_grads</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">NumericalData</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
                     <span class="n">value_grad_clip</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
                     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Performs a single boosting step for the critic (should only be used</span>
 <span class="sd">        if actor and critic use separate models)</span>
 
@@ -448,26 +498,13 @@
 
 <span class="sd">        Returns:</span>
 <span class="sd">            np.ndarray: value gradient</span>
-<span class="sd">        &quot;&quot;&quot;</span>
-        <span class="k">assert</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">shared_tree_struct</span><span class="p">,</span> <span class="p">(</span><span class="s2">&quot;Cannot separate boosting steps&quot;</span>
-                                             <span class="s2">&quot;for actor and critic when using separate tree architectures!&quot;</span><span class="p">)</span>
-        <span class="k">if</span> <span class="n">observations</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="k">assert</span> <span class="bp">self</span><span class="o">.</span><span class="n">inputs</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">,</span> <span class="p">(</span><span class="s2">&quot;Cannot update trees without input.&quot;</span>
-                                             <span class="s2">&quot;Make sure model is called with requires_grad=True&quot;</span><span class="p">)</span>
-            <span class="n">observations</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">inputs</span>
-
-        <span class="c1"># Handle 1D observations</span>
-        <span class="k">if</span> <span class="n">observations</span><span class="o">.</span><span class="n">ndim</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
-            <span class="n">n_samples</span> <span class="o">=</span> <span class="mi">1</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">learner</span><span class="o">.</span><span class="n">input_dim</span> <span class="o">&gt;</span> <span class="mi">1</span> <span class="k">else</span> <span class="nb">len</span><span class="p">(</span><span class="n">observations</span><span class="p">)</span>
-        <span class="k">else</span><span class="p">:</span>
-            <span class="n">n_samples</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">observations</span><span class="p">)</span>
+<span class="sd">        """</span>
+        <span class="k">assert</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">shared_tree_struct</span><span class="p">,</span> <span class="p">(</span><span class="s2">"Cannot separate boosting steps "</span>
+                                             <span class="s2">"for actor and critic when using a shared tree structure!"</span><span class="p">)</span>
+        <span class="n">observations</span><span class="p">,</span> <span class="n">n_samples</span> <span class="o">=</span> <span class="n">step_inputs</span><span class="p">(</span><span class="n">observations</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">inputs</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">learner</span><span class="o">.</span><span class="n">input_dim</span><span class="p">)</span>
 
         <span class="k">if</span> <span class="n">value_grads</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="k">assert</span> <span class="bp">self</span><span class="o">.</span><span class="n">params</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">,</span> <span class="s2">&quot;params must be set to compute gradients.&quot;</span>
-            <span class="k">assert</span> <span class="nb">isinstance</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">params</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">),</span> <span class="s2">&quot;params must be a tuple to compute gradients.&quot;</span>
-            <span class="k">assert</span> <span class="nb">isinstance</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">params</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">th</span><span class="o">.</span><span class="n">Tensor</span><span class="p">),</span> <span class="s2">&quot;params[1] must be a Tensor to compute gradients.&quot;</span>
-            <span class="k">assert</span> <span class="bp">self</span><span class="o">.</span><span class="n">params</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">grad</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">,</span> <span class="s2">&quot;params[1].grad must be set to compute gradients.&quot;</span>  <span class="c1"># type: ignore</span>
-            <span class="n">value_grads</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">params</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">grad</span><span class="o">.</span><span class="n">detach</span><span class="p">()</span> <span class="o">*</span> <span class="n">n_samples</span>  <span class="c1"># type: ignore</span>
+            <span class="n">value_grads</span> <span class="o">=</span> <span class="n">stored_grad</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">params</span><span class="p">,</span> <span class="n">n_samples</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
 
         <span class="n">value_grads</span> <span class="o">=</span> <span class="n">clip_grad_norm</span><span class="p">(</span><span class="n">value_grads</span><span class="p">,</span> <span class="n">value_grad_clip</span><span class="p">)</span>
 
@@ -480,89 +517,423 @@
 <div class="viewcode-block" id="ActorCritic.save_learner">
 <a class="viewcode-back" href="../../../models/actor_critic.html#gbrl.models.actor_critic.ActorCritic.save_learner">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">save_learner</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">save_path</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Saves model to file</span>
 
 <span class="sd">        Args:</span>
 <span class="sd">            filename (str): Absolute path and name of save filename.</span>
-<span class="sd">        &quot;&quot;&quot;</span>
+<span class="sd">        """</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">shared_tree_struct</span><span class="p">:</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">learner</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">save_path</span><span class="p">)</span>
         <span class="k">else</span><span class="p">:</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">learner</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">save_path</span><span class="p">,</span> <span class="n">custom_names</span><span class="o">=</span><span class="p">[</span><span class="s1">&#39;policy&#39;</span><span class="p">,</span> <span class="s1">&#39;value&#39;</span><span class="p">])</span>  <span class="c1"># type: ignore</span></div>
+            <span class="bp">self</span><span class="o">.</span><span class="n">learner</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">save_path</span><span class="p">,</span> <span class="n">custom_names</span><span class="o">=</span><span class="p">[</span><span class="s1">'policy'</span><span class="p">,</span> <span class="s1">'value'</span><span class="p">])</span>  <span class="c1"># type: ignore</span></div>
 
 
 <div class="viewcode-block" id="ActorCritic.get_grads">
 <a class="viewcode-back" href="../../../models/actor_critic.html#gbrl.models.actor_critic.ActorCritic.get_grads">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">get_grads</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Union</span><span class="p">[</span><span class="n">NumericalData</span><span class="p">,</span> <span class="n">Tuple</span><span class="p">[</span><span class="n">NumericalData</span><span class="p">,</span> <span class="o">...</span><span class="p">]]]:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Gets a copy of the gradients from the last backward pass.</span>
 
 <span class="sd">        Returns:</span>
 <span class="sd">            Optional[Union[NumericalData, Tuple[NumericalData, ...]]]: Cloned/copied</span>
 <span class="sd">                gradients or None if no backward pass has been performed.</span>
-<span class="sd">        &quot;&quot;&quot;</span>
+<span class="sd">        """</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">grads</span> <span class="o">=</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">policy_grads</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">value_grads</span><span class="p">)</span>
         <span class="k">return</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">get_grads</span><span class="p">()</span></div>
 
 
 <div class="viewcode-block" id="ActorCritic.copy">
 <a class="viewcode-back" href="../../../models/actor_critic.html#gbrl.models.actor_critic.ActorCritic.copy">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">copy</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">&quot;ActorCritic&quot;</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">copy</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"ActorCritic"</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Copy class instance</span>
 
 <span class="sd">        Returns:</span>
 <span class="sd">            ActorCritic: copy of current instance</span>
-<span class="sd">        &quot;&quot;&quot;</span>
+<span class="sd">        """</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">__copy__</span><span class="p">()</span></div>
 
 
-    <span class="k">def</span><span class="w"> </span><span class="nf">__copy__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">&quot;ActorCritic&quot;</span><span class="p">:</span>
-        <span class="k">assert</span> <span class="bp">self</span><span class="o">.</span><span class="n">learner</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">,</span> <span class="s2">&quot;learner must be initialized first.&quot;</span>
-        <span class="n">learner</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">learner</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
-        <span class="k">assert</span> <span class="n">learner</span><span class="o">.</span><span class="n">optimizers</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">,</span> <span class="s2">&quot;learner.optimizers must be initialized&quot;</span>
-        <span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">learner</span><span class="o">.</span><span class="n">optimizers</span><span class="p">)</span> <span class="o">==</span> <span class="mi">2</span><span class="p">,</span> <span class="s2">&quot;learner.optimizers must be initialized&quot;</span>
-        <span class="n">copy_</span> <span class="o">=</span> <span class="n">ActorCritic</span><span class="p">(</span><span class="n">tree_struct</span><span class="o">=</span><span class="n">learner</span><span class="o">.</span><span class="n">tree_struct</span><span class="p">,</span>
-                            <span class="n">input_dim</span><span class="o">=</span><span class="n">learner</span><span class="o">.</span><span class="n">input_dim</span><span class="p">,</span>  <span class="c1"># type: ignore</span>
-                            <span class="n">output_dim</span><span class="o">=</span><span class="n">learner</span><span class="o">.</span><span class="n">output_dim</span><span class="p">,</span>  <span class="c1"># type: ignore</span>
-                            <span class="n">policy_optimizer</span><span class="o">=</span><span class="n">learner</span><span class="o">.</span><span class="n">optimizers</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span>
-                            <span class="n">value_optimizer</span><span class="o">=</span><span class="n">learner</span><span class="o">.</span><span class="n">optimizers</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span>
-                            <span class="n">shared_tree_struct</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">shared_tree_struct</span><span class="p">,</span>
-                            <span class="n">params</span><span class="o">=</span><span class="n">learner</span><span class="o">.</span><span class="n">params</span><span class="p">,</span>
-                            <span class="n">bias</span><span class="o">=</span><span class="n">learner</span><span class="o">.</span><span class="n">get_bias</span><span class="p">(),</span>  <span class="c1"># type: ignore</span>
-                            <span class="n">verbose</span><span class="o">=</span><span class="n">learner</span><span class="o">.</span><span class="n">verbose</span><span class="p">,</span>
-                            <span class="n">device</span><span class="o">=</span><span class="n">learner</span><span class="o">.</span><span class="n">device</span><span class="p">)</span>
-        <span class="n">copy_</span><span class="o">.</span><span class="n">learner</span> <span class="o">=</span> <span class="n">learner</span>
-        <span class="k">return</span> <span class="n">copy_</span></div>
+    <span class="k">def</span><span class="w"> </span><span class="nf">__copy__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="n">result</span> <span class="o">=</span> <span class="nb">type</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="fm">__new__</span><span class="p">(</span><span class="nb">type</span><span class="p">(</span><span class="bp">self</span><span class="p">))</span>
+        <span class="n">BaseGBT</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">result</span><span class="p">)</span>
+        <span class="n">result</span><span class="o">.</span><span class="n">learner</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">learner</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+        <span class="n">result</span><span class="o">.</span><span class="n">shared_tree_struct</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">shared_tree_struct</span>
+        <span class="n">result</span><span class="o">.</span><span class="n">policy_grads</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="n">result</span><span class="o">.</span><span class="n">value_grads</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="k">return</span> <span class="n">result</span></div>
+
+
+
+<div class="viewcode-block" id="CostActorCritic">
+<a class="viewcode-back" href="../../../models/actor_critic.html#gbrl.models.actor_critic.CostActorCritic">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">CostActorCritic</span><span class="p">(</span><span class="n">ActorCritic</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    GBRL model for a shared Actor, value Critic, and cost Critic ensemble.</span>
+
+<span class="sd">    Supports both shared and separate actor-critic tree structures. Used for</span>
+<span class="sd">    reward/cost objectives in Split-RL (Fuhrer, Tessler &amp; Dalal, NeurIPS 2026,</span>
+<span class="sd">    https://arxiv.org/abs/2611.34799); see https://nvlabs.github.io/gbrl/split_rl.html and</span>
+<span class="sd">    https://github.com/NVlabs/split_rl.</span>
+<span class="sd">    """</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span>
+                 <span class="n">tree_struct</span><span class="p">:</span> <span class="n">Dict</span><span class="p">,</span>
+                 <span class="n">input_dim</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
+                 <span class="n">output_dim</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
+                 <span class="n">policy_optimizer</span><span class="p">:</span> <span class="n">Dict</span><span class="p">,</span>
+                 <span class="n">value_optimizer</span><span class="p">:</span> <span class="n">Dict</span><span class="p">,</span>
+                 <span class="n">cost_optimizer</span><span class="p">:</span> <span class="n">Dict</span><span class="p">,</span>
+                 <span class="n">shared_tree_struct</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+                 <span class="n">params</span><span class="p">:</span> <span class="n">Dict</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(),</span>
+                 <span class="n">bias</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Union</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+                 <span class="n">verbose</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
+                 <span class="n">device</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">'cpu'</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        GBRL model for an Actor, reward Critic, and cost Critic.</span>
+<span class="sd">        Outputs are (policy, reward_value, cost_value).</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">         tree_struct (Dict): Dictionary containing tree structure information:</span>
+<span class="sd">                max_depth (int): maximum tree depth.</span>
+<span class="sd">                grow_policy (str): 'greedy' or 'oblivious'.</span>
+<span class="sd">                n_bins (int): number of bins per feature for candidate generation.</span>
+<span class="sd">                min_data_in_leaf (int): minimum number of samples in a leaf.</span>
+<span class="sd">                par_th (int): minimum number of samples for parallelizing on CPU.</span>
+<span class="sd">        output_dim (int): output dimension. For a shared tree this is the</span>
+<span class="sd">        policy width plus two (reward and cost value columns).</span>
+<span class="sd">        policy_optimizer Dict: dictionary containing policy optimizer</span>
+<span class="sd">        parameters (see GBRL class for optimizer details).</span>
+<span class="sd">        value_optimizer Dict: dictionary containing value optimizer parameters</span>
+<span class="sd">            (see GBRL class for optimizer details).</span>
+<span class="sd">        cost_optimizer Dict: dictionary containing cost optimizer parameters</span>
+<span class="sd">            (see GBRL class for optimizer details).</span>
+<span class="sd">        shared_tree_struct (bool, optional): sharing actor and critic.</span>
+<span class="sd">        Defaults to True.</span>
+<span class="sd">        params (Dict, optional): GBRL parameters such as:</span>
+<span class="sd">            control_variates (bool): use control variates (variance reduction technique CPU only).</span>
+<span class="sd">            split_score_func (str): "cosine" or "l2"</span>
+<span class="sd">            generator_type- (str): candidate generation method "Quantile" or "Uniform".</span>
+<span class="sd">            feature_weights - (list[float]): Per-feature multiplication</span>
+<span class="sd">            weights used when choosing the best split. Weights should be &gt;= 0</span>
+<span class="sd">            Split-RL (multi-objective) parameters, see https://nvlabs.github.io/gbrl/split_rl.html:</span>
+<span class="sd">            n_objs (int): number of objectives. Defaults to 1.</span>
+<span class="sd">            lambda_objs (list[float]): one weight per objective. Defaults to ones.</span>
+<span class="sd">            lambda_penalty (float): conflict/label-impurity split penalty.</span>
+<span class="sd">                Defaults to 1.0; 0.0 disables it.</span>
+<span class="sd">            validate_obj_labels (Optional[bool]): validate objective label</span>
+<span class="sd">                values (default: CPU yes, CUDA no).</span>
+<span class="sd">        bias (np.ndarray, optional): manually set a bias. Defaults to None = np.zeros.</span>
+<span class="sd">        verbose (int, optional): verbosity level. Defaults to 0.</span>
+<span class="sd">        device (str, optional): GBRL device 'cpu' or 'cuda/gpu'. Defaults to 'cpu'.</span>
+<span class="sd">        """</span>
+        <span class="n">BaseGBT</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span>
+        <span class="n">policy_optimizer</span> <span class="o">=</span> <span class="n">setup_optimizer</span><span class="p">(</span><span class="n">policy_optimizer</span><span class="p">,</span> <span class="n">prefix</span><span class="o">=</span><span class="s1">'policy_'</span><span class="p">)</span>
+        <span class="n">value_optimizer</span> <span class="o">=</span> <span class="n">setup_optimizer</span><span class="p">(</span><span class="n">value_optimizer</span><span class="p">,</span> <span class="n">prefix</span><span class="o">=</span><span class="s1">'value_'</span><span class="p">)</span>
+        <span class="n">cost_optimizer</span> <span class="o">=</span> <span class="n">setup_optimizer</span><span class="p">(</span><span class="n">cost_optimizer</span><span class="p">,</span> <span class="n">prefix</span><span class="o">=</span><span class="s1">'cost_'</span><span class="p">)</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">shared_tree_struct</span> <span class="o">=</span> <span class="kc">True</span> <span class="k">if</span> <span class="n">value_optimizer</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> \
+            <span class="n">shared_tree_struct</span>
+
+        <span class="n">bias</span> <span class="o">=</span> <span class="n">bias</span> <span class="k">if</span> <span class="n">bias</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">output_dim</span> <span class="k">if</span>
+                                                      <span class="n">shared_tree_struct</span>
+                                                      <span class="k">else</span> <span class="n">output_dim</span> <span class="o">-</span> <span class="mi">2</span><span class="p">,</span>
+                                                      <span class="n">dtype</span><span class="o">=</span><span class="n">numerical_dtype</span><span class="p">)</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">bias</span><span class="p">,</span> <span class="nb">float</span><span class="p">):</span>
+            <span class="n">bias</span> <span class="o">=</span> <span class="n">bias</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="n">output_dim</span> <span class="k">if</span> <span class="n">shared_tree_struct</span> <span class="k">else</span> <span class="n">output_dim</span> <span class="o">-</span> <span class="mi">2</span><span class="p">,</span>
+                                  <span class="n">dtype</span><span class="o">=</span><span class="n">numerical_dtype</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">shared_tree_struct</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">learner</span> <span class="o">=</span> <span class="n">SharedCostActorCriticLearner</span><span class="p">(</span><span class="n">input_dim</span><span class="o">=</span><span class="n">input_dim</span><span class="p">,</span>
+                                                        <span class="n">output_dim</span><span class="o">=</span><span class="n">output_dim</span><span class="p">,</span>
+                                                        <span class="n">tree_struct</span><span class="o">=</span><span class="n">tree_struct</span><span class="p">,</span>
+                                                        <span class="n">policy_optimizer</span><span class="o">=</span><span class="n">policy_optimizer</span><span class="p">,</span>
+                                                        <span class="n">value_optimizer</span><span class="o">=</span><span class="n">value_optimizer</span><span class="p">,</span>
+                                                        <span class="n">cost_optimizer</span><span class="o">=</span><span class="n">cost_optimizer</span><span class="p">,</span>
+                                                        <span class="n">params</span><span class="o">=</span><span class="n">params</span><span class="p">,</span>
+                                                        <span class="n">verbose</span><span class="o">=</span><span class="n">verbose</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="n">device</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">learner</span><span class="o">.</span><span class="n">reset</span><span class="p">()</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">learner</span><span class="o">.</span><span class="n">set_bias</span><span class="p">(</span><span class="n">bias</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">learner</span> <span class="o">=</span> <span class="n">SeparateCostActorCriticLearner</span><span class="p">(</span><span class="n">input_dim</span><span class="o">=</span><span class="n">input_dim</span><span class="p">,</span>
+                                                          <span class="n">output_dim</span><span class="o">=</span><span class="n">output_dim</span><span class="p">,</span>
+                                                          <span class="n">tree_struct</span><span class="o">=</span><span class="n">tree_struct</span><span class="p">,</span>
+                                                          <span class="n">policy_optimizer</span><span class="o">=</span><span class="n">policy_optimizer</span><span class="p">,</span>
+                                                          <span class="n">value_optimizer</span><span class="o">=</span><span class="n">value_optimizer</span><span class="p">,</span>
+                                                          <span class="n">cost_optimizer</span><span class="o">=</span><span class="n">cost_optimizer</span><span class="p">,</span>
+                                                          <span class="n">params</span><span class="o">=</span><span class="n">params</span><span class="p">,</span>
+                                                          <span class="n">verbose</span><span class="o">=</span><span class="n">verbose</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="n">device</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">learner</span><span class="o">.</span><span class="n">reset</span><span class="p">()</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">learner</span><span class="o">.</span><span class="n">set_bias</span><span class="p">(</span><span class="n">bias</span><span class="p">,</span> <span class="n">model_idx</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">policy_grads</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">value_grads</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">cost_grads</span> <span class="o">=</span> <span class="kc">None</span>
+
+<div class="viewcode-block" id="CostActorCritic.load_learner">
+<a class="viewcode-back" href="../../../models/actor_critic.html#gbrl.models.actor_critic.CostActorCritic.load_learner">[docs]</a>
+    <span class="nd">@classmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">load_learner</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">load_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">device</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"CostActorCritic"</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Loads GBRL model from a file</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            load_name (str): full path to file name</span>
+
+<span class="sd">        Returns:</span>
+<span class="sd">            ActorCritic: loaded ActorCriticModel</span>
+<span class="sd">        """</span>
+        <span class="n">instance</span> <span class="o">=</span> <span class="bp">cls</span><span class="o">.</span><span class="fm">__new__</span><span class="p">(</span><span class="bp">cls</span><span class="p">)</span>
+        <span class="n">BaseGBT</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">instance</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">_saved_separately</span><span class="p">(</span><span class="n">load_name</span><span class="p">,</span> <span class="p">[</span><span class="s1">'policy'</span><span class="p">,</span> <span class="s1">'value'</span><span class="p">,</span> <span class="s1">'cost'</span><span class="p">]):</span>
+            <span class="n">instance</span><span class="o">.</span><span class="n">learner</span> <span class="o">=</span> <span class="n">SeparateCostActorCriticLearner</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">load_name</span><span class="p">,</span>
+                                                                   <span class="n">device</span><span class="p">)</span>
+            <span class="n">instance</span><span class="o">.</span><span class="n">shared_tree_struct</span> <span class="o">=</span> <span class="kc">False</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">instance</span><span class="o">.</span><span class="n">learner</span> <span class="o">=</span> <span class="n">SharedCostActorCriticLearner</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">load_name</span><span class="p">,</span>
+                                                                 <span class="n">device</span><span class="p">)</span>
+            <span class="n">instance</span><span class="o">.</span><span class="n">shared_tree_struct</span> <span class="o">=</span> <span class="kc">True</span>
+
+        <span class="n">instance</span><span class="o">.</span><span class="n">policy_grads</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="n">instance</span><span class="o">.</span><span class="n">value_grads</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="n">instance</span><span class="o">.</span><span class="n">cost_grads</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="n">instance</span><span class="o">.</span><span class="n">params</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="n">instance</span><span class="o">.</span><span class="n">input</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="k">return</span> <span class="n">instance</span></div>
+
+
+<div class="viewcode-block" id="CostActorCritic.predict_cost">
+<a class="viewcode-back" href="../../../models/actor_critic.html#gbrl.models.actor_critic.CostActorCritic.predict_cost">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">predict_cost</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span>
+                     <span class="n">observations</span><span class="p">:</span> <span class="n">NumericalData</span><span class="p">,</span>
+                     <span class="n">requires_grad</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+                     <span class="n">start_idx</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
+                     <span class="n">stop_idx</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+                     <span class="n">tensor</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">NumericalData</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Predict only cost values. If `requires_grad=True` then stores differentiable parameters in self.params</span>
+<span class="sd">           Return type/device is identical to the input type/device.</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            observations (NumericalData)</span>
+<span class="sd">            requires_grad (bool, optional). Defaults to True. Ignored if input is a numpy array.</span>
+<span class="sd">            start_idx (int, optional): start tree index for prediction. Defaults to 0.</span>
+<span class="sd">            stop_idx (int, optional): stop tree index for prediction (uses</span>
+<span class="sd">            all trees in the ensemble if set to 0). Defaults to None.</span>
+<span class="sd">            tensor (bool, optional): Return PyTorch Tensor, False returns a numpy array. Defaults to True.</span>
+
+<span class="sd">        Returns:</span>
+<span class="sd">            NumericalData: cost values</span>
+<span class="sd">        """</span>
+        <span class="n">cost</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">learner</span><span class="o">.</span><span class="n">predict_cost</span><span class="p">(</span><span class="n">observations</span><span class="p">,</span> <span class="n">requires_grad</span><span class="p">,</span>
+                                         <span class="n">start_idx</span><span class="p">,</span> <span class="n">stop_idx</span><span class="p">,</span> <span class="n">tensor</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">requires_grad</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">cost_grads</span> <span class="o">=</span> <span class="kc">None</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">params</span> <span class="o">=</span> <span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="n">cost</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">inputs</span> <span class="o">=</span> <span class="n">observations</span>
+        <span class="k">return</span> <span class="n">cost</span></div>
+
+
+<div class="viewcode-block" id="CostActorCritic.__call__">
+<a class="viewcode-back" href="../../../models/actor_critic.html#gbrl.models.actor_critic.CostActorCritic.__call__">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__call__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">observations</span><span class="p">:</span> <span class="n">NumericalData</span><span class="p">,</span>  <span class="c1"># type: ignore</span>
+                 <span class="n">requires_grad</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+                 <span class="n">start_idx</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
+                 <span class="n">stop_idx</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+                 <span class="n">tensor</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">)</span> <span class="o">-&gt;</span> \
+            <span class="n">Tuple</span><span class="p">[</span><span class="n">NumericalData</span><span class="p">,</span> <span class="n">NumericalData</span><span class="p">,</span> <span class="n">NumericalData</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Predicts  and returns actor and critic outputs as tensors.</span>
+<span class="sd">        If `requires_grad=True` then stores differentiable parameters in self.params</span>
+
+<span class="sd">        Return type/device is identical to the input type/device.</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            observations (NumericalData)</span>
+<span class="sd">            requires_grad (bool, optional). Defaults to True. Ignored if input is a numpy array.</span>
+<span class="sd">            start_idx (int, optional): start tree index for prediction. Defaults to 0.</span>
+<span class="sd">            stop_idx (int, optional): stop tree index for prediction (uses</span>
+<span class="sd">            all trees in the ensemble if set to 0). Defaults to None.</span>
+<span class="sd">            tensor (bool, optional): Return PyTorch Tensor, False returns a numpy array. Defaults to True.</span>
+
+<span class="sd">        Returns:</span>
+<span class="sd">            Tuple[NumericalData, NumericalData, NumericalData]: actor and critic output</span>
+<span class="sd">        """</span>
+        <span class="n">params</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">learner</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">observations</span><span class="p">,</span> <span class="n">requires_grad</span><span class="p">,</span> <span class="n">start_idx</span><span class="p">,</span>
+                                      <span class="n">stop_idx</span><span class="p">,</span> <span class="n">tensor</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">requires_grad</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">policy_grads</span> <span class="o">=</span> <span class="kc">None</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">value_grads</span> <span class="o">=</span> <span class="kc">None</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">cost_grads</span> <span class="o">=</span> <span class="kc">None</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">params</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">params</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">inputs</span> <span class="o">=</span> <span class="n">observations</span>
+        <span class="k">return</span> <span class="n">params</span>  <span class="c1"># type: ignore</span></div>
+
+
+<div class="viewcode-block" id="CostActorCritic.step">
+<a class="viewcode-back" href="../../../models/actor_critic.html#gbrl.models.actor_critic.CostActorCritic.step">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">step</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span>  <span class="c1"># type: ignore</span>
+             <span class="n">observations</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">NumericalData</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+             <span class="n">policy_grads</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">NumericalData</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+             <span class="n">value_grads</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">NumericalData</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+             <span class="n">cost_grads</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">NumericalData</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+             <span class="n">policy_grad_clip</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+             <span class="n">value_grad_clip</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+             <span class="n">cost_grad_clip</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+             <span class="n">obj_labels</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">NumericalData</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+             <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Performs a boosting step for both the actor and critic.</span>
+
+<span class="sd">        If `observations` is not provided, it uses the stored input from the last forward pass.</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            observations (Optional[NumericalData], optional):Input observations.</span>
+<span class="sd">            policy_grads (Optional[NumericalData], optional):Manually computed gradients for the policy.</span>
+<span class="sd">                Required when n_objs &gt; 1: one block per objective, shape (n_objs, n_samples, policy_dim).</span>
+<span class="sd">            value_grads (Optional[NumericalData], optional): Manually computed gradients for the value function.</span>
+<span class="sd">            cost_grads (Optional[NumericalData], optional): Manually computed gradients for the cost function.</span>
+<span class="sd">            policy_grad_clip (Optional[float], optional):Gradient clipping value for policy updates.</span>
+<span class="sd">            value_grad_clip (Optional[float], optional): Gradient clipping value for value updates.</span>
+<span class="sd">            cost_grad_clip (Optional[float], optional): Gradient clipping value for cost updates.</span>
+<span class="sd">            obj_labels (Optional[NumericalData]): objective label vector.</span>
+<span class="sd">        """</span>
+        <span class="n">observations</span><span class="p">,</span> <span class="n">n_samples</span> <span class="o">=</span> <span class="n">step_inputs</span><span class="p">(</span><span class="n">observations</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">inputs</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">learner</span><span class="o">.</span><span class="n">input_dim</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="n">policy_grads</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">policy_grads</span> <span class="o">=</span> <span class="n">stored_grad</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">params</span><span class="p">,</span> <span class="n">n_samples</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="n">value_grads</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">value_grads</span> <span class="o">=</span> <span class="n">stored_grad</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">params</span><span class="p">,</span> <span class="n">n_samples</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="n">cost_grads</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">cost_grads</span> <span class="o">=</span> <span class="n">stored_grad</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">params</span><span class="p">,</span> <span class="n">n_samples</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+
+        <span class="n">policy_dim</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">learner</span><span class="o">.</span><span class="n">output_dim</span> <span class="o">-</span> <span class="mi">2</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">shared_tree_struct</span> <span class="k">else</span> <span class="bp">self</span><span class="o">.</span><span class="n">learner</span><span class="o">.</span><span class="n">output_dim</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+        <span class="n">policy_grads</span> <span class="o">=</span> <span class="n">reshape_objective_gradients</span><span class="p">(</span><span class="n">policy_grads</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">learner</span><span class="o">.</span><span class="n">n_objs</span><span class="p">,</span> <span class="n">n_samples</span><span class="p">,</span> <span class="n">policy_dim</span><span class="p">)</span>
+        <span class="n">critic_objs</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">learner</span><span class="o">.</span><span class="n">n_objs</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">shared_tree_struct</span> <span class="k">else</span> <span class="mi">1</span>
+        <span class="n">value_grads</span> <span class="o">=</span> <span class="n">expand_critic_gradients</span><span class="p">(</span><span class="n">value_grads</span><span class="p">,</span> <span class="n">critic_objs</span><span class="p">,</span> <span class="n">n_samples</span><span class="p">)</span>
+        <span class="n">cost_grads</span> <span class="o">=</span> <span class="n">expand_critic_gradients</span><span class="p">(</span><span class="n">cost_grads</span><span class="p">,</span> <span class="n">critic_objs</span><span class="p">,</span> <span class="n">n_samples</span><span class="p">)</span>
+
+        <span class="n">policy_grads</span> <span class="o">=</span> <span class="n">clip_grad_norm</span><span class="p">(</span><span class="n">policy_grads</span><span class="p">,</span> <span class="n">policy_grad_clip</span><span class="p">)</span>  <span class="c1"># type: ignore</span>
+        <span class="n">value_grads</span> <span class="o">=</span> <span class="n">clip_grad_norm</span><span class="p">(</span><span class="n">value_grads</span><span class="p">,</span> <span class="n">value_grad_clip</span><span class="p">)</span>  <span class="c1"># type: ignore</span>
+        <span class="n">cost_grads</span> <span class="o">=</span> <span class="n">clip_grad_norm</span><span class="p">(</span><span class="n">cost_grads</span><span class="p">,</span> <span class="n">cost_grad_clip</span><span class="p">)</span>  <span class="c1"># type: ignore</span>
+
+        <span class="n">validate_array</span><span class="p">(</span><span class="n">policy_grads</span><span class="p">)</span>
+        <span class="n">validate_array</span><span class="p">(</span><span class="n">value_grads</span><span class="p">)</span>
+        <span class="n">validate_array</span><span class="p">(</span><span class="n">cost_grads</span><span class="p">)</span>
+
+        <span class="c1"># Objective labels belong to the actor (learner 0) of separate learners.</span>
+        <span class="n">label_kwargs</span> <span class="o">=</span> <span class="p">{}</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">shared_tree_struct</span> <span class="k">else</span> <span class="p">{</span><span class="s1">'obj_idx'</span><span class="p">:</span> <span class="mi">0</span><span class="p">}</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">learner</span><span class="o">.</span><span class="n">step</span><span class="p">(</span><span class="n">inputs</span><span class="o">=</span><span class="n">observations</span><span class="p">,</span>
+                          <span class="n">grads</span><span class="o">=</span><span class="p">(</span><span class="n">policy_grads</span><span class="p">,</span> <span class="n">value_grads</span><span class="p">,</span> <span class="n">cost_grads</span><span class="p">),</span>
+                          <span class="n">obj_labels</span><span class="o">=</span><span class="n">obj_labels</span><span class="p">,</span> <span class="o">**</span><span class="n">label_kwargs</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">policy_grads</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">value_grads</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">cost_grads</span> <span class="o">=</span> <span class="n">policy_grads</span><span class="p">,</span> <span class="n">value_grads</span><span class="p">,</span> <span class="n">cost_grads</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">grads</span> <span class="o">=</span> <span class="p">(</span><span class="n">policy_grads</span><span class="p">,</span> <span class="n">value_grads</span><span class="p">,</span> <span class="n">cost_grads</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">inputs</span> <span class="o">=</span> <span class="kc">None</span></div>
+
+
+<div class="viewcode-block" id="CostActorCritic.cost_critic_step">
+<a class="viewcode-back" href="../../../models/actor_critic.html#gbrl.models.actor_critic.CostActorCritic.cost_critic_step">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">cost_critic_step</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span>
+                         <span class="n">observations</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">NumericalData</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+                         <span class="n">cost_grads</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">NumericalData</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+                         <span class="n">cost_grad_clip</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Performs a single boosting step for the cost critic (should only be used</span>
+<span class="sd">        if actor and critic use separate models)</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            observations (NumericalData):</span>
+<span class="sd">            cost_grad_clip (float, optional): Defaults to None.</span>
+<span class="sd">            cost_grads (Optional[NumericalData], optional): manually calculated gradients. Defaults to None.</span>
+
+<span class="sd">        Returns:</span>
+<span class="sd">            np.ndarray: cost gradient</span>
+<span class="sd">        """</span>
+        <span class="k">assert</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">shared_tree_struct</span><span class="p">,</span> <span class="p">(</span><span class="s2">"Cannot separate boosting steps "</span>
+                                             <span class="s2">"for actor and critic when using a shared tree structure!"</span><span class="p">)</span>
+        <span class="n">observations</span><span class="p">,</span> <span class="n">n_samples</span> <span class="o">=</span> <span class="n">step_inputs</span><span class="p">(</span><span class="n">observations</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">inputs</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">learner</span><span class="o">.</span><span class="n">input_dim</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="n">cost_grads</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">cost_grads</span> <span class="o">=</span> <span class="n">stored_grad</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">params</span><span class="p">,</span> <span class="n">n_samples</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+
+        <span class="n">cost_grads</span> <span class="o">=</span> <span class="n">clip_grad_norm</span><span class="p">(</span><span class="n">cost_grads</span><span class="p">,</span> <span class="n">cost_grad_clip</span><span class="p">)</span>  <span class="c1"># type: ignore</span>
+
+        <span class="n">validate_array</span><span class="p">(</span><span class="n">cost_grads</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">learner</span><span class="o">.</span><span class="n">step_cost</span><span class="p">(</span><span class="n">inputs</span><span class="o">=</span><span class="n">observations</span><span class="p">,</span>  <span class="c1"># type: ignore</span>
+                               <span class="n">grads</span><span class="o">=</span><span class="n">cost_grads</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">cost_grads</span> <span class="o">=</span> <span class="n">cost_grads</span></div>
+
+
+<div class="viewcode-block" id="CostActorCritic.save_learner">
+<a class="viewcode-back" href="../../../models/actor_critic.html#gbrl.models.actor_critic.CostActorCritic.save_learner">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">save_learner</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">save_path</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Saves model to file</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            filename (str): Absolute path and name of save filename.</span>
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">shared_tree_struct</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">learner</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">save_path</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">learner</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">save_path</span><span class="p">,</span> <span class="n">custom_names</span><span class="o">=</span><span class="p">[</span><span class="s1">'policy'</span><span class="p">,</span> <span class="s1">'value'</span><span class="p">,</span> <span class="s1">'cost'</span><span class="p">])</span>  <span class="c1"># type: ignore</span></div>
+
+
+<div class="viewcode-block" id="CostActorCritic.get_grads">
+<a class="viewcode-back" href="../../../models/actor_critic.html#gbrl.models.actor_critic.CostActorCritic.get_grads">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_grads</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">grads</span> <span class="o">=</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">policy_grads</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">value_grads</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">cost_grads</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">BaseGBT</span><span class="o">.</span><span class="n">get_grads</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="CostActorCritic.copy">
+<a class="viewcode-back" href="../../../models/actor_critic.html#gbrl.models.actor_critic.CostActorCritic.copy">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">copy</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"CostActorCritic"</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Copy class instance</span>
+
+<span class="sd">        Returns:</span>
+<span class="sd">            CostActorCritic: copy of current instance</span>
+<span class="sd">        """</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">__copy__</span><span class="p">()</span></div>
+
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">__copy__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="n">result</span> <span class="o">=</span> <span class="nb">type</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="fm">__new__</span><span class="p">(</span><span class="nb">type</span><span class="p">(</span><span class="bp">self</span><span class="p">))</span>
+        <span class="n">BaseGBT</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">result</span><span class="p">)</span>
+        <span class="n">result</span><span class="o">.</span><span class="n">learner</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">learner</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+        <span class="n">result</span><span class="o">.</span><span class="n">shared_tree_struct</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">shared_tree_struct</span>
+        <span class="n">result</span><span class="o">.</span><span class="n">policy_grads</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="n">result</span><span class="o">.</span><span class="n">value_grads</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="n">result</span><span class="o">.</span><span class="n">cost_grads</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="k">return</span> <span class="n">result</span></div>
 
 </pre></div>
-
-           </div>
-          </div>
-          <footer>
-
-  <hr/>
-
-  <div role="contentinfo">
-    <p>&#169; Copyright 2024-2026, NVIDIA Corporation.</p>
+</div>
+      <nav class="pagination" aria-label="Related pages">
+        
+        
+      </nav>
+    </main>
   </div>
 
-  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
-    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
-    provided by <a href="https://readthedocs.org">Read the Docs</a>.
-   
 
+<footer>
+  <div class="wrap">
+    <div class="attribution">
+      <a href="https://www.nvidia.com/">
+        <img src="../../../_static/nvidia-logo-horiz-rgb-1c-blk-for-screen.svg" alt="NVIDIA" width="142" height="49">
+      </a>
+      <small>Copyright © 2024-2026, NVIDIA Corporation.</small>
+      <small>GBRL is available under the <a href="https://github.com/NVlabs/gbrl/blob/master/LICENSE">NVIDIA MIT License</a>.</small>
+    </div>
+    <a href="../../../quickstart.html">Docs</a>
+    <a href="https://github.com/NVlabs/gbrl/issues">Issues</a>
+    <a href="https://github.com/NVlabs/gbrl">GitHub <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <use href="#external"/>
+</svg></a>
+  </div>
 </footer>
-        </div>
-      </div>
-    </section>
-  </div>
-  <script>
-      jQuery(function () {
-          SphinxRtdTheme.Navigation.enable(true);
-      });
-  </script> 
 
-</body>
+  </body>
 </html>

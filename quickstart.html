@@ -1,259 +1,279 @@
-
-
 <!DOCTYPE html>
-<html class="writer-html5" lang="en" data-content_root="./">
-<head>
-  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Quickstart &mdash; GBRL 1.1.9 documentation</title>
-      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
-      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
+<html lang="en" data-content_root="./">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-  
-      <script src="_static/jquery.js?v=5d32c60e"></script>
-      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="_static/documentation_options.js?v=7b68ca77"></script>
-      <script src="_static/doctools.js?v=fd6eb6e6"></script>
-      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
-    <script src="_static/js/theme.js"></script>
+<title>Quickstart — GBRL 1.2.0 documentation</title>
+
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=d75fae25" />
+    <link rel="stylesheet" type="text/css" href="_static/basic.css?v=29da98fa" />
+    <link rel="stylesheet" type="text/css" href="_static/site.css?v=94c7a1f6" />
+    <script src="_static/documentation_options.js?v=6efca38a"></script>
+    <script src="_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script defer="defer" src="_static/site.js?v=da2f39f1"></script>
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
-    <link rel="next" title="Examples" href="examples.html" />
-    <link rel="prev" title="Welcome to GBRL’s documentation!" href="index.html" /> 
-</head>
+    <link rel="next" title="Train a tree policy with GBRL" href="tutorial.html" />
+    <link rel="prev" title="Gradient Boosting Reinforcement Learning" href="index.html" />
+<link rel="icon" type="image/svg+xml" sizes="any" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMiIgaGVpZ2h0PSIzMiIgdmlld0JveD0iMCAwIDMyIDMyIiBzaGFwZS1yZW5kZXJpbmc9ImNyaXNwRWRnZXMiPgogIDxwYXRoIGZpbGw9IiNiNGVmNTYiIGQ9Ik0xNCAxaDR2NGg0djRoNHY0aC01djNoNXY0aDR2NUgxOHY2aC00di02SDJ2LTVoNHYtNGg1di0zSDZWOWg0VjVoNHoiLz4KICA8cGF0aCBmaWxsPSIjNDliOTgxIiBkPSJNMTYgNWgydjRoNHY0aC00djRoNHY0aDR2NGgtOHY2aC0yeiIvPgo8L3N2Zz4K">
 
-<body class="wy-body-for-nav"> 
-  <div class="wy-grid-for-nav">
-    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
-      <div class="wy-side-scroll">
-        <div class="wy-side-nav-search" >
+<noscript>
+  <style>
+    .menu, .contents, .switch, .copy, .searchbox { display: none; }
+    @media (max-width: 1010px) {
+      .masthead { position: static; }
+      .bar { height: auto; flex-wrap: wrap; padding-block: 12px; gap: 12px; }
+      .github { margin-left: auto; }
+      #navigation { position: static; display: flex; flex-wrap: wrap; order: 1; gap: 12px; padding: 0; border: 0; box-shadow: none; }
+      #chapters { display: block; }
+    }
+  </style>
+</noscript>
 
-          
-          
-          <a href="index.html" class="icon icon-home">
-            GBRL
-          </a>
-<div role="search">
-  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
-    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
-    <input type="hidden" name="check_keywords" value="yes" />
-    <input type="hidden" name="area" value="default" />
-  </form>
-</div>
-        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
-              <p class="caption" role="heading"><span class="caption-text">User Guide:</span></p>
+  </head><body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <g id="search"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></g>
+    <path id="menu" d="M3 6h18M3 12h18M3 18h18"/>
+    <path id="arrow" d="M4 12h16m-7-7 7 7-7 7"/>
+    <path id="external" d="M5 19 19 5M6 5h13v13"/>
+    <path id="down" d="m5 9 7 7 7-7"/>
+    <path id="notebook" d="M5 3h15v18H5ZM3 7h4m-4 5h4m-4 5h4m4-9h5m-5 4h5"/>
+    <path id="github" stroke="none" fill="currentColor" d="M12 .7a11.6 11.6 0 0 0-3.67 22.6c.58.1.79-.25.79-.56v-2.18c-3.23.7-3.91-1.37-3.91-1.37-.53-1.34-1.3-1.7-1.3-1.7-1.05-.72.08-.7.08-.7 1.16.08 1.78 1.19 1.78 1.19 1.04 1.77 2.72 1.26 3.38.96.11-.75.41-1.26.74-1.55-2.58-.29-5.29-1.29-5.29-5.74 0-1.27.45-2.31 1.19-3.12-.12-.29-.52-1.48.11-3.08 0 0 .98-.31 3.2 1.19a11.2 11.2 0 0 1 5.82 0c2.22-1.5 3.19-1.19 3.19-1.19.64 1.6.24 2.79.12 3.08.74.81 1.19 1.85 1.19 3.12 0 4.46-2.72 5.44-5.31 5.73.42.36.79 1.07.79 2.16v3.2c0 .31.21.67.8.56A11.6 11.6 0 0 0 12 .7Z"/>
+    <g id="copy"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v9a1 1 0 0 0 1 1h1"/></g>
+    <path id="terminal" d="m4 6 6 6-6 6m9 0h7"/>
+    <path id="check" d="m4 12 5 5L20 6"/>
+    <g id="tree"><rect x="9" y="2" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="16" y="16" width="6" height="6" rx="1"/><path d="M12 8v4m-7 4v-4h14v4"/></g>
+    <g id="chip"><rect x="5" y="5" width="14" height="14" rx="2"/><path d="M9 9h6v6H9zM9 2v3m6-3v3m-6 14v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3"/></g>
+    <path id="code" d="m7 7-5 5 5 5m10-10 5 5-5 5m-3-14-4 18"/>
+  </defs>
+</svg>
+<a class="skip" href="#main">Skip to content</a>
+<header class="masthead">
+  <div class="wrap bar">
+    <a class="brand" href="index.html">
+      <img class="nvidia" src="_static/nvidia-logo-horiz-rgb-wht-for-screen.svg" alt="NVIDIA" width="142" height="49">
+      <img class="tree" src="_static/mark.svg" alt="" width="32" height="32">GBRL
+    </a>
+    <button class="menu" aria-label="Menu" aria-controls="navigation" aria-expanded="false"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <use href="#menu"/>
+</svg></button>
+    <nav aria-label="Main" id="navigation">
+      
+        <a href="index.html">Overview</a>
+      
+        <a href="#" aria-current="page">Docs</a>
+      
+        <a href="tutorial.html">Tutorial</a>
+      
+        <a href="examples.html">Examples</a>
+      
+        <a href="split_rl.html">Split-RL</a>
+      
+      <a href="index.html#citation">Cite</a>
+    </nav>
+    <form class="searchbox" role="search" action="search.html">
+      <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <use href="#search"/>
+</svg>
+      <input type="search" name="q" placeholder="Search" aria-label="Search docs" required>
+      <kbd>/</kbd>
+    </form>
+    <a class="github" href="https://github.com/NVlabs/gbrl" aria-label="GBRL on GitHub"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <use href="#github"/>
+</svg><span>GitHub</span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <use href="#external"/>
+</svg></a>
+  </div>
+</header>
+
+
+  <div class="wrap docs">
+    <nav class="sidebar" aria-label="Documentation">
+      <button class="contents" aria-expanded="false" aria-controls="chapters">Documentation <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <use href="#down"/>
+</svg></button>
+      <div id="chapters">
+        <p class="caption" role="heading"><span class="caption-text">User guide</span></p>
 <ul class="current">
 <li class="toctree-l1 current"><a class="current reference internal" href="#">Quickstart</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="#prerequisites">Prerequisites</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#installation">Installation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#train-your-first-model">Train your first model</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="#source-compilation">Source Compilation</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="#id1">Prerequisites</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#platform-specific-dependencies">Platform-specific Dependencies</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="#macos">macOS</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#cuda">CUDA</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#platform-specific-dependencies">Platform-specific Dependencies</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#id2">Installation</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="#id2">Installation</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="#environment-variables">Environment Variables</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#graphviz-optional">Graphviz (Optional)</a></li>
-</ul>
-</li>
-</ul>
-</li>
+<li class="toctree-l1"><a class="reference internal" href="tutorial.html">Train a tree policy with GBRL</a></li>
 <li class="toctree-l1"><a class="reference internal" href="examples.html">Examples</a></li>
+<li class="toctree-l1"><a class="reference internal" href="configuration.html">Model configuration</a></li>
+<li class="toctree-l1"><a class="reference internal" href="split_rl.html">Split-RL</a></li>
+<li class="toctree-l1"><a class="reference internal" href="features.html">Feature Support Matrix</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Documentation:</span></p>
+<p class="caption" role="heading"><span class="caption-text">API reference</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="models/index.html">Models</a></li>
 <li class="toctree-l1"><a class="reference internal" href="learners/index.html">Learners</a></li>
 </ul>
 
-        </div>
+        <a href="genindex.html">General index</a>
       </div>
     </nav>
-
-    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
-          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="index.html">GBRL</a>
-      </nav>
-
-      <div class="wy-nav-content">
-        <div class="rst-content">
-          <div role="navigation" aria-label="Page navigation">
-  <ul class="wy-breadcrumbs">
-      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
-      <li class="breadcrumb-item active">Quickstart</li>
-      <li class="wy-breadcrumbs-aside">
-              <a href="https://github.com///blob/quickstart.rst" class="fa fa-github"> Edit on GitHub</a>
-      </li>
-  </ul>
-  <hr/>
-</div>
-          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
-           <div itemprop="articleBody">
-             
+    <main id="main" class="article" role="main">
+      <div class="eyebrow">GBRL &nbsp;/&nbsp; v1.2.0</div>
+      <div class="body">
   <section id="quickstart">
-<h1>Quickstart<a class="headerlink" href="#quickstart" title="Link to this heading"></a></h1>
+<h1>Quickstart<a class="headerlink" href="#quickstart" title="Link to this heading">¶</a></h1>
 <section id="prerequisites">
-<h2>Prerequisites<a class="headerlink" href="#prerequisites" title="Link to this heading"></a></h2>
-<p>Python 3.9 or higher</p>
-<p>CUDA 12 runtime libraries (for GPU-enabled installation)</p>
+<h2>Prerequisites<a class="headerlink" href="#prerequisites" title="Link to this heading">¶</a></h2>
+<p>Use Python 3.9–3.13 in a fresh virtual environment. The examples run on CPU.
+For the CartPole notebook you will also need Gymnasium.</p>
 </section>
 <section id="installation">
-<h2>Installation<a class="headerlink" href="#installation" title="Link to this heading"></a></h2>
-<p>GBRL provides pre-compiled binaries for easy installation. Choose <strong>one</strong> of the following options:</p>
-<p><strong>CPU-only installation</strong> (default):</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="go">pip install gbrl</span>
+<h2>Installation<a class="headerlink" href="#installation" title="Link to this heading">¶</a></h2>
+<p>Install <strong>one</strong> package in the environment that will run your code. Both
+packages provide the same <code class="docutils literal notranslate"><span class="pre">gbrl</span></code> import.</p>
+<p><strong>CPU</strong></p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>gbrl
 </pre></div>
 </div>
-<p><strong>GPU-enabled installation</strong> (requires CUDA 12 runtime libraries):</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="go">pip install gbrl-gpu</span>
+<p><strong>NVIDIA GPU</strong> (CUDA 11–13)</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>gbrl-gpu
 </pre></div>
 </div>
-<p>Verify installation:</p>
+<p>Check the installed version and device support from Python.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">gbrl</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">gbrl</span><span class="o">.</span><span class="n">cuda_available</span><span class="p">())</span>  <span class="c1"># Should return True if GPU installation succeeded</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">gbrl.common.utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">cuda_usable</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s2">"GBRL"</span><span class="p">,</span> <span class="n">gbrl</span><span class="o">.</span><span class="n">__version__</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Built with CUDA"</span><span class="p">,</span> <span class="n">gbrl</span><span class="o">.</span><span class="n">cuda_available</span><span class="p">())</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"CUDA ready"</span><span class="p">,</span> <span class="n">cuda_usable</span><span class="p">())</span>
 </pre></div>
 </div>
+<p>A CPU installation prints <code class="docutils literal notranslate"><span class="pre">False</span></code> for both CUDA checks. A CUDA build also
+needs a GPU visible to PyTorch. If only the first CUDA check succeeds, use
+<code class="docutils literal notranslate"><span class="pre">device=&quot;cpu&quot;</span></code> until the driver and PyTorch installation can access the GPU.
+The <a class="reference internal" href="split_rl.html"><span class="doc">Split-RL</span></a> examples require GBRL 1.2.0 or later.</p>
+</section>
+<section id="train-your-first-model">
+<h2>Train your first model<a class="headerlink" href="#train-your-first-model" title="Link to this heading">¶</a></h2>
+<p>Fit ten small trees to a step function. Each row has one numeric feature.
+The first four predictions should be close to zero and the last four close
+to one.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">gbrl.models</span><span class="w"> </span><span class="kn">import</span> <span class="n">GBTModel</span>
+
+<span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">)</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+<span class="n">y</span> <span class="o">=</span> <span class="p">(</span><span class="n">x</span> <span class="o">&gt;=</span> <span class="mi">4</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">)</span>
+<span class="n">model</span> <span class="o">=</span> <span class="n">GBTModel</span><span class="p">(</span>
+    <span class="n">input_dim</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">output_dim</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
+    <span class="n">tree_struct</span><span class="o">=</span><span class="p">{</span><span class="s2">"max_depth"</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">"grow_policy"</span><span class="p">:</span> <span class="s2">"oblivious"</span><span class="p">,</span> <span class="s2">"n_bins"</span><span class="p">:</span> <span class="mi">8</span><span class="p">},</span>
+    <span class="n">optimizers</span><span class="o">=</span><span class="p">{</span><span class="s2">"algo"</span><span class="p">:</span> <span class="s2">"SGD"</span><span class="p">,</span> <span class="s2">"lr"</span><span class="p">:</span> <span class="mf">0.3</span><span class="p">,</span> <span class="s2">"start_idx"</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span> <span class="s2">"stop_idx"</span><span class="p">:</span> <span class="mi">1</span><span class="p">},</span>
+    <span class="n">device</span><span class="o">=</span><span class="s2">"cpu"</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">model</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">iterations</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">shuffle</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="n">pred</span> <span class="o">=</span> <span class="n">model</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">requires_grad</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">tensor</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="n">y</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">pred</span><span class="o">.</span><span class="n">ravel</span><span class="p">()</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">))</span>
+<span class="k">assert</span> <span class="n">model</span><span class="o">.</span><span class="n">get_num_trees</span><span class="p">()</span> <span class="o">==</span> <span class="mi">10</span>
+<span class="k">assert</span> <span class="n">pred</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">&lt;</span> <span class="mf">0.1</span> <span class="ow">and</span> <span class="n">pred</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mf">0.9</span>
+</pre></div>
+</div>
+<p><a class="reference download internal" download="" href="_downloads/d69d4340e45e745d0c87cbac949bc751/first_model.py"><code class="xref download docutils literal notranslate"><span class="pre">Download</span> <span class="pre">first_model.py</span></code></a></p>
+<p>Next, try the <a class="reference internal" href="tutorial.html"><span class="doc">CartPole tutorial</span></a> or run a
+<a class="reference internal" href="examples.html"><span class="doc">standalone policy update</span></a> without installing Gymnasium.</p>
 </section>
 </section>
 <section id="source-compilation">
-<h1>Source Compilation<a class="headerlink" href="#source-compilation" title="Link to this heading"></a></h1>
+<h1>Source Compilation<a class="headerlink" href="#source-compilation" title="Link to this heading">¶</a></h1>
 <section id="id1">
-<h2>Prerequisites<a class="headerlink" href="#id1" title="Link to this heading"></a></h2>
-<ul class="simple">
-<li><p>Python 3.9 or higher</p></li>
-<li><p>LLVM/OpenMP (macOS)</p></li>
-<li><p>CUDA Toolkit 11 or 12 (optional, for GPU acceleration; requires NVCC)</p></li>
-<li><p>Graphviz (Optional)</p></li>
-</ul>
+<h2>Prerequisites<a class="headerlink" href="#id1" title="Link to this heading">¶</a></h2>
+<p>Use a C++14 compiler with OpenMP, Python development headers and Git.
+The Python build installs CMake and pybind11. For GPU builds install the
+CUDA Toolkit including <code class="docutils literal notranslate"><span class="pre">nvcc</span></code>. The default build looks for CUDA on Linux
+and Windows and otherwise builds for CPU.</p>
 </section>
 <section id="platform-specific-dependencies">
-<h2>Platform-specific Dependencies<a class="headerlink" href="#platform-specific-dependencies" title="Link to this heading"></a></h2>
+<h2>Platform-specific Dependencies<a class="headerlink" href="#platform-specific-dependencies" title="Link to this heading">¶</a></h2>
+<section id="linux">
+<h3>Linux<a class="headerlink" href="#linux" title="Link to this heading">¶</a></h3>
+<p>Install GCC or Clang with OpenMP. For a CUDA build, check that
+<code class="docutils literal notranslate"><span class="pre">nvcc</span> <span class="pre">--version</span></code> works. If needed, set <code class="docutils literal notranslate"><span class="pre">CUDACXX</span></code> to the full path to
+<code class="docutils literal notranslate"><span class="pre">nvcc</span></code> before installing.</p>
+</section>
 <section id="macos">
-<h3>macOS<a class="headerlink" href="#macos" title="Link to this heading"></a></h3>
-<p>GBRL requires LLVM and OpenMP. These can be installed using Homebrew:</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="go">brew install libomp llvm</span>
+<h3>macOS<a class="headerlink" href="#macos" title="Link to this heading">¶</a></h3>
+<p>Install the CPU toolchain and point CMake at Homebrew’s LLVM and OpenMP.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>brew<span class="w"> </span>install<span class="w"> </span>llvm<span class="w"> </span>libomp
+<span class="nb">export</span><span class="w"> </span><span class="nv">CC</span><span class="o">=</span><span class="s2">"</span><span class="k">$(</span>brew<span class="w"> </span>--prefix<span class="w"> </span>llvm<span class="k">)</span><span class="s2">/bin/clang"</span>
+<span class="nb">export</span><span class="w"> </span><span class="nv">CXX</span><span class="o">=</span><span class="s2">"</span><span class="k">$(</span>brew<span class="w"> </span>--prefix<span class="w"> </span>llvm<span class="k">)</span><span class="s2">/bin/clang++"</span>
+<span class="nb">export</span><span class="w"> </span><span class="nv">CMAKE_PREFIX_PATH</span><span class="o">=</span><span class="s2">"</span><span class="k">$(</span>brew<span class="w"> </span>--prefix<span class="w"> </span>libomp<span class="k">)</span><span class="s2">:</span><span class="k">$(</span>brew<span class="w"> </span>--prefix<span class="w"> </span>llvm<span class="k">)</span><span class="s2">"</span>
 </pre></div>
 </div>
 </section>
-<section id="cuda">
-<h3>CUDA<a class="headerlink" href="#cuda" title="Link to this heading"></a></h3>
-<p>GBRL compiles CUDA and requires NVCC (source compilation supports CUDA 11 and above).</p>
-<p>Ensure that <code class="docutils literal notranslate"><span class="pre">CUDA_PATH</span></code> is set. Verify that NVCC exists by running the command</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="go">nvcc --version</span>
-</pre></div>
-</div>
-<p>And set <code class="docutils literal notranslate"><span class="pre">CUDACXX</span></code> to the location of NVCC.</p>
-<div class="admonition note">
-<p class="admonition-title">Note</p>
-<p>CUDA installation via Anaconda may not install the full CUDAToolkit.</p>
-<p>Make sure that Anaconda is up-to-date and run <code class="docutils literal notranslate"><span class="pre">conda</span> <span class="pre">install</span> <span class="pre">cuda</span> <span class="pre">-c</span> <span class="pre">nvidia</span></code> to install the full CUDAToolkit.</p>
-<p>Anaconda might still cause issues with CUDA. In such case, set <code class="docutils literal notranslate"><span class="pre">CUDACXX</span></code> and <code class="docutils literal notranslate"><span class="pre">CUDA_PATH</span></code> to the non-conda location. For example on Linux, the non-conda location of NVCC can be found by running <code class="docutils literal notranslate"><span class="pre">which</span> <span class="pre">nvcc</span></code> while Anaconda is deactivated.</p>
-</div>
-<div class="admonition note">
-<p class="admonition-title">Note</p>
-<p>For integration with Microsoft Visual Studio, copy the following files:</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="go">CUDA &lt;cuda_version&gt;.props</span>
-<span class="go">CUDA &lt;cuda_version&gt;.targets</span>
-<span class="go">CUDA &lt;cuda_version&gt;.xml</span>
-<span class="go">Nvda.Build.CudaTasks.v&lt;cuda_version&gt;.dll</span>
-<span class="go">cudart.lib</span>
-</pre></div>
-</div>
-<p>into <code class="docutils literal notranslate"><span class="pre">&lt;visual</span> <span class="pre">studio</span> <span class="pre">path&gt;\BuildTools\MSBuild\Microsoft\VC\&lt;visual</span> <span class="pre">studio</span> <span class="pre">version&gt;\BuildCustomizations</span></code> for Visual Studio 2019 or into
-<code class="docutils literal notranslate"><span class="pre">&lt;visual</span> <span class="pre">studio</span> <span class="pre">path&gt;\2022\Community\MSBuild\Microsoft\VC\v170\BuildCustomizations</span></code> for Visual Studio 2022. <code class="docutils literal notranslate"><span class="pre">&lt;visual</span> <span class="pre">studio</span> <span class="pre">path&gt;</span></code> is often found at <code class="docutils literal notranslate"><span class="pre">C:\Program</span> <span class="pre">Files\Microsoft</span> <span class="pre">Visual</span> <span class="pre">Studio</span></code>.
-The CUDA files are often found in <code class="docutils literal notranslate"><span class="pre">&lt;cuda_path&gt;\extras\visual_studio_integration\MSBuildExtensions</span></code>, where <code class="docutils literal notranslate"><span class="pre">&lt;cuda_path&gt;</span></code> is often found at <code class="docutils literal notranslate"><span class="pre">C:\Program</span> <span class="pre">Files\NVIDIA</span> <span class="pre">GPU</span> <span class="pre">Computing</span> <span class="pre">Toolkit\CUDA\&lt;cuda</span> <span class="pre">version&gt;</span></code>.</p>
-</div>
+<section id="windows">
+<span id="cuda"></span><h3>Windows<a class="headerlink" href="#windows" title="Link to this heading">¶</a></h3>
+<p>Use a Visual Studio Developer PowerShell with the C++ build tools.
+For CUDA, install the toolkit with Visual Studio integration and check
+that <code class="docutils literal notranslate"><span class="pre">$env:CUDA_PATH</span></code> points to the toolkit. To select its compiler
+explicitly, set <code class="docutils literal notranslate"><span class="pre">$env:CUDACXX</span> <span class="pre">=</span> <span class="pre">&quot;$env:CUDA_PATH\\bin\\nvcc.exe&quot;</span></code>.</p>
 </section>
 </section>
 <section id="id2">
-<h2>Installation<a class="headerlink" href="#id2" title="Link to this heading"></a></h2>
-<p>Advanced users who wish to compile GBRL from source should follow these instructions.</p>
-<p>Clone the GBRL repository and install:</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="go">git clone &lt;gbrl-repo-url&gt;</span>
-<span class="go">cd gbrl</span>
-<span class="go">pip install .</span>
+<h2>Installation<a class="headerlink" href="#id2" title="Link to this heading">¶</a></h2>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/NVlabs/gbrl.git
+<span class="nb">cd</span><span class="w"> </span>gbrl
+python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>.
 </pre></div>
 </div>
-<section id="environment-variables">
-<h3>Environment Variables<a class="headerlink" href="#environment-variables" title="Link to this heading"></a></h3>
-<p>After installation, you may need to set environment variables to ensure that your system correctly locates all necessary files. Here are examples of setting these variables for different operating systems.</p>
-<p>### Windows PowerShell using Visual Studio 16 2019 and CUDA 12.4</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp"># </span>PowerShell<span class="w"> </span>script<span class="w"> </span>to<span class="w"> </span><span class="nb">set</span><span class="w"> </span>environment<span class="w"> </span>variables
-<span class="gp">$</span>env:CMAKE_GENERATOR<span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;Visual Studio 16 2019&quot;</span><span class="w"> </span><span class="c1"># Adjust version as necessary</span>
-<span class="gp">$</span>env:VS160COMNTOOLS<span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;C:\Program Files (x86)\Microsoft Visual Studio\2019\BuildTools\Common7\Tools&quot;</span><span class="w">  </span><span class="c1"># Adjust path as necessary</span>
-<span class="gp">$</span>env:CUDA_PATH<span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v12.4&quot;</span>
-<span class="gp">$</span>env:CUDA_PATH_V12_4<span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nv">$env</span>:CUDA_PATH<span class="w">  </span><span class="c1"># Adjust CUDA version as necessary</span>
-<span class="gp">$</span>env:PATH<span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;</span><span class="nv">$env</span><span class="s2">:CUDA_PATH\bin;</span><span class="nv">$env</span><span class="s2">:PATH&quot;</span>
-<span class="gp">$</span>env:INCLUDE<span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;</span><span class="nv">$env</span><span class="s2">:CUDA_PATH\include;</span><span class="nv">$env</span><span class="s2">:INCLUDE&quot;</span>
-<span class="gp">$</span>env:LIB<span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;</span><span class="nv">$env</span><span class="s2">:CUDA_PATH\lib\x64;</span><span class="nv">$env</span><span class="s2">:LIB&quot;</span>
-<span class="gp">$</span>env:CUDACXX<span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;</span><span class="nv">$env</span><span class="s2">:CUDA_PATH\bin\nvcc.exe&quot;</span>
+<p id="environment-variables">To force a CPU build, set <code class="docutils literal notranslate"><span class="pre">CPU_ONLY=1</span></code> in the environment before installing.
+In PowerShell use <code class="docutils literal notranslate"><span class="pre">$env:CPU_ONLY</span> <span class="pre">=</span> <span class="pre">&quot;1&quot;</span></code>. Run the installation check from
+outside the source directory so the checkout does not shadow the installed package.</p>
+<section id="optional-tree-plotting-with-graphviz">
+<span id="graphviz-optional"></span><h3>Optional: tree plotting with Graphviz<a class="headerlink" href="#optional-tree-plotting-with-graphviz" title="Link to this heading">¶</a></h3>
+<p>To enable <code class="docutils literal notranslate"><span class="pre">model.plot_tree</span></code>, install the
+<a class="reference external" href="https://graphviz.org/download/">Graphviz</a> development libraries and headers.
+Set <code class="docutils literal notranslate"><span class="pre">USE_GRAPHVIZ=1</span></code> before installing. If CMake cannot find Graphviz, add its
+installation prefix to <code class="docutils literal notranslate"><span class="pre">CMAKE_PREFIX_PATH</span></code>. The build fails if you request
+Graphviz and it cannot be found. You can use <code class="docutils literal notranslate"><span class="pre">model.print_tree(0)</span></code> without it.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nv">USE_GRAPHVIZ</span><span class="o">=</span><span class="m">1</span><span class="w"> </span>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>.
 </pre></div>
 </div>
-<p>### macOS</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">export</span><span class="w"> </span><span class="nv">PATH</span><span class="o">=</span><span class="s2">&quot;</span><span class="k">$(</span>brew<span class="w"> </span>--prefix<span class="w"> </span>llvm<span class="k">)</span><span class="s2">/bin:</span><span class="nv">$PATH</span><span class="s2">&quot;</span>
-<span class="nb">export</span><span class="w"> </span><span class="nv">LDFLAGS</span><span class="o">=</span><span class="s2">&quot;-L</span><span class="k">$(</span>brew<span class="w"> </span>--prefix<span class="w"> </span>libomp<span class="k">)</span><span class="s2">/lib -L</span><span class="k">$(</span>brew<span class="w"> </span>--prefix<span class="w"> </span>llvm<span class="k">)</span><span class="s2">/lib -L</span><span class="k">$(</span>brew<span class="w"> </span>--prefix<span class="w"> </span>llvm<span class="k">)</span><span class="s2">/lib/c++ -Wl,-rpath,</span><span class="k">$(</span>brew<span class="w"> </span>--prefix<span class="w"> </span>llvm<span class="k">)</span><span class="s2">/lib/c++&quot;</span>
-<span class="nb">export</span><span class="w"> </span><span class="nv">CPPFLAGS</span><span class="o">=</span><span class="s2">&quot;-I</span><span class="k">$(</span>brew<span class="w"> </span>--prefix<span class="w"> </span>libomp<span class="k">)</span><span class="s2">/include -I</span><span class="k">$(</span>brew<span class="w"> </span>--prefix<span class="w"> </span>llvm<span class="k">)</span><span class="s2">/include&quot;</span>
-<span class="nb">export</span><span class="w"> </span><span class="nv">CC</span><span class="o">=</span><span class="s2">&quot;</span><span class="k">$(</span>brew<span class="w"> </span>--prefix<span class="w"> </span>llvm<span class="k">)</span><span class="s2">/bin/clang&quot;</span>
-<span class="nb">export</span><span class="w"> </span><span class="nv">CXX</span><span class="o">=</span><span class="s2">&quot;</span><span class="k">$(</span>brew<span class="w"> </span>--prefix<span class="w"> </span>llvm<span class="k">)</span><span class="s2">/bin/clang++&quot;</span>
-<span class="nb">export</span><span class="w"> </span><span class="nv">DYLD_LIBRARY_PATH</span><span class="o">=</span><span class="s2">&quot;</span><span class="k">$(</span>brew<span class="w"> </span>--prefix<span class="w"> </span>llvm<span class="k">)</span><span class="s2">/lib:</span><span class="k">$(</span>brew<span class="w"> </span>--prefix<span class="w"> </span>libomp<span class="k">)</span><span class="s2">/lib&quot;</span>
-</pre></div>
-</div>
-<p>### Linux</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">export</span><span class="w"> </span><span class="nv">CUDA_HOME</span><span class="o">=</span>/usr/local/cuda
-<span class="nb">export</span><span class="w"> </span><span class="nv">PATH</span><span class="o">=</span><span class="nv">$PATH</span>:<span class="nv">$CUDA_HOME</span>/bin:/usr/local/bin
-<span class="nb">export</span><span class="w"> </span><span class="nv">CUDACXX</span><span class="o">=</span><span class="nv">$CUDA_HOME</span>/bin/nvcc
-<span class="nb">export</span><span class="w"> </span><span class="nv">CC</span><span class="o">=</span>/usr/bin/gcc
-<span class="nb">export</span><span class="w"> </span><span class="nv">CXX</span><span class="o">=</span>/usr/bin/g++
-</pre></div>
-</div>
-<p>Explanation:
-- <cite>CMAKE_GENERATOR</cite> and <cite>CMAKE_GENERATOR_PLATFORM</cite> are used by CMake to specify the build system.
-- <cite>CUDA_PATH</cite> (or <cite>CUDA_HOME</cite> for consistency with CUDA-related tools) specifies the location of the CUDA Toolkit.
-- <cite>PATH</cite> is updated to include the CUDA binaries.
-- <cite>INCLUDE</cite> and <cite>LIB</cite> are updated to include CUDA headers and libraries.
-- <cite>CUDACXX</cite> specifies the location of, NVCC, the CUDA compiler.</p>
-</section>
-<section id="graphviz-optional">
-<h3>Graphviz (Optional)<a class="headerlink" href="#graphviz-optional" title="Link to this heading"></a></h3>
-<p>To enable tree visualization, ensure  <a class="reference external" href="https://graphviz.org/download//">Graphviz</a>  and its development headers are installed and in path before compiling.</p>
 </section>
 </section>
 </section>
 
+</div>
+      <nav class="pagination" aria-label="Related pages">
+        <a href="index.html">← Overview</a>
+        <a href="tutorial.html">Train a tree policy with GBRL →</a>
+      </nav>
+    </main>
+  </div>
 
-           </div>
-          </div>
-          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="index.html" class="btn btn-neutral float-left" title="Welcome to GBRL’s documentation!" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="examples.html" class="btn btn-neutral float-right" title="Examples" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+
+<footer>
+  <div class="wrap">
+    <div class="attribution">
+      <a href="https://www.nvidia.com/">
+        <img src="_static/nvidia-logo-horiz-rgb-1c-blk-for-screen.svg" alt="NVIDIA" width="142" height="49">
+      </a>
+      <small>Copyright © 2024-2026, NVIDIA Corporation.</small>
+      <small>GBRL is available under the <a href="https://github.com/NVlabs/gbrl/blob/master/LICENSE">NVIDIA MIT License</a>.</small>
     </div>
-
-  <hr/>
-
-  <div role="contentinfo">
-    <p>&#169; Copyright 2024-2026, NVIDIA Corporation.</p>
+    <a href="#">Docs</a>
+    <a href="https://github.com/NVlabs/gbrl/issues">Issues</a>
+    <a href="https://github.com/NVlabs/gbrl">GitHub <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <use href="#external"/>
+</svg></a>
   </div>
-
-  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
-    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
-    provided by <a href="https://readthedocs.org">Read the Docs</a>.
-   
-
 </footer>
-        </div>
-      </div>
-    </section>
-  </div>
-  <script>
-      jQuery(function () {
-          SphinxRtdTheme.Navigation.enable(true);
-      });
-  </script> 
 
-</body>
+  </body>
 </html>

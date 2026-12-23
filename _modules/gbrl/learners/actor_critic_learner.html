@@ -1,86 +1,127 @@
-
-
 <!DOCTYPE html>
-<html class="writer-html5" lang="en" data-content_root="../../../">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>gbrl.learners.actor_critic_learner &mdash; GBRL 1.1.9 documentation</title>
-      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=b86133f3" />
-      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
 
-  
-      <script src="../../../_static/jquery.js?v=5d32c60e"></script>
-      <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=7b68ca77"></script>
-      <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
-      <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
-    <script src="../../../_static/js/theme.js"></script>
+<html lang="en" data-content_root="../../../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>gbrl.learners.actor_critic_learner — GBRL 1.2.0 documentation</title>
+
+    <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=d75fae25" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/basic.css?v=29da98fa" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/site.css?v=94c7a1f6" />
+    <script src="../../../_static/documentation_options.js?v=6efca38a"></script>
+    <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script defer="defer" src="../../../_static/site.js?v=da2f39f1"></script>
     <link rel="index" title="Index" href="../../../genindex.html" />
-    <link rel="search" title="Search" href="../../../search.html" /> 
-</head>
+    <link rel="search" title="Search" href="../../../search.html" />
+<link rel="icon" type="image/svg+xml" sizes="any" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMiIgaGVpZ2h0PSIzMiIgdmlld0JveD0iMCAwIDMyIDMyIiBzaGFwZS1yZW5kZXJpbmc9ImNyaXNwRWRnZXMiPgogIDxwYXRoIGZpbGw9IiNiNGVmNTYiIGQ9Ik0xNCAxaDR2NGg0djRoNHY0aC01djNoNXY0aDR2NUgxOHY2aC00di02SDJ2LTVoNHYtNGg1di0zSDZWOWg0VjVoNHoiLz4KICA8cGF0aCBmaWxsPSIjNDliOTgxIiBkPSJNMTYgNWgydjRoNHY0aC00djRoNHY0aDR2NGgtOHY2aC0yeiIvPgo8L3N2Zz4K">
 
-<body class="wy-body-for-nav"> 
-  <div class="wy-grid-for-nav">
-    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
-      <div class="wy-side-scroll">
-        <div class="wy-side-nav-search" >
+<noscript>
+  <style>
+    .menu, .contents, .switch, .copy, .searchbox { display: none; }
+    @media (max-width: 1010px) {
+      .masthead { position: static; }
+      .bar { height: auto; flex-wrap: wrap; padding-block: 12px; gap: 12px; }
+      .github { margin-left: auto; }
+      #navigation { position: static; display: flex; flex-wrap: wrap; order: 1; gap: 12px; padding: 0; border: 0; box-shadow: none; }
+      #chapters { display: block; }
+    }
+  </style>
+</noscript>
 
-          
-          
-          <a href="../../../index.html" class="icon icon-home">
-            GBRL
-          </a>
-<div role="search">
-  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
-    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
-    <input type="hidden" name="check_keywords" value="yes" />
-    <input type="hidden" name="area" value="default" />
-  </form>
-</div>
-        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
-              <p class="caption" role="heading"><span class="caption-text">User Guide:</span></p>
+  </head><body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <g id="search"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></g>
+    <path id="menu" d="M3 6h18M3 12h18M3 18h18"/>
+    <path id="arrow" d="M4 12h16m-7-7 7 7-7 7"/>
+    <path id="external" d="M5 19 19 5M6 5h13v13"/>
+    <path id="down" d="m5 9 7 7 7-7"/>
+    <path id="notebook" d="M5 3h15v18H5ZM3 7h4m-4 5h4m-4 5h4m4-9h5m-5 4h5"/>
+    <path id="github" stroke="none" fill="currentColor" d="M12 .7a11.6 11.6 0 0 0-3.67 22.6c.58.1.79-.25.79-.56v-2.18c-3.23.7-3.91-1.37-3.91-1.37-.53-1.34-1.3-1.7-1.3-1.7-1.05-.72.08-.7.08-.7 1.16.08 1.78 1.19 1.78 1.19 1.04 1.77 2.72 1.26 3.38.96.11-.75.41-1.26.74-1.55-2.58-.29-5.29-1.29-5.29-5.74 0-1.27.45-2.31 1.19-3.12-.12-.29-.52-1.48.11-3.08 0 0 .98-.31 3.2 1.19a11.2 11.2 0 0 1 5.82 0c2.22-1.5 3.19-1.19 3.19-1.19.64 1.6.24 2.79.12 3.08.74.81 1.19 1.85 1.19 3.12 0 4.46-2.72 5.44-5.31 5.73.42.36.79 1.07.79 2.16v3.2c0 .31.21.67.8.56A11.6 11.6 0 0 0 12 .7Z"/>
+    <g id="copy"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v9a1 1 0 0 0 1 1h1"/></g>
+    <path id="terminal" d="m4 6 6 6-6 6m9 0h7"/>
+    <path id="check" d="m4 12 5 5L20 6"/>
+    <g id="tree"><rect x="9" y="2" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="16" y="16" width="6" height="6" rx="1"/><path d="M12 8v4m-7 4v-4h14v4"/></g>
+    <g id="chip"><rect x="5" y="5" width="14" height="14" rx="2"/><path d="M9 9h6v6H9zM9 2v3m6-3v3m-6 14v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3"/></g>
+    <path id="code" d="m7 7-5 5 5 5m10-10 5 5-5 5m-3-14-4 18"/>
+  </defs>
+</svg>
+<a class="skip" href="#main">Skip to content</a>
+<header class="masthead">
+  <div class="wrap bar">
+    <a class="brand" href="../../../index.html">
+      <img class="nvidia" src="../../../_static/nvidia-logo-horiz-rgb-wht-for-screen.svg" alt="NVIDIA" width="142" height="49">
+      <img class="tree" src="../../../_static/mark.svg" alt="" width="32" height="32">GBRL
+    </a>
+    <button class="menu" aria-label="Menu" aria-controls="navigation" aria-expanded="false"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <use href="#menu"/>
+</svg></button>
+    <nav aria-label="Main" id="navigation">
+      
+        <a href="../../../index.html">Overview</a>
+      
+        <a href="../../../quickstart.html">Docs</a>
+      
+        <a href="../../../tutorial.html">Tutorial</a>
+      
+        <a href="../../../examples.html">Examples</a>
+      
+        <a href="../../../split_rl.html">Split-RL</a>
+      
+      <a href="../../../index.html#citation">Cite</a>
+    </nav>
+    <form class="searchbox" role="search" action="../../../search.html">
+      <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <use href="#search"/>
+</svg>
+      <input type="search" name="q" placeholder="Search" aria-label="Search docs" required>
+      <kbd>/</kbd>
+    </form>
+    <a class="github" href="https://github.com/NVlabs/gbrl" aria-label="GBRL on GitHub"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <use href="#github"/>
+</svg><span>GitHub</span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <use href="#external"/>
+</svg></a>
+  </div>
+</header>
+
+
+  <div class="wrap docs">
+    <nav class="sidebar" aria-label="Documentation">
+      <button class="contents" aria-expanded="false" aria-controls="chapters">Documentation <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <use href="#down"/>
+</svg></button>
+      <div id="chapters">
+        <p class="caption" role="heading"><span class="caption-text">User guide</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../../quickstart.html">Quickstart</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../quickstart.html#source-compilation">Source Compilation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../tutorial.html">Train a tree policy with GBRL</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../examples.html">Examples</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../configuration.html">Model configuration</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../split_rl.html">Split-RL</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../features.html">Feature Support Matrix</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Documentation:</span></p>
+<p class="caption" role="heading"><span class="caption-text">API reference</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../../models/index.html">Models</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../learners/index.html">Learners</a></li>
 </ul>
 
-        </div>
+        <a href="../../../genindex.html">General index</a>
       </div>
     </nav>
-
-    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
-          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../../index.html">GBRL</a>
-      </nav>
-
-      <div class="wy-nav-content">
-        <div class="rst-content">
-          <div role="navigation" aria-label="Page navigation">
-  <ul class="wy-breadcrumbs">
-      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
-          <li class="breadcrumb-item"><a href="../../index.html">Module code</a></li>
-      <li class="breadcrumb-item active">gbrl.learners.actor_critic_learner</li>
-      <li class="wy-breadcrumbs-aside">
-      </li>
-  </ul>
-  <hr/>
-</div>
-          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
-           <div itemprop="articleBody">
-             
+    <main id="main" class="article" role="main">
+      <div class="eyebrow">GBRL &nbsp;/&nbsp; v1.2.0</div>
+      <div class="body">
   <h1>Source code for gbrl.learners.actor_critic_learner</h1><div class="highlight"><pre>
 <span></span><span class="c1">##############################################################################</span>
 <span class="c1"># Copyright (c) 2024-2026, NVIDIA Corporation. All rights reserved.</span>
 <span class="c1">#</span>
 <span class="c1"># Permission is hereby granted, free of charge, to any person obtaining a</span>
-<span class="c1"># copy of this software and associated documentation files (the &quot;Software&quot;),</span>
+<span class="c1"># copy of this software and associated documentation files (the "Software"),</span>
 <span class="c1"># to deal in the Software without restriction, including without limitation</span>
 <span class="c1"># the rights to use, copy, modify, merge, publish, distribute, sublicense,</span>
 <span class="c1"># and/or sell copies of the Software, and to permit persons to whom the</span>
@@ -89,7 +130,7 @@
 <span class="c1"># The above copyright notice and this permission notice shall be included in</span>
 <span class="c1"># all copies or substantial portions of the Software.</span>
 <span class="c1">#</span>
-<span class="c1"># THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR</span>
+<span class="c1"># THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR</span>
 <span class="c1"># IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,</span>
 <span class="c1"># FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL</span>
 <span class="c1"># THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER</span>
@@ -97,19 +138,18 @@
 <span class="c1"># FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER</span>
 <span class="c1"># DEALINGS IN THE SOFTWARE.</span>
 <span class="c1">##############################################################################</span>
-<span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">"""</span>
 <span class="sd">Actor-Critic Learner Module</span>
 
 <span class="sd">This module provides learner classes for actor-critic architectures,</span>
 <span class="sd">supporting both shared and separate tree structures for policy and value</span>
 <span class="sd">function learning.</span>
-<span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">"""</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Dict</span><span class="p">,</span> <span class="n">List</span><span class="p">,</span> <span class="n">Optional</span><span class="p">,</span> <span class="n">Tuple</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">torch</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">th</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">gbrl</span><span class="w"> </span><span class="kn">import</span> <span class="n">GBRL_CPP</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">gbrl.common.compression</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span><span class="n">SharedActorCriticCompression</span><span class="p">,</span>
                                      <span class="n">TreeCompression</span><span class="p">)</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">gbrl.common.utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">NumericalData</span><span class="p">,</span> <span class="n">ensure_leaf_tensor_or_array</span>
@@ -120,13 +160,13 @@
 <div class="viewcode-block" id="SharedActorCriticLearner">
 <a class="viewcode-back" href="../../../learners/shared_actor_critic_learner.html#gbrl.learners.actor_critic_learner.SharedActorCriticLearner">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">SharedActorCriticLearner</span><span class="p">(</span><span class="n">GBTLearner</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    SharedActorCriticLearner is a variant of GBTLearner where a single tree is</span>
 <span class="sd">    used for both</span>
 <span class="sd">    actor (policy) and critic (value) learning. It utilizes gradient boosting</span>
 <span class="sd">    trees (GBTs)</span>
 <span class="sd">    to estimate both policy and value function parameters efficiently.</span>
-<span class="sd">    &quot;&quot;&quot;</span>
+<span class="sd">    """</span>
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span>
                  <span class="n">input_dim</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
                  <span class="n">output_dim</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
@@ -135,9 +175,9 @@
                  <span class="n">value_optimizer</span><span class="p">:</span> <span class="n">Dict</span><span class="p">,</span>
                  <span class="n">params</span><span class="p">:</span> <span class="n">Dict</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(),</span>
                  <span class="n">verbose</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
-                 <span class="n">device</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">&#39;cpu&#39;</span><span class="p">,</span>
-                 <span class="n">name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">&#39;SharedActorCritic&#39;</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+                 <span class="n">device</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">'cpu'</span><span class="p">,</span>
+                 <span class="n">name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">'SharedActorCritic'</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Initializes the SharedActorCriticLearner.</span>
 
 <span class="sd">        Args:</span>
@@ -153,17 +193,17 @@
 <span class="sd">            an empty dictionary.</span>
 <span class="sd">            verbose (int, optional): Verbosity level. Defaults to 0.</span>
 <span class="sd">            device (str, optional): Device to run the model on. Defaults to</span>
-<span class="sd">            &#39;cpu&#39;.</span>
+<span class="sd">            'cpu'.</span>
 <span class="sd">            name (str, optional): Name identifier for this learner. Defaults to</span>
-<span class="sd">            &#39;SharedActorCritic&#39;.</span>
-<span class="sd">        &quot;&quot;&quot;</span>
+<span class="sd">            'SharedActorCritic'.</span>
+<span class="sd">        """</span>
         <span class="k">if</span> <span class="n">verbose</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
-            <span class="nb">print</span><span class="p">(</span><span class="s1">&#39;****************************************&#39;</span><span class="p">)</span>
-            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;Shared GBRL Tree with input dim: </span><span class="si">{</span><span class="n">input_dim</span><span class="si">}</span><span class="s1">, &#39;</span>
-                  <span class="sa">f</span><span class="s1">&#39;output dim: </span><span class="si">{</span><span class="n">output_dim</span><span class="si">}</span><span class="s1">, tree_struct: </span><span class="si">{</span><span class="n">tree_struct</span><span class="si">}</span><span class="s1">, &#39;</span>
-                  <span class="sa">f</span><span class="s1">&#39;policy_optimizer: </span><span class="si">{</span><span class="n">policy_optimizer</span><span class="si">}</span><span class="s1">, &#39;</span>
-                  <span class="sa">f</span><span class="s1">&#39;value_optimizer: </span><span class="si">{</span><span class="n">value_optimizer</span><span class="si">}</span><span class="s1">&#39;</span><span class="p">)</span>
-            <span class="nb">print</span><span class="p">(</span><span class="s1">&#39;****************************************&#39;</span><span class="p">)</span>
+            <span class="nb">print</span><span class="p">(</span><span class="s1">'****************************************'</span><span class="p">)</span>
+            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'Shared GBRL Tree with input dim: </span><span class="si">{</span><span class="n">input_dim</span><span class="si">}</span><span class="s1">, '</span>
+                  <span class="sa">f</span><span class="s1">'output dim: </span><span class="si">{</span><span class="n">output_dim</span><span class="si">}</span><span class="s1">, tree_struct: </span><span class="si">{</span><span class="n">tree_struct</span><span class="si">}</span><span class="s1">, '</span>
+                  <span class="sa">f</span><span class="s1">'policy_optimizer: </span><span class="si">{</span><span class="n">policy_optimizer</span><span class="si">}</span><span class="s1">, '</span>
+                  <span class="sa">f</span><span class="s1">'value_optimizer: </span><span class="si">{</span><span class="n">value_optimizer</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
+            <span class="nb">print</span><span class="p">(</span><span class="s1">'****************************************'</span><span class="p">)</span>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">input_dim</span><span class="p">,</span> <span class="n">output_dim</span><span class="p">,</span>
                          <span class="n">tree_struct</span><span class="o">=</span><span class="n">tree_struct</span><span class="p">,</span>
                          <span class="n">optimizers</span><span class="o">=</span><span class="p">[</span><span class="n">policy_optimizer</span><span class="p">,</span> <span class="n">value_optimizer</span><span class="p">],</span>
@@ -180,7 +220,7 @@
                <span class="n">value_targets</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
                <span class="n">params</span><span class="p">:</span> <span class="n">Dict</span><span class="p">,</span>
                <span class="n">verbose</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="n">Dict</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Distills the trained model into a student model.</span>
 
 <span class="sd">        Args:</span>
@@ -194,7 +234,7 @@
 <span class="sd">        Returns:</span>
 <span class="sd">            Tuple[float, Dict]: The final loss value and updated parameters</span>
 <span class="sd">            for distillation</span>
-<span class="sd">        &quot;&quot;&quot;</span>
+<span class="sd">        """</span>
         <span class="n">targets</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">concatenate</span><span class="p">([</span><span class="n">policy_targets</span><span class="p">,</span>
                                   <span class="n">value_targets</span><span class="p">[:,</span> <span class="n">np</span><span class="o">.</span><span class="n">newaxis</span><span class="p">]],</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
         <span class="k">return</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">distil</span><span class="p">(</span><span class="n">obs</span><span class="p">,</span> <span class="n">targets</span><span class="p">,</span> <span class="n">params</span><span class="p">,</span> <span class="n">verbose</span><span class="p">)</span></div>
@@ -207,7 +247,7 @@
                 <span class="n">requires_grad</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span> <span class="n">start_idx</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
                 <span class="n">stop_idx</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">tensor</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">)</span> <span class="o">-&gt;</span> \
             <span class="n">Tuple</span><span class="p">[</span><span class="n">NumericalData</span><span class="p">,</span> <span class="n">NumericalData</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Predicts both policy and value function outputs.</span>
 
 <span class="sd">        Args:</span>
@@ -223,7 +263,7 @@
 
 <span class="sd">        Returns:</span>
 <span class="sd">            Tuple[NumericalData, NumericalData]: Predicted policy and value outputs.</span>
-<span class="sd">        &quot;&quot;&quot;</span>
+<span class="sd">        """</span>
         <span class="n">preds</span> <span class="o">=</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">inputs</span><span class="p">,</span> <span class="n">requires_grad</span><span class="p">,</span> <span class="n">start_idx</span><span class="p">,</span> <span class="n">stop_idx</span><span class="p">,</span>
                                 <span class="n">tensor</span><span class="p">)</span>
         <span class="n">pred_values</span> <span class="o">=</span> <span class="n">preds</span><span class="p">[:,</span> <span class="o">-</span><span class="mi">1</span><span class="p">]</span>
@@ -238,7 +278,7 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">predict_policy</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">obs</span><span class="p">:</span> <span class="n">NumericalData</span><span class="p">,</span>
                        <span class="n">requires_grad</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span> <span class="n">start_idx</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
                        <span class="n">stop_idx</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">tensor</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">NumericalData</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Predicts the policy (actor) output for the given observations.</span>
 
 <span class="sd">        Args:</span>
@@ -254,7 +294,7 @@
 
 <span class="sd">        Returns:</span>
 <span class="sd">            NumericalData: Predicted policy outputs.</span>
-<span class="sd">        &quot;&quot;&quot;</span>
+<span class="sd">        """</span>
         <span class="n">preds</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">obs</span><span class="p">,</span> <span class="n">requires_grad</span><span class="p">,</span> <span class="n">start_idx</span><span class="p">,</span> <span class="n">stop_idx</span><span class="p">,</span>
                                 <span class="n">tensor</span><span class="p">)</span>
         <span class="k">return</span> <span class="n">preds</span></div>
@@ -265,7 +305,7 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">predict_critic</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">obs</span><span class="p">:</span> <span class="n">NumericalData</span><span class="p">,</span>
                        <span class="n">requires_grad</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span> <span class="n">start_idx</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
                        <span class="n">stop_idx</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">tensor</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">NumericalData</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Predicts the value function (critic) output for the given observations.</span>
 
 <span class="sd">        Args:</span>
@@ -277,7 +317,7 @@
 
 <span class="sd">        Returns:</span>
 <span class="sd">            NumericalData: Predicted value function outputs.</span>
-<span class="sd">        &quot;&quot;&quot;</span>
+<span class="sd">        """</span>
         <span class="n">_</span><span class="p">,</span> <span class="n">pred_values</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">obs</span><span class="p">,</span> <span class="n">requires_grad</span><span class="p">,</span> <span class="n">start_idx</span><span class="p">,</span> <span class="n">stop_idx</span><span class="p">,</span>
                                       <span class="n">tensor</span><span class="p">)</span>
         <span class="k">return</span> <span class="n">pred_values</span></div>
@@ -287,10 +327,10 @@
 <a class="viewcode-back" href="../../../learners/shared_actor_critic_learner.html#gbrl.learners.actor_critic_learner.SharedActorCriticLearner.compress">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">compress</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">trees_to_keep</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">gradient_steps</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">features</span><span class="p">:</span> <span class="n">NumericalData</span><span class="p">,</span>
                  <span class="n">actions</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">th</span><span class="o">.</span><span class="n">Tensor</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">log_std</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">th</span><span class="o">.</span><span class="n">Tensor</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-                 <span class="n">method</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">&#39;first_k&#39;</span><span class="p">,</span> <span class="n">dist_type</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">&#39;deterministic&#39;</span><span class="p">,</span>
+                 <span class="n">method</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">'first_k'</span><span class="p">,</span> <span class="n">dist_type</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">'deterministic'</span><span class="p">,</span>
                  <span class="n">optimizer_kwargs</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
                  <span class="n">temperature</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1.0</span><span class="p">,</span> <span class="n">lambda_reg</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1.0</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Compresses the tree ensemble by selecting and retraining a subset of trees.</span>
 
 <span class="sd">        Args:</span>
@@ -298,11 +338,11 @@
 <span class="sd">            gradient_steps (int): Number of optimization steps during compression.</span>
 <span class="sd">            features (NumericalData): Input feature matrix (n_samples, n_features).</span>
 <span class="sd">            actions (th.Tensor, optional): Target actions (for policy compression). Required</span>
-<span class="sd">                unless dist_type is &#39;deterministic&#39; or &#39;supervised_learning&#39;.</span>
+<span class="sd">                unless dist_type is 'deterministic' or 'supervised_learning'.</span>
 <span class="sd">            log_std (th.Tensor, optional): Log standard deviation (only used for certain policy types).</span>
-<span class="sd">            method (str): Tree selection method. Defaults to &#39;first_k&#39;.</span>
-<span class="sd">            dist_type (str): Compression type. Supported: &#39;deterministic&#39;, &#39;supervised_learning&#39;,</span>
-<span class="sd">                &#39;categorical&#39;, &#39;gaussian&#39;. For &#39;deterministic&#39; and &#39;supervised_learning&#39;, actions</span>
+<span class="sd">            method (str): Tree selection method. Defaults to 'first_k'.</span>
+<span class="sd">            dist_type (str): Compression type. Supported: 'deterministic', 'supervised_learning',</span>
+<span class="sd">                'categorical', 'gaussian'. For 'deterministic' and 'supervised_learning', actions</span>
 <span class="sd">                are not required.</span>
 <span class="sd">            optimizer_kwargs (dict, optional): Optimizer configuration.</span>
 <span class="sd">            temperature (float): Temperature parameter for soft selection.</span>
@@ -311,27 +351,27 @@
 
 <span class="sd">        Returns:</span>
 <span class="sd">            float: Final loss value after compression.</span>
-<span class="sd">        &quot;&quot;&quot;</span>
+<span class="sd">        """</span>
         <span class="c1"># Actions are only required for probabilistic policy compression</span>
-        <span class="k">if</span> <span class="n">dist_type</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">{</span><span class="s1">&#39;deterministic&#39;</span><span class="p">,</span> <span class="s1">&#39;supervised_learning&#39;</span><span class="p">}:</span>
+        <span class="k">if</span> <span class="n">dist_type</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">{</span><span class="s1">'deterministic'</span><span class="p">,</span> <span class="s1">'supervised_learning'</span><span class="p">}:</span>
             <span class="k">assert</span> <span class="n">actions</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">,</span> \
-                <span class="sa">f</span><span class="s2">&quot;Cannot compress with dist_type=&#39;</span><span class="si">{</span><span class="n">dist_type</span><span class="si">}</span><span class="s2">&#39; without actions. &quot;</span> \
-                <span class="s2">&quot;Actions are required for probabilistic policy compression (categorical, gaussian).&quot;</span>
+                <span class="sa">f</span><span class="s2">"Cannot compress with dist_type='</span><span class="si">{</span><span class="n">dist_type</span><span class="si">}</span><span class="s2">' without actions. "</span> \
+                <span class="s2">"Actions are required for probabilistic policy compression (categorical, gaussian)."</span>
         
         <span class="c1"># Validate dist_type is one of the allowed values</span>
-        <span class="n">allowed_dist_types</span> <span class="o">=</span> <span class="p">{</span><span class="s1">&#39;deterministic&#39;</span><span class="p">,</span> <span class="s1">&#39;supervised_learning&#39;</span><span class="p">,</span> <span class="s1">&#39;categorical&#39;</span><span class="p">,</span> <span class="s1">&#39;gaussian&#39;</span><span class="p">}</span>
+        <span class="n">allowed_dist_types</span> <span class="o">=</span> <span class="p">{</span><span class="s1">'deterministic'</span><span class="p">,</span> <span class="s1">'supervised_learning'</span><span class="p">,</span> <span class="s1">'categorical'</span><span class="p">,</span> <span class="s1">'gaussian'</span><span class="p">}</span>
         <span class="k">if</span> <span class="n">dist_type</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">allowed_dist_types</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-                <span class="sa">f</span><span class="s2">&quot;Invalid dist_type &#39;</span><span class="si">{</span><span class="n">dist_type</span><span class="si">}</span><span class="s2">&#39;. &quot;</span>
-                <span class="sa">f</span><span class="s2">&quot;Allowed values are: </span><span class="si">{</span><span class="nb">sorted</span><span class="p">(</span><span class="n">allowed_dist_types</span><span class="p">)</span><span class="si">}</span><span class="s2">&quot;</span>
+                <span class="sa">f</span><span class="s2">"Invalid dist_type '</span><span class="si">{</span><span class="n">dist_type</span><span class="si">}</span><span class="s2">'. "</span>
+                <span class="sa">f</span><span class="s2">"Allowed values are: </span><span class="si">{</span><span class="nb">sorted</span><span class="p">(</span><span class="n">allowed_dist_types</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span>
             <span class="p">)</span>
         
         <span class="c1"># Validate trees_to_keep before expensive matrix representation call</span>
         <span class="n">total_trees</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_num_trees</span><span class="p">()</span>
         <span class="k">if</span> <span class="n">trees_to_keep</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
-            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;trees_to_keep must be &gt; 0, got </span><span class="si">{</span><span class="n">trees_to_keep</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"trees_to_keep must be &gt; 0, got </span><span class="si">{</span><span class="n">trees_to_keep</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">trees_to_keep</span> <span class="o">&gt;=</span> <span class="n">total_trees</span><span class="p">:</span>
-            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;trees_to_keep must be &lt; total number of trees (</span><span class="si">{</span><span class="n">total_trees</span><span class="si">}</span><span class="s2">), got </span><span class="si">{</span><span class="n">trees_to_keep</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"trees_to_keep must be &lt; total number of trees (</span><span class="si">{</span><span class="n">total_trees</span><span class="si">}</span><span class="s2">), got </span><span class="si">{</span><span class="n">trees_to_keep</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
         
         <span class="n">A</span><span class="p">,</span> <span class="n">V</span><span class="p">,</span> <span class="n">n_leaves_per_tree</span><span class="p">,</span> <span class="n">n_leaves</span><span class="p">,</span> <span class="n">n_trees</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_matrix_representation</span><span class="p">(</span><span class="n">features</span><span class="p">)</span>
         <span class="n">trees_to_remove</span> <span class="o">=</span> <span class="n">total_trees</span> <span class="o">-</span> <span class="n">trees_to_keep</span>
@@ -340,20 +380,20 @@
         <span class="n">A</span> <span class="o">=</span> <span class="n">th</span><span class="o">.</span><span class="n">tensor</span><span class="p">(</span><span class="n">A</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">th</span><span class="o">.</span><span class="n">float32</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">device</span><span class="p">)</span>
         <span class="n">V</span> <span class="o">=</span> <span class="n">th</span><span class="o">.</span><span class="n">tensor</span><span class="p">(</span><span class="n">V</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">th</span><span class="o">.</span><span class="n">float32</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">device</span><span class="p">)</span>
         <span class="n">n_leaves_per_tree</span> <span class="o">=</span> <span class="n">th</span><span class="o">.</span><span class="n">tensor</span><span class="p">(</span><span class="n">n_leaves_per_tree</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">th</span><span class="o">.</span><span class="n">int64</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">device</span><span class="p">)</span>
-        <span class="n">compression_params</span> <span class="o">=</span> <span class="p">{</span><span class="s1">&#39;k&#39;</span><span class="p">:</span> <span class="n">trees_to_remove</span><span class="p">,</span> <span class="s1">&#39;gradient_steps&#39;</span><span class="p">:</span> <span class="n">gradient_steps</span><span class="p">,</span>
-                              <span class="s1">&#39;method&#39;</span><span class="p">:</span> <span class="n">method</span><span class="p">,</span>
-                              <span class="s1">&#39;optimizer_kwargs&#39;</span><span class="p">:</span> <span class="n">optimizer_kwargs</span><span class="p">,</span>
-                              <span class="s1">&#39;temperature&#39;</span><span class="p">:</span> <span class="n">temperature</span><span class="p">,</span> <span class="s1">&#39;n_leaves&#39;</span><span class="p">:</span> <span class="n">n_leaves</span><span class="p">,</span> <span class="s1">&#39;n_trees&#39;</span><span class="p">:</span> <span class="n">n_trees</span><span class="p">,</span>
-                              <span class="s1">&#39;n_leaves_per_tree&#39;</span><span class="p">:</span> <span class="n">n_leaves_per_tree</span><span class="p">,</span>
-                              <span class="s1">&#39;lambda_reg&#39;</span><span class="p">:</span> <span class="n">lambda_reg</span><span class="p">,</span>
-                              <span class="s1">&#39;output_dim&#39;</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">output_dim</span><span class="p">,</span>
-                              <span class="s1">&#39;device&#39;</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">device</span><span class="p">}</span>
+        <span class="n">compression_params</span> <span class="o">=</span> <span class="p">{</span><span class="s1">'k'</span><span class="p">:</span> <span class="n">trees_to_remove</span><span class="p">,</span> <span class="s1">'gradient_steps'</span><span class="p">:</span> <span class="n">gradient_steps</span><span class="p">,</span>
+                              <span class="s1">'method'</span><span class="p">:</span> <span class="n">method</span><span class="p">,</span>
+                              <span class="s1">'optimizer_kwargs'</span><span class="p">:</span> <span class="n">optimizer_kwargs</span><span class="p">,</span>
+                              <span class="s1">'temperature'</span><span class="p">:</span> <span class="n">temperature</span><span class="p">,</span> <span class="s1">'n_leaves'</span><span class="p">:</span> <span class="n">n_leaves</span><span class="p">,</span> <span class="s1">'n_trees'</span><span class="p">:</span> <span class="n">n_trees</span><span class="p">,</span>
+                              <span class="s1">'n_leaves_per_tree'</span><span class="p">:</span> <span class="n">n_leaves_per_tree</span><span class="p">,</span>
+                              <span class="s1">'lambda_reg'</span><span class="p">:</span> <span class="n">lambda_reg</span><span class="p">,</span>
+                              <span class="s1">'output_dim'</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">output_dim</span><span class="p">,</span>
+                              <span class="s1">'device'</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">device</span><span class="p">}</span>
         <span class="c1"># Remove policy_only from kwargs if present (not used by compressor)</span>
-        <span class="n">kwargs</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s1">&#39;policy_only&#39;</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+        <span class="n">kwargs</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s1">'policy_only'</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
         <span class="n">compression_params</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">kwargs</span><span class="p">)</span>
 
-        <span class="n">compression_params</span><span class="p">[</span><span class="s1">&#39;dist_type&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="n">dist_type</span>
-        <span class="k">if</span> <span class="n">dist_type</span> <span class="o">==</span> <span class="s1">&#39;deterministic&#39;</span><span class="p">:</span>
+        <span class="n">compression_params</span><span class="p">[</span><span class="s1">'dist_type'</span><span class="p">]</span> <span class="o">=</span> <span class="n">dist_type</span>
+        <span class="k">if</span> <span class="n">dist_type</span> <span class="o">==</span> <span class="s1">'deterministic'</span><span class="p">:</span>
             <span class="n">compressor</span> <span class="o">=</span> <span class="n">TreeCompression</span><span class="p">(</span><span class="o">**</span><span class="n">compression_params</span><span class="p">)</span>
             <span class="n">parameters</span><span class="p">,</span> <span class="n">losses</span> <span class="o">=</span> <span class="n">compressor</span><span class="o">.</span><span class="n">compress</span><span class="p">(</span><span class="n">A</span><span class="p">,</span> <span class="n">V</span><span class="p">)</span>
         <span class="k">else</span><span class="p">:</span>
@@ -378,14 +418,14 @@
         <span class="bp">self</span><span class="o">.</span><span class="n">_cpp_model</span><span class="o">.</span><span class="n">compress</span><span class="p">(</span><span class="n">n_compressed_leaves</span><span class="p">,</span> <span class="n">n_compressed_trees</span><span class="p">,</span> <span class="n">compressed_leaf_indices</span><span class="p">,</span>
                                  <span class="n">compressed_tree_indices</span><span class="p">,</span> <span class="n">new_tree_indices</span><span class="p">,</span> <span class="n">W</span><span class="p">)</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">verbose</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
-            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Finished compressing - compressed model has </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">get_num_trees</span><span class="p">()</span><span class="si">}</span><span class="s2"> trees&quot;</span><span class="p">)</span>
+            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Finished compressing - compressed model has </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">get_num_trees</span><span class="p">()</span><span class="si">}</span><span class="s2"> trees"</span><span class="p">)</span>
         
         <span class="c1"># Defensive check for empty losses</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="n">losses</span><span class="p">:</span>
             <span class="c1"># Clean up resources before raising</span>
             <span class="k">del</span> <span class="n">compressor</span><span class="p">,</span> <span class="n">A</span><span class="p">,</span> <span class="n">V</span><span class="p">,</span> <span class="n">n_leaves_per_tree</span>
             <span class="k">del</span> <span class="n">leaves_selection</span><span class="p">,</span> <span class="n">tree_selection</span><span class="p">,</span> <span class="n">W</span><span class="p">,</span> <span class="n">parameters</span>
-            <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="s2">&quot;No losses computed by compressor during compression operation&quot;</span><span class="p">)</span>
+            <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="s2">"No losses computed by compressor during compression operation"</span><span class="p">)</span>
         
         <span class="n">final_loss</span> <span class="o">=</span> <span class="n">losses</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
         <span class="c1"># Clean up large tensors</span>
@@ -393,40 +433,14 @@
         <span class="k">del</span> <span class="n">leaves_selection</span><span class="p">,</span> <span class="n">tree_selection</span><span class="p">,</span> <span class="n">W</span><span class="p">,</span> <span class="n">parameters</span><span class="p">,</span> <span class="n">losses</span>
         
         <span class="k">return</span> <span class="n">final_loss</span></div>
-
-
-    <span class="k">def</span><span class="w"> </span><span class="nf">__copy__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">&quot;SharedActorCriticLearner&quot;</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
-<span class="sd">        Creates a copy of the SharedActorCriticLearner instance.</span>
-
-<span class="sd">        Returns:</span>
-<span class="sd">            SharedActorCriticLearner: A copy of the current instance.</span>
-<span class="sd">        &quot;&quot;&quot;</span>
-        <span class="k">assert</span> <span class="nb">isinstance</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">input_dim</span><span class="p">,</span> <span class="nb">int</span><span class="p">),</span> <span class="s2">&quot;input_dim should be an integer&quot;</span>
-        <span class="k">assert</span> <span class="nb">isinstance</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">output_dim</span><span class="p">,</span> <span class="nb">int</span><span class="p">),</span> <span class="s2">&quot;output_dim should be an integer&quot;</span>
-        <span class="n">copy_</span> <span class="o">=</span> <span class="n">SharedActorCriticLearner</span><span class="p">(</span><span class="n">input_dim</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">input_dim</span><span class="p">,</span>
-                                         <span class="n">output_dim</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">output_dim</span><span class="p">,</span>
-                                         <span class="n">tree_struct</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">tree_struct</span><span class="o">.</span><span class="n">copy</span><span class="p">(),</span>
-                                         <span class="n">policy_optimizer</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">optimizers</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">copy</span><span class="p">(),</span>
-                                         <span class="n">value_optimizer</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">optimizers</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">copy</span><span class="p">(),</span>
-                                         <span class="n">params</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">params</span><span class="p">,</span>
-                                         <span class="n">verbose</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">verbose</span><span class="p">,</span>
-                                         <span class="n">device</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">device</span><span class="p">,</span>
-                                         <span class="n">name</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">learner_name</span><span class="p">)</span>
-        <span class="n">copy_</span><span class="o">.</span><span class="n">iteration</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">iteration</span>
-        <span class="n">copy_</span><span class="o">.</span><span class="n">total_iterations</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">total_iterations</span>
-        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_cpp_model</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="n">copy_</span><span class="o">.</span><span class="n">_cpp_model</span> <span class="o">=</span> <span class="n">GBRL_CPP</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_cpp_model</span><span class="p">)</span>
-        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">student_model</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="n">copy_</span><span class="o">.</span><span class="n">student_model</span> <span class="o">=</span> <span class="n">GBRL_CPP</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">student_model</span><span class="p">)</span>
-        <span class="k">return</span> <span class="n">copy_</span></div>
+</div>
 
 
 
 <div class="viewcode-block" id="SeparateActorCriticLearner">
 <a class="viewcode-back" href="../../../learners/separate_actor_critic_learner.html#gbrl.learners.actor_critic_learner.SeparateActorCriticLearner">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">SeparateActorCriticLearner</span><span class="p">(</span><span class="n">MultiGBTLearner</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Implements a separate actor-critic learner using two independent gradient</span>
 <span class="sd">    boosted trees.</span>
 
@@ -436,7 +450,7 @@
 
 <span class="sd">    It provides separate `step_actor` and `step_critic` methods for updating</span>
 <span class="sd">    the respective models.</span>
-<span class="sd">    &quot;&quot;&quot;</span>
+<span class="sd">    """</span>
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">input_dim</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
                  <span class="n">output_dim</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
                  <span class="n">tree_struct</span><span class="p">:</span> <span class="n">Dict</span><span class="p">,</span>
@@ -444,10 +458,10 @@
                  <span class="n">value_optimizer</span><span class="p">:</span> <span class="n">Dict</span><span class="p">,</span>
                  <span class="n">params</span><span class="p">:</span> <span class="n">Dict</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(),</span>
                  <span class="n">verbose</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
-                 <span class="n">device</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">&#39;cpu&#39;</span><span class="p">,</span>
-                 <span class="n">actor_name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">&#39;Actor&#39;</span><span class="p">,</span>
-                 <span class="n">critic_name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">&#39;Critic&#39;</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+                 <span class="n">device</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">'cpu'</span><span class="p">,</span>
+                 <span class="n">actor_name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">'Actor'</span><span class="p">,</span>
+                 <span class="n">critic_name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">'Critic'</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Initializes the SeparateActorCriticLearner with two independent GBT</span>
 <span class="sd">        models.</span>
 
@@ -459,17 +473,17 @@
 <span class="sd">            value_optimizer (Dict): Optimizer configuration for the value function (critic).</span>
 <span class="sd">            params (Dict, optional): Additional model parameters. Defaults to an empty dictionary.</span>
 <span class="sd">            verbose (int, optional): Verbosity level for debugging. Defaults to 0.</span>
-<span class="sd">            device (str, optional): Device to run the model on (&#39;cpu&#39; or &#39;cuda&#39;). Defaults to &#39;cpu&#39;.</span>
-<span class="sd">            actor_name (str, optional): Name for the actor learner. Defaults to &#39;Actor&#39;.</span>
-<span class="sd">            critic_name (str, optional): Name for the critic learner. Defaults to &#39;Critic&#39;.</span>
-<span class="sd">        &quot;&quot;&quot;</span>
+<span class="sd">            device (str, optional): Device to run the model on ('cpu' or 'cuda'). Defaults to 'cpu'.</span>
+<span class="sd">            actor_name (str, optional): Name for the actor learner. Defaults to 'Actor'.</span>
+<span class="sd">            critic_name (str, optional): Name for the critic learner. Defaults to 'Critic'.</span>
+<span class="sd">        """</span>
         <span class="k">if</span> <span class="n">verbose</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
-            <span class="nb">print</span><span class="p">(</span><span class="s1">&#39;****************************************&#39;</span><span class="p">)</span>
-            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;Separate GBRL Tree with input dim: </span><span class="si">{</span><span class="n">input_dim</span><span class="si">}</span><span class="s1">, &#39;</span>
-                  <span class="sa">f</span><span class="s1">&#39;output dim: </span><span class="si">{</span><span class="n">output_dim</span><span class="si">}</span><span class="s1">, tree_struct: </span><span class="si">{</span><span class="n">tree_struct</span><span class="si">}</span><span class="s1">, &#39;</span>
-                  <span class="sa">f</span><span class="s1">&#39;policy_optimizer: </span><span class="si">{</span><span class="n">policy_optimizer</span><span class="si">}</span><span class="s1">, &#39;</span>
-                  <span class="sa">f</span><span class="s1">&#39;value_optimizer: </span><span class="si">{</span><span class="n">value_optimizer</span><span class="si">}</span><span class="s1">&#39;</span><span class="p">)</span>
-            <span class="nb">print</span><span class="p">(</span><span class="s1">&#39;****************************************&#39;</span><span class="p">)</span>
+            <span class="nb">print</span><span class="p">(</span><span class="s1">'****************************************'</span><span class="p">)</span>
+            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'Separate GBRL Tree with input dim: </span><span class="si">{</span><span class="n">input_dim</span><span class="si">}</span><span class="s1">, '</span>
+                  <span class="sa">f</span><span class="s1">'output dim: </span><span class="si">{</span><span class="n">output_dim</span><span class="si">}</span><span class="s1">, tree_struct: </span><span class="si">{</span><span class="n">tree_struct</span><span class="si">}</span><span class="s1">, '</span>
+                  <span class="sa">f</span><span class="s1">'policy_optimizer: </span><span class="si">{</span><span class="n">policy_optimizer</span><span class="si">}</span><span class="s1">, '</span>
+                  <span class="sa">f</span><span class="s1">'value_optimizer: </span><span class="si">{</span><span class="n">value_optimizer</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
+            <span class="nb">print</span><span class="p">(</span><span class="s1">'****************************************'</span><span class="p">)</span>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">input_dim</span><span class="p">,</span>
                          <span class="n">output_dim</span><span class="o">=</span><span class="p">[</span><span class="n">output_dim</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span>
                          <span class="n">tree_struct</span><span class="o">=</span><span class="n">tree_struct</span><span class="p">,</span>
@@ -479,34 +493,37 @@
                          <span class="n">policy_dim</span><span class="o">=</span><span class="p">[</span><span class="n">output_dim</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span>
                          <span class="n">verbose</span><span class="o">=</span><span class="n">verbose</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="n">device</span><span class="p">,</span>
                          <span class="n">names</span><span class="o">=</span><span class="p">[</span><span class="n">actor_name</span><span class="p">,</span> <span class="n">critic_name</span><span class="p">])</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">n_objs_per_model</span> <span class="o">=</span> <span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">n_objs</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span>
 
 <div class="viewcode-block" id="SeparateActorCriticLearner.step_actor">
 <a class="viewcode-back" href="../../../learners/separate_actor_critic_learner.html#gbrl.learners.actor_critic_learner.SeparateActorCriticLearner.step_actor">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">step_actor</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span>
                    <span class="n">inputs</span><span class="p">:</span> <span class="n">NumericalData</span><span class="p">,</span>
                    <span class="n">grads</span><span class="p">:</span> <span class="n">NumericalData</span><span class="p">,</span>
+                   <span class="n">obj_labels</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">NumericalData</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
                    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Performs a gradient update step for the policy (actor) model.</span>
 
 <span class="sd">        Args:</span>
 <span class="sd">            obs (NumericalData): Input observations.</span>
 <span class="sd">            theta_grad (NumericalData): Gradient update for the policy (actor).</span>
-<span class="sd">        &quot;&quot;&quot;</span>
-        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">step</span><span class="p">(</span><span class="n">inputs</span><span class="o">=</span><span class="n">inputs</span><span class="p">,</span> <span class="n">grads</span><span class="o">=</span><span class="n">grads</span><span class="p">,</span> <span class="n">model_idx</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span></div>
+<span class="sd">            obj_labels (Optional[NumericalData]): objective label vector.</span>
+<span class="sd">        """</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">step</span><span class="p">(</span><span class="n">inputs</span><span class="o">=</span><span class="n">inputs</span><span class="p">,</span> <span class="n">grads</span><span class="o">=</span><span class="n">grads</span><span class="p">,</span> <span class="n">model_idx</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">obj_labels</span><span class="o">=</span><span class="n">obj_labels</span><span class="p">)</span></div>
 
 
 <div class="viewcode-block" id="SeparateActorCriticLearner.step_critic">
 <a class="viewcode-back" href="../../../learners/separate_actor_critic_learner.html#gbrl.learners.actor_critic_learner.SeparateActorCriticLearner.step_critic">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">step_critic</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">inputs</span><span class="p">:</span> <span class="n">NumericalData</span><span class="p">,</span>
                     <span class="n">grads</span><span class="p">:</span> <span class="n">NumericalData</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Performs a gradient update step for the value function (critic) model.</span>
 
 <span class="sd">        Args:</span>
 <span class="sd">            obs (NumericalData): Input observations.</span>
 <span class="sd">            value_grad (NumericalData): Gradient update for the value function (critic).</span>
-<span class="sd">        &quot;&quot;&quot;</span>
+<span class="sd">        """</span>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">step</span><span class="p">(</span><span class="n">inputs</span><span class="o">=</span><span class="n">inputs</span><span class="p">,</span> <span class="n">grads</span><span class="o">=</span><span class="n">grads</span><span class="p">,</span> <span class="n">model_idx</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span></div>
 
 
@@ -517,7 +534,7 @@
                <span class="n">value_targets</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
                <span class="n">params</span><span class="p">:</span> <span class="n">Dict</span><span class="p">,</span>
                <span class="n">verbose</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="n">List</span><span class="p">[</span><span class="nb">float</span><span class="p">],</span> <span class="n">List</span><span class="p">[</span><span class="n">Dict</span><span class="p">]]:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Distills the trained model into a student model.</span>
 
 <span class="sd">        Args:</span>
@@ -529,7 +546,7 @@
 
 <span class="sd">        Returns:</span>
 <span class="sd">            Tuple[List[float], List[Dict]]: The final loss values and updated parameters for distillation.</span>
-<span class="sd">        &quot;&quot;&quot;</span>
+<span class="sd">        """</span>
         <span class="k">return</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">distil</span><span class="p">(</span><span class="n">obs</span><span class="p">,</span> <span class="p">[</span><span class="n">policy_targets</span><span class="p">,</span> <span class="n">value_targets</span><span class="p">],</span> <span class="n">params</span><span class="p">,</span> <span class="n">verbose</span><span class="p">)</span></div>
 
 
@@ -538,7 +555,7 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">predict_policy</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">obs</span><span class="p">:</span> <span class="n">NumericalData</span><span class="p">,</span>
                        <span class="n">requires_grad</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span> <span class="n">start_idx</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
                        <span class="n">stop_idx</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">tensor</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">NumericalData</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Predicts the policy (actor) output for the given observations.</span>
 
 <span class="sd">        Args:</span>
@@ -550,7 +567,7 @@
 
 <span class="sd">        Returns:</span>
 <span class="sd">            NumericalData: Predicted policy outputs.</span>
-<span class="sd">        &quot;&quot;&quot;</span>
+<span class="sd">        """</span>
         <span class="k">return</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">obs</span><span class="p">,</span> <span class="n">requires_grad</span><span class="p">,</span> <span class="n">start_idx</span><span class="p">,</span> <span class="n">stop_idx</span><span class="p">,</span> <span class="n">tensor</span><span class="p">,</span> <span class="n">model_idx</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>  <span class="c1"># type: ignore</span></div>
 
 
@@ -559,7 +576,7 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">predict_critic</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">obs</span><span class="p">:</span> <span class="n">NumericalData</span><span class="p">,</span>
                        <span class="n">requires_grad</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span> <span class="n">start_idx</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
                        <span class="n">stop_idx</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">tensor</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">NumericalData</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Predicts the value function (critic) output for the given observations.</span>
 
 <span class="sd">        Args:</span>
@@ -571,74 +588,36 @@
 
 <span class="sd">        Returns:</span>
 <span class="sd">            NumericalData: Predicted value function outputs.</span>
-<span class="sd">        &quot;&quot;&quot;</span>
+<span class="sd">        """</span>
         <span class="k">return</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">obs</span><span class="p">,</span> <span class="n">requires_grad</span><span class="p">,</span> <span class="n">start_idx</span><span class="p">,</span> <span class="n">stop_idx</span><span class="p">,</span> <span class="n">tensor</span><span class="p">,</span> <span class="n">model_idx</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>  <span class="c1"># type: ignore</span></div>
-
-
-    <span class="k">def</span><span class="w"> </span><span class="nf">__copy__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">&quot;SeparateActorCriticLearner&quot;</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
-<span class="sd">        Creates a copy of the SeparateActorCriticLearner instance.</span>
-
-<span class="sd">        Returns:</span>
-<span class="sd">            SeparateActorCriticLearner: A new instance with the same parameters and structure.</span>
-<span class="sd">        &quot;&quot;&quot;</span>
-        <span class="n">opts</span> <span class="o">=</span> <span class="p">[</span><span class="n">opt</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span> <span class="k">if</span> <span class="n">opt</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">opt</span>
-                <span class="k">for</span> <span class="n">opt</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">optimizers</span>
-                <span class="p">]</span>
-        <span class="k">assert</span> <span class="nb">isinstance</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">input_dim</span><span class="p">,</span> <span class="nb">int</span><span class="p">),</span> <span class="s2">&quot;input_dim should be an integer&quot;</span>
-        <span class="k">assert</span> <span class="nb">isinstance</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">output_dim</span><span class="p">,</span> <span class="nb">int</span><span class="p">),</span> <span class="s2">&quot;output_dim should be an integer&quot;</span>
-
-        <span class="n">copy_</span> <span class="o">=</span> <span class="n">SeparateActorCriticLearner</span><span class="p">(</span><span class="n">input_dim</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">input_dim</span><span class="p">,</span>
-                                           <span class="n">output_dim</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">output_dim</span><span class="p">,</span>
-                                           <span class="n">tree_struct</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">tree_struct</span><span class="o">.</span><span class="n">copy</span><span class="p">(),</span>
-                                           <span class="n">policy_optimizer</span><span class="o">=</span><span class="n">opts</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span>
-                                           <span class="n">value_optimizer</span><span class="o">=</span><span class="n">opts</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span>
-                                           <span class="n">params</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">params</span><span class="p">,</span>
-                                           <span class="n">verbose</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">verbose</span><span class="p">,</span>
-                                           <span class="n">device</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">device</span><span class="p">,</span>
-                                           <span class="n">actor_name</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">learner_names</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span>
-                                           <span class="n">critic_name</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">learner_names</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
-        <span class="n">copy_</span><span class="o">.</span><span class="n">iteration</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">iteration</span>
-        <span class="n">copy_</span><span class="o">.</span><span class="n">total_iterations</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">total_iterations</span>
-
-        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">student_models</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="n">copy_</span><span class="o">.</span><span class="n">student_models</span> <span class="o">=</span> <span class="p">[</span><span class="kc">None</span><span class="p">]</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">n_learners</span>
-        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_cpp_models</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="n">copy_</span><span class="o">.</span><span class="n">_cpp_models</span> <span class="o">=</span> <span class="p">[</span><span class="kc">None</span><span class="p">]</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">n_learners</span>
-        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_cpp_models</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">n_learners</span><span class="p">):</span>
-                <span class="n">copy_</span><span class="o">.</span><span class="n">_cpp_models</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="n">GBRL_CPP</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_cpp_models</span><span class="p">[</span><span class="n">i</span><span class="p">])</span>  <span class="c1"># type: ignore</span>
-                <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">student_models</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-                    <span class="n">copy_</span><span class="o">.</span><span class="n">student_models</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="n">GBRL_CPP</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">student_models</span><span class="p">[</span><span class="n">i</span><span class="p">])</span>  <span class="c1"># type: ignore</span>
-        <span class="k">return</span> <span class="n">copy_</span></div>
+</div>
 
 </pre></div>
-
-           </div>
-          </div>
-          <footer>
-
-  <hr/>
-
-  <div role="contentinfo">
-    <p>&#169; Copyright 2024-2026, NVIDIA Corporation.</p>
+</div>
+      <nav class="pagination" aria-label="Related pages">
+        
+        
+      </nav>
+    </main>
   </div>
 
-  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
-    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
-    provided by <a href="https://readthedocs.org">Read the Docs</a>.
-   
 
+<footer>
+  <div class="wrap">
+    <div class="attribution">
+      <a href="https://www.nvidia.com/">
+        <img src="../../../_static/nvidia-logo-horiz-rgb-1c-blk-for-screen.svg" alt="NVIDIA" width="142" height="49">
+      </a>
+      <small>Copyright © 2024-2026, NVIDIA Corporation.</small>
+      <small>GBRL is available under the <a href="https://github.com/NVlabs/gbrl/blob/master/LICENSE">NVIDIA MIT License</a>.</small>
+    </div>
+    <a href="../../../quickstart.html">Docs</a>
+    <a href="https://github.com/NVlabs/gbrl/issues">Issues</a>
+    <a href="https://github.com/NVlabs/gbrl">GitHub <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <use href="#external"/>
+</svg></a>
+  </div>
 </footer>
-        </div>
-      </div>
-    </section>
-  </div>
-  <script>
-      jQuery(function () {
-          SphinxRtdTheme.Navigation.enable(true);
-      });
-  </script> 
 
-</body>
+  </body>
 </html>

@@ -1,86 +1,127 @@
-
-
 <!DOCTYPE html>
-<html class="writer-html5" lang="en" data-content_root="../../../">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>gbrl.models.gbt &mdash; GBRL 1.1.9 documentation</title>
-      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=b86133f3" />
-      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
 
-  
-      <script src="../../../_static/jquery.js?v=5d32c60e"></script>
-      <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=7b68ca77"></script>
-      <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
-      <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
-    <script src="../../../_static/js/theme.js"></script>
+<html lang="en" data-content_root="../../../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>gbrl.models.gbt — GBRL 1.2.0 documentation</title>
+
+    <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=d75fae25" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/basic.css?v=29da98fa" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/site.css?v=94c7a1f6" />
+    <script src="../../../_static/documentation_options.js?v=6efca38a"></script>
+    <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script defer="defer" src="../../../_static/site.js?v=da2f39f1"></script>
     <link rel="index" title="Index" href="../../../genindex.html" />
-    <link rel="search" title="Search" href="../../../search.html" /> 
-</head>
+    <link rel="search" title="Search" href="../../../search.html" />
+<link rel="icon" type="image/svg+xml" sizes="any" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMiIgaGVpZ2h0PSIzMiIgdmlld0JveD0iMCAwIDMyIDMyIiBzaGFwZS1yZW5kZXJpbmc9ImNyaXNwRWRnZXMiPgogIDxwYXRoIGZpbGw9IiNiNGVmNTYiIGQ9Ik0xNCAxaDR2NGg0djRoNHY0aC01djNoNXY0aDR2NUgxOHY2aC00di02SDJ2LTVoNHYtNGg1di0zSDZWOWg0VjVoNHoiLz4KICA8cGF0aCBmaWxsPSIjNDliOTgxIiBkPSJNMTYgNWgydjRoNHY0aC00djRoNHY0aDR2NGgtOHY2aC0yeiIvPgo8L3N2Zz4K">
 
-<body class="wy-body-for-nav"> 
-  <div class="wy-grid-for-nav">
-    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
-      <div class="wy-side-scroll">
-        <div class="wy-side-nav-search" >
+<noscript>
+  <style>
+    .menu, .contents, .switch, .copy, .searchbox { display: none; }
+    @media (max-width: 1010px) {
+      .masthead { position: static; }
+      .bar { height: auto; flex-wrap: wrap; padding-block: 12px; gap: 12px; }
+      .github { margin-left: auto; }
+      #navigation { position: static; display: flex; flex-wrap: wrap; order: 1; gap: 12px; padding: 0; border: 0; box-shadow: none; }
+      #chapters { display: block; }
+    }
+  </style>
+</noscript>
 
-          
-          
-          <a href="../../../index.html" class="icon icon-home">
-            GBRL
-          </a>
-<div role="search">
-  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
-    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
-    <input type="hidden" name="check_keywords" value="yes" />
-    <input type="hidden" name="area" value="default" />
-  </form>
-</div>
-        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
-              <p class="caption" role="heading"><span class="caption-text">User Guide:</span></p>
+  </head><body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <g id="search"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></g>
+    <path id="menu" d="M3 6h18M3 12h18M3 18h18"/>
+    <path id="arrow" d="M4 12h16m-7-7 7 7-7 7"/>
+    <path id="external" d="M5 19 19 5M6 5h13v13"/>
+    <path id="down" d="m5 9 7 7 7-7"/>
+    <path id="notebook" d="M5 3h15v18H5ZM3 7h4m-4 5h4m-4 5h4m4-9h5m-5 4h5"/>
+    <path id="github" stroke="none" fill="currentColor" d="M12 .7a11.6 11.6 0 0 0-3.67 22.6c.58.1.79-.25.79-.56v-2.18c-3.23.7-3.91-1.37-3.91-1.37-.53-1.34-1.3-1.7-1.3-1.7-1.05-.72.08-.7.08-.7 1.16.08 1.78 1.19 1.78 1.19 1.04 1.77 2.72 1.26 3.38.96.11-.75.41-1.26.74-1.55-2.58-.29-5.29-1.29-5.29-5.74 0-1.27.45-2.31 1.19-3.12-.12-.29-.52-1.48.11-3.08 0 0 .98-.31 3.2 1.19a11.2 11.2 0 0 1 5.82 0c2.22-1.5 3.19-1.19 3.19-1.19.64 1.6.24 2.79.12 3.08.74.81 1.19 1.85 1.19 3.12 0 4.46-2.72 5.44-5.31 5.73.42.36.79 1.07.79 2.16v3.2c0 .31.21.67.8.56A11.6 11.6 0 0 0 12 .7Z"/>
+    <g id="copy"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v9a1 1 0 0 0 1 1h1"/></g>
+    <path id="terminal" d="m4 6 6 6-6 6m9 0h7"/>
+    <path id="check" d="m4 12 5 5L20 6"/>
+    <g id="tree"><rect x="9" y="2" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="16" y="16" width="6" height="6" rx="1"/><path d="M12 8v4m-7 4v-4h14v4"/></g>
+    <g id="chip"><rect x="5" y="5" width="14" height="14" rx="2"/><path d="M9 9h6v6H9zM9 2v3m6-3v3m-6 14v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3"/></g>
+    <path id="code" d="m7 7-5 5 5 5m10-10 5 5-5 5m-3-14-4 18"/>
+  </defs>
+</svg>
+<a class="skip" href="#main">Skip to content</a>
+<header class="masthead">
+  <div class="wrap bar">
+    <a class="brand" href="../../../index.html">
+      <img class="nvidia" src="../../../_static/nvidia-logo-horiz-rgb-wht-for-screen.svg" alt="NVIDIA" width="142" height="49">
+      <img class="tree" src="../../../_static/mark.svg" alt="" width="32" height="32">GBRL
+    </a>
+    <button class="menu" aria-label="Menu" aria-controls="navigation" aria-expanded="false"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <use href="#menu"/>
+</svg></button>
+    <nav aria-label="Main" id="navigation">
+      
+        <a href="../../../index.html">Overview</a>
+      
+        <a href="../../../quickstart.html">Docs</a>
+      
+        <a href="../../../tutorial.html">Tutorial</a>
+      
+        <a href="../../../examples.html">Examples</a>
+      
+        <a href="../../../split_rl.html">Split-RL</a>
+      
+      <a href="../../../index.html#citation">Cite</a>
+    </nav>
+    <form class="searchbox" role="search" action="../../../search.html">
+      <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <use href="#search"/>
+</svg>
+      <input type="search" name="q" placeholder="Search" aria-label="Search docs" required>
+      <kbd>/</kbd>
+    </form>
+    <a class="github" href="https://github.com/NVlabs/gbrl" aria-label="GBRL on GitHub"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <use href="#github"/>
+</svg><span>GitHub</span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <use href="#external"/>
+</svg></a>
+  </div>
+</header>
+
+
+  <div class="wrap docs">
+    <nav class="sidebar" aria-label="Documentation">
+      <button class="contents" aria-expanded="false" aria-controls="chapters">Documentation <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <use href="#down"/>
+</svg></button>
+      <div id="chapters">
+        <p class="caption" role="heading"><span class="caption-text">User guide</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../../quickstart.html">Quickstart</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../quickstart.html#source-compilation">Source Compilation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../tutorial.html">Train a tree policy with GBRL</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../examples.html">Examples</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../configuration.html">Model configuration</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../split_rl.html">Split-RL</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../features.html">Feature Support Matrix</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Documentation:</span></p>
+<p class="caption" role="heading"><span class="caption-text">API reference</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../../models/index.html">Models</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../learners/index.html">Learners</a></li>
 </ul>
 
-        </div>
+        <a href="../../../genindex.html">General index</a>
       </div>
     </nav>
-
-    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
-          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../../index.html">GBRL</a>
-      </nav>
-
-      <div class="wy-nav-content">
-        <div class="rst-content">
-          <div role="navigation" aria-label="Page navigation">
-  <ul class="wy-breadcrumbs">
-      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
-          <li class="breadcrumb-item"><a href="../../index.html">Module code</a></li>
-      <li class="breadcrumb-item active">gbrl.models.gbt</li>
-      <li class="wy-breadcrumbs-aside">
-      </li>
-  </ul>
-  <hr/>
-</div>
-          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
-           <div itemprop="articleBody">
-             
+    <main id="main" class="article" role="main">
+      <div class="eyebrow">GBRL &nbsp;/&nbsp; v1.2.0</div>
+      <div class="body">
   <h1>Source code for gbrl.models.gbt</h1><div class="highlight"><pre>
 <span></span><span class="c1">##############################################################################</span>
 <span class="c1"># Copyright (c) 2024-2026, NVIDIA Corporation. All rights reserved.</span>
 <span class="c1">#</span>
 <span class="c1"># Permission is hereby granted, free of charge, to any person obtaining a</span>
-<span class="c1"># copy of this software and associated documentation files (the &quot;Software&quot;),</span>
+<span class="c1"># copy of this software and associated documentation files (the "Software"),</span>
 <span class="c1"># to deal in the Software without restriction, including without limitation</span>
 <span class="c1"># the rights to use, copy, modify, merge, publish, distribute, sublicense,</span>
 <span class="c1"># and/or sell copies of the Software, and to permit persons to whom the</span>
@@ -89,7 +130,7 @@
 <span class="c1"># The above copyright notice and this permission notice shall be included in</span>
 <span class="c1"># all copies or substantial portions of the Software.</span>
 <span class="c1">#</span>
-<span class="c1"># THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR</span>
+<span class="c1"># THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR</span>
 <span class="c1"># IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,</span>
 <span class="c1"># FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL</span>
 <span class="c1"># THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER</span>
@@ -97,30 +138,30 @@
 <span class="c1"># FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER</span>
 <span class="c1"># DEALINGS IN THE SOFTWARE.</span>
 <span class="c1">##############################################################################</span>
-<span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">"""</span>
 <span class="sd">Gradient Boosted Tree Model Module</span>
 
 <span class="sd">This module provides the GBTModel class, a general-purpose gradient boosting</span>
 <span class="sd">model for supervised learning and reinforcement learning tasks.</span>
-<span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">"""</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Dict</span><span class="p">,</span> <span class="n">List</span><span class="p">,</span> <span class="n">Optional</span><span class="p">,</span> <span class="n">Union</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">torch</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">th</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">gbrl.common.utils</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span><span class="n">NumericalData</span><span class="p">,</span> <span class="n">clip_grad_norm</span><span class="p">,</span> <span class="n">setup_optimizer</span><span class="p">,</span>
-                               <span class="n">validate_array</span><span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">gbrl.common.utils</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span><span class="n">NumericalData</span><span class="p">,</span> <span class="n">clip_grad_norm</span><span class="p">,</span> <span class="n">reshape_objective_gradients</span><span class="p">,</span>
+                               <span class="n">setup_optimizer</span><span class="p">,</span> <span class="n">validate_array</span><span class="p">)</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">gbrl.learners.gbt_learner</span><span class="w"> </span><span class="kn">import</span> <span class="n">GBTLearner</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">gbrl.models.base</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseGBT</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">gbrl.models.base</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseGBT</span><span class="p">,</span> <span class="n">step_inputs</span><span class="p">,</span> <span class="n">stored_grad</span>
 
 
 <div class="viewcode-block" id="GBTModel">
 <a class="viewcode-back" href="../../../models/gbt.html#gbrl.models.gbt.GBTModel">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">GBTModel</span><span class="p">(</span><span class="n">BaseGBT</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    General class for gradient boosting trees</span>
 
-<span class="sd">    &quot;&quot;&quot;</span>
+<span class="sd">    """</span>
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span>
                  <span class="n">tree_struct</span><span class="p">:</span> <span class="n">Dict</span><span class="p">,</span>
                  <span class="n">input_dim</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
@@ -128,15 +169,15 @@
                  <span class="n">optimizers</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="n">Dict</span><span class="p">,</span> <span class="n">List</span><span class="p">[</span><span class="n">Dict</span><span class="p">]],</span>
                  <span class="n">params</span><span class="p">:</span> <span class="n">Dict</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(),</span>
                  <span class="n">verbose</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
-                 <span class="n">device</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">&#39;cpu&#39;</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+                 <span class="n">device</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">'cpu'</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Initializes the GBT model.</span>
 
 <span class="sd">        Args:</span>
 <span class="sd">            tree_struct (Dict): Dictionary containing</span>
 <span class="sd">            tree structure information:</span>
-<span class="sd">                max_depth (int): maximum tree depth.</span>
-<span class="sd">                grow_policy (str): &#39;greedy&#39; or &#39;oblivious&#39;.</span>
+<span class="sd">                max_depth (int): maximum tree depth, in [0, 30].</span>
+<span class="sd">                grow_policy (str): 'greedy' or 'oblivious'.</span>
 <span class="sd">                n_bins (int): number of bins per feature for candidate generation.</span>
 <span class="sd">                min_data_in_leaf (int): minimum number of samples in a leaf.</span>
 <span class="sd">                par_th (int): minimum number of samples for parallelizing on CPU.</span>
@@ -145,38 +186,45 @@
 <span class="sd">            optimizer parameters or a list of dictionaries containing</span>
 <span class="sd">            optimizer parameters.</span>
 <span class="sd">                SGD optimizer must contain as:</span>
-<span class="sd">                    &#39;algo&#39;: &#39;SGD&#39;</span>
-<span class="sd">                    &#39;lr&#39; Union[float, str]: learning rate value. Constant learning rate is used by default</span>
+<span class="sd">                    'algo': 'SGD'</span>
+<span class="sd">                    'lr' Union[float, str]: learning rate value. Constant learning rate is used by default</span>
 <span class="sd">                Adam optimizer must contain (CPU only):</span>
-<span class="sd">                    &#39;algo&#39; (str): &#39;Adam&#39;</span>
-<span class="sd">                    &#39;lr&#39; Union[float, str]: learning rate value. Constant learning rate is used by default</span>
-<span class="sd">                    &#39;beta_1&#39; (float): 0.99</span>
-<span class="sd">                    &#39;beta_2&#39; (float): 0.999</span>
-<span class="sd">                    &#39;eps&#39; (float): 1.0e-8</span>
+<span class="sd">                    'algo' (str): 'Adam'</span>
+<span class="sd">                    'lr' Union[float, str]: learning rate value. Constant learning rate is used by default</span>
+<span class="sd">                    'beta_1' (float): 0.99</span>
+<span class="sd">                    'beta_2' (float): 0.999</span>
+<span class="sd">                    'eps' (float): 1.0e-8</span>
 <span class="sd">                All optimizers must contain:</span>
-<span class="sd">                    &#39;start_idx&#39;</span>
-<span class="sd">                    &#39;stop_idx&#39;</span>
+<span class="sd">                    'start_idx'</span>
+<span class="sd">                    'stop_idx'</span>
 <span class="sd">                Setting scheduler type:</span>
 <span class="sd">                Available schedulers are Constant and Linear. Constant is default.</span>
 <span class="sd">                Linear is supported on CPU, and on GPU for oblivious trees.</span>
 <span class="sd">                To specify a linear scheduler, 3 additional arguments must be</span>
 <span class="sd">                added to an optimizer dict.</span>
-<span class="sd">                    &#39;init_lr&#39; (str): &quot;lin_&lt;value&gt;&quot;</span>
-<span class="sd">                    &#39;stop_lr&#39; (float): minimum lr value</span>
-<span class="sd">                    &#39;T&#39; (int): number of total expected boosting trees,</span>
+<span class="sd">                    'init_lr' (str): "lin_&lt;value&gt;"</span>
+<span class="sd">                    'stop_lr' (float): minimum lr value</span>
+<span class="sd">                    'T' (int): number of total expected boosting trees,</span>
 <span class="sd">                               used to calculate the linear scheduling internally.</span>
 <span class="sd">                               Can be manually calculated per algorithm</span>
 <span class="sd">                               according to the total number of training steps.</span>
 <span class="sd">             params (Dict, optional): GBRL parameters such as:</span>
 <span class="sd">                control_variates (bool): use control variates (variance</span>
 <span class="sd">                reduction technique CPU only).</span>
-<span class="sd">                split_score_func (str): &quot;cosine&quot; or &quot;l2&quot;</span>
-<span class="sd">                generator_type - (str): candidate generation method &quot;Quantile&quot; or &quot;Uniform&quot;.</span>
+<span class="sd">                split_score_func (str): "cosine" or "l2"</span>
+<span class="sd">                generator_type - (str): candidate generation method "Quantile" or "Uniform".</span>
 <span class="sd">                feature_weights - (list[float]): Per-feature multiplication</span>
 <span class="sd">                weights used when choosing the best split. Weights should be &gt;= 0</span>
+<span class="sd">                Split-RL (multi-objective) parameters, see https://nvlabs.github.io/gbrl/split_rl.html:</span>
+<span class="sd">                n_objs (int): number of objectives. Defaults to 1.</span>
+<span class="sd">                lambda_objs (list[float]): one weight per objective. Defaults to ones.</span>
+<span class="sd">                lambda_penalty (float): conflict/label-impurity split penalty.</span>
+<span class="sd">                    Defaults to 1.0; 0.0 disables it.</span>
+<span class="sd">                validate_obj_labels (Optional[bool]): validate objective label</span>
+<span class="sd">                    values (default: CPU yes, CUDA no).</span>
 <span class="sd">            verbose (int, optional): verbosity level. Defaults to 0.</span>
-<span class="sd">            device (str, optional): GBRL device &#39;cpu&#39; or &#39;cuda/gpu&#39;. Defaults to &#39;cpu&#39;.</span>
-<span class="sd">        &quot;&quot;&quot;</span>
+<span class="sd">            device (str, optional): GBRL device 'cpu' or 'cuda/gpu'. Defaults to 'cpu'.</span>
+<span class="sd">        """</span>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
         <span class="k">if</span> <span class="n">optimizers</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">optimizers</span><span class="p">,</span> <span class="nb">dict</span><span class="p">):</span>
@@ -198,11 +246,11 @@
 <div class="viewcode-block" id="GBTModel.set_bias">
 <a class="viewcode-back" href="../../../models/gbt.html#gbrl.models.gbt.GBTModel.set_bias">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">set_bias</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">bias</span><span class="p">:</span> <span class="n">NumericalData</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Sets GBRL bias</span>
+<span class="w">        </span><span class="sd">"""Sets GBRL bias</span>
 
 <span class="sd">        Args:</span>
 <span class="sd">            bias (NumericalData)</span>
-<span class="sd">        &quot;&quot;&quot;</span>
+<span class="sd">        """</span>
         <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">bias</span><span class="p">,</span> <span class="n">th</span><span class="o">.</span><span class="n">Tensor</span><span class="p">):</span>
             <span class="n">bias</span> <span class="o">=</span> <span class="n">bias</span><span class="o">.</span><span class="n">clone</span><span class="p">()</span><span class="o">.</span><span class="n">detach</span><span class="p">()</span><span class="o">.</span><span class="n">cpu</span><span class="p">()</span><span class="o">.</span><span class="n">numpy</span><span class="p">()</span>
         <span class="c1"># GBRL works with 2D numpy arrays.</span>
@@ -213,13 +261,12 @@
 
 <div class="viewcode-block" id="GBTModel.set_bias_from_targets">
 <a class="viewcode-back" href="../../../models/gbt.html#gbrl.models.gbt.GBTModel.set_bias_from_targets">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">set_bias_from_targets</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">targets</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
-                                                   <span class="n">th</span><span class="o">.</span><span class="n">Tensor</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Sets bias as mean of targets</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">set_bias_from_targets</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">targets</span><span class="p">:</span> <span class="n">NumericalData</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Sets bias as mean of targets</span>
 
 <span class="sd">        Args:</span>
 <span class="sd">            targets (NumericalData): Targets</span>
-<span class="sd">        &quot;&quot;&quot;</span>
+<span class="sd">        """</span>
         <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">targets</span><span class="p">,</span> <span class="n">th</span><span class="o">.</span><span class="n">Tensor</span><span class="p">):</span>
             <span class="n">arr</span> <span class="o">=</span> <span class="n">targets</span><span class="o">.</span><span class="n">clone</span><span class="p">()</span><span class="o">.</span><span class="n">detach</span><span class="p">()</span><span class="o">.</span><span class="n">cpu</span><span class="p">()</span><span class="o">.</span><span class="n">numpy</span><span class="p">()</span>
         <span class="k">else</span><span class="p">:</span>
@@ -240,32 +287,28 @@
              <span class="n">X</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">NumericalData</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
              <span class="n">grads</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">NumericalData</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
              <span class="n">max_grad_norm</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+             <span class="n">obj_labels</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">NumericalData</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
              <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Perform a boosting step (fits a single tree on the gradients)</span>
 
 <span class="sd">        Args:</span>
 <span class="sd">            X (NumericalData): inputs</span>
 <span class="sd">            max_grad_norm (float, optional): perform gradient clipping by norm. Defaults to None.</span>
 <span class="sd">            grads (Optional[NumericalData], optional): manually calculated gradients. Defaults to None.</span>
+<span class="sd">                Required when n_objs &gt; 1: shape (n_objs, n_samples, output_dim).</span>
+<span class="sd">            obj_labels (Optional[NumericalData]): objective labels vector.</span>
 
-<span class="sd">        &quot;&quot;&quot;</span>
-        <span class="k">if</span> <span class="n">X</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="k">assert</span> <span class="bp">self</span><span class="o">.</span><span class="n">input</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">,</span> <span class="p">(</span><span class="s2">&quot;Cannot update trees without input.&quot;</span>
-                                            <span class="s2">&quot;Make sure model is called with requires_grad=True&quot;</span><span class="p">)</span>
-            <span class="n">X</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">input</span>
-        <span class="n">n_samples</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">X</span><span class="p">)</span>
-
+<span class="sd">        """</span>
+        <span class="n">X</span><span class="p">,</span> <span class="n">n_samples</span> <span class="o">=</span> <span class="n">step_inputs</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">input</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">learner</span><span class="o">.</span><span class="n">input_dim</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">grads</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="k">assert</span> <span class="bp">self</span><span class="o">.</span><span class="n">params</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">,</span> <span class="s2">&quot;params must be set to compute gradients.&quot;</span>
-            <span class="k">assert</span> <span class="nb">isinstance</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">params</span><span class="p">,</span> <span class="n">th</span><span class="o">.</span><span class="n">Tensor</span><span class="p">),</span> <span class="s2">&quot;params must be a Tensor to compute gradients.&quot;</span>
-            <span class="k">assert</span> <span class="bp">self</span><span class="o">.</span><span class="n">params</span><span class="o">.</span><span class="n">grad</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">,</span> <span class="s2">&quot;params.grad must be set to compute gradients.&quot;</span>
-            <span class="n">grads</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">params</span><span class="o">.</span><span class="n">grad</span><span class="o">.</span><span class="n">detach</span><span class="p">()</span> <span class="o">*</span> <span class="n">n_samples</span>
-
+            <span class="n">grads</span> <span class="o">=</span> <span class="n">stored_grad</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">params</span><span class="p">,</span> <span class="n">n_samples</span><span class="p">)</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">learner</span><span class="o">.</span><span class="n">n_objs</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
+            <span class="n">grads</span> <span class="o">=</span> <span class="n">reshape_objective_gradients</span><span class="p">(</span><span class="n">grads</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">learner</span><span class="o">.</span><span class="n">n_objs</span><span class="p">,</span> <span class="n">n_samples</span><span class="p">,</span>
+                                                <span class="bp">self</span><span class="o">.</span><span class="n">learner</span><span class="o">.</span><span class="n">output_dim</span><span class="p">)</span>
         <span class="n">grads</span> <span class="o">=</span> <span class="n">clip_grad_norm</span><span class="p">(</span><span class="n">grads</span><span class="p">,</span> <span class="n">max_grad_norm</span><span class="p">)</span>
         <span class="n">validate_array</span><span class="p">(</span><span class="n">grads</span><span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">learner</span><span class="o">.</span><span class="n">step</span><span class="p">(</span><span class="n">inputs</span><span class="o">=</span><span class="n">X</span><span class="p">,</span> <span class="n">grads</span><span class="o">=</span><span class="n">grads</span><span class="p">)</span>
-
+        <span class="bp">self</span><span class="o">.</span><span class="n">learner</span><span class="o">.</span><span class="n">step</span><span class="p">(</span><span class="n">inputs</span><span class="o">=</span><span class="n">X</span><span class="p">,</span> <span class="n">grads</span><span class="o">=</span><span class="n">grads</span><span class="p">,</span> <span class="n">obj_labels</span><span class="o">=</span><span class="n">obj_labels</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">grads</span> <span class="o">=</span> <span class="n">grads</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">input</span> <span class="o">=</span> <span class="kc">None</span></div>
 
@@ -276,8 +319,8 @@
             <span class="n">targets</span><span class="p">:</span> <span class="n">NumericalData</span><span class="p">,</span>
             <span class="n">iterations</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
             <span class="n">shuffle</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
-            <span class="n">loss_type</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">&#39;MultiRMSE&#39;</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+            <span class="n">loss_type</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">'MultiRMSE'</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Fit multiple iterations (as in supervised learning)</span>
 
 <span class="sd">        Args:</span>
@@ -285,100 +328,103 @@
 <span class="sd">            targets (NumericalData): targets</span>
 <span class="sd">            iterations (int): number of boosting iterations</span>
 <span class="sd">            shuffle (bool, optional): Shuffle dataset. Defaults to True.</span>
-<span class="sd">            loss_type (str, optional): Loss to use (only MultiRMSE is currently implemented ). Defaults to &#39;MultiRMSE&#39;.</span>
+<span class="sd">            loss_type (str, optional): Loss to use (only MultiRMSE is currently implemented ). Defaults to 'MultiRMSE'.</span>
 
 <span class="sd">        Returns:</span>
 <span class="sd">            float: final loss over all examples.</span>
-<span class="sd">        &quot;&quot;&quot;</span>
+<span class="sd">        """</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">learner</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">targets</span><span class="p">,</span> <span class="n">iterations</span><span class="p">,</span> <span class="n">shuffle</span><span class="p">,</span> <span class="n">loss_type</span><span class="p">)</span></div>
 
 
 <div class="viewcode-block" id="GBTModel.load_learner">
 <a class="viewcode-back" href="../../../models/gbt.html#gbrl.models.gbt.GBTModel.load_learner">[docs]</a>
     <span class="nd">@classmethod</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">load_learner</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">load_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">device</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">&quot;GBTModel&quot;</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Loads GBRL model from a file</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">load_learner</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">load_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">device</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"GBTModel"</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Loads GBRL model from a file</span>
 
 <span class="sd">        Args:</span>
 <span class="sd">            load_name (str): full path to file name</span>
 
 <span class="sd">        Returns:</span>
 <span class="sd">            GBRL instance</span>
-<span class="sd">        &quot;&quot;&quot;</span>
+<span class="sd">        """</span>
         <span class="n">instance</span> <span class="o">=</span> <span class="bp">cls</span><span class="o">.</span><span class="fm">__new__</span><span class="p">(</span><span class="bp">cls</span><span class="p">)</span>
+        <span class="n">BaseGBT</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">instance</span><span class="p">)</span>
         <span class="n">instance</span><span class="o">.</span><span class="n">learner</span> <span class="o">=</span> <span class="n">GBTLearner</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">load_name</span><span class="p">,</span> <span class="n">device</span><span class="p">)</span>
-        <span class="n">instance</span><span class="o">.</span><span class="n">params</span> <span class="o">=</span> <span class="kc">None</span>
         <span class="k">return</span> <span class="n">instance</span></div>
 
 
-    <span class="k">def</span><span class="w"> </span><span class="fm">__call__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">X</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="n">th</span><span class="o">.</span><span class="n">Tensor</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">],</span>
+<div class="viewcode-block" id="GBTModel.__call__">
+<a class="viewcode-back" href="../../../models/gbt.html#gbrl.models.gbt.GBTModel.__call__">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__call__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">X</span><span class="p">:</span> <span class="n">NumericalData</span><span class="p">,</span>
                  <span class="n">requires_grad</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span> <span class="n">start_idx</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-                 <span class="n">stop_idx</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">tensor</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Union</span><span class="p">[</span><span class="n">th</span><span class="o">.</span><span class="n">Tensor</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
-<span class="sd">        Returns GBRL&#39;s output as either a Tensor or a numpy array. if</span>
+                 <span class="n">stop_idx</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">tensor</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">NumericalData</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Returns GBRL's output as either a Tensor or a numpy array. if</span>
 <span class="sd">        `requires_grad=True` then stores differentiable parameters</span>
 <span class="sd">        in self.params. Return type/device is identical to the input type/device.</span>
 
 <span class="sd">        Args:</span>
-<span class="sd">            X (Union[th.Tensor, np.ndarray]): Input</span>
+<span class="sd">            X (NumericalData): Input</span>
 <span class="sd">            requires_grad (bool, optional). Defaults to True.</span>
 <span class="sd">            start_idx (int, optional): start tree index for prediction. Defaults to 0.</span>
-<span class="sd">            stop_idx (_type_, optional): stop tree index for prediction</span>
+<span class="sd">            stop_idx (int, optional): stop tree index for prediction</span>
 <span class="sd">            (uses all trees in the ensemble if set to 0). Defaults to None.</span>
 <span class="sd">            tensor (bool, optional): Return PyTorch Tensor, False returns a numpy array. Defaults to True.</span>
 
 <span class="sd">        Returns:</span>
-<span class="sd">            Union[th.Tensor, np.ndarray]: Returns model predictions</span>
-<span class="sd">        &quot;&quot;&quot;</span>
+<span class="sd">            NumericalData: Returns model predictions</span>
+<span class="sd">        """</span>
         <span class="n">y_pred</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">learner</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">requires_grad</span><span class="p">,</span> <span class="n">start_idx</span><span class="p">,</span> <span class="n">stop_idx</span><span class="p">,</span> <span class="n">tensor</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">requires_grad</span><span class="p">:</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">grads</span> <span class="o">=</span> <span class="kc">None</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">params</span> <span class="o">=</span> <span class="n">y_pred</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">input</span> <span class="o">=</span> <span class="n">X</span>
-        <span class="k">return</span> <span class="n">y_pred</span>
+        <span class="k">return</span> <span class="n">y_pred</span></div>
+
 
 <div class="viewcode-block" id="GBTModel.print_tree">
 <a class="viewcode-back" href="../../../models/gbt.html#gbrl.models.gbt.GBTModel.print_tree">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">print_tree</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">tree_idx</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Prints tree information</span>
+<span class="w">        </span><span class="sd">"""Prints tree information</span>
 
 <span class="sd">        Args:</span>
 <span class="sd">            tree_idx (int): tree index to print</span>
-<span class="sd">        &quot;&quot;&quot;</span>
+<span class="sd">        """</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">learner</span><span class="o">.</span><span class="n">print_tree</span><span class="p">(</span><span class="n">tree_idx</span><span class="p">)</span></div>
 
 
 <div class="viewcode-block" id="GBTModel.plot_tree">
 <a class="viewcode-back" href="../../../models/gbt.html#gbrl.models.gbt.GBTModel.plot_tree">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">plot_tree</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">tree_idx</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">filename</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Plots tree using (only works if GBRL was compiled with graphviz)</span>
+<span class="w">        </span><span class="sd">"""Plots tree using (only works if GBRL was compiled with graphviz)</span>
 
 <span class="sd">        Args:</span>
 <span class="sd">            tree_idx (int): tree index to plot</span>
 <span class="sd">            filename (str): .png filename to save</span>
-<span class="sd">        &quot;&quot;&quot;</span>
+<span class="sd">        """</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">learner</span><span class="o">.</span><span class="n">plot_tree</span><span class="p">(</span><span class="n">tree_idx</span><span class="p">,</span> <span class="n">filename</span><span class="p">)</span></div>
 
 
 <div class="viewcode-block" id="GBTModel.copy">
 <a class="viewcode-back" href="../../../models/gbt.html#gbrl.models.gbt.GBTModel.copy">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">copy</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">&quot;GBTModel&quot;</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Copy class instance</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">copy</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"GBTModel"</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Copy class instance</span>
 
 <span class="sd">        Returns:</span>
 <span class="sd">            GradientBoostingTrees: copy of current instance. The actual type</span>
 <span class="sd">            will be the type of the subclass that calls this method.</span>
-<span class="sd">        &quot;&quot;&quot;</span>
+<span class="sd">        """</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">__copy__</span><span class="p">()</span></div>
 
 
-    <span class="k">def</span><span class="w"> </span><span class="nf">__copy__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">&quot;GBTModel&quot;</span><span class="p">:</span>
-        <span class="k">assert</span> <span class="bp">self</span><span class="o">.</span><span class="n">learner</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">,</span> <span class="s2">&quot;learner must be initialized first.&quot;</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">__copy__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"GBTModel"</span><span class="p">:</span>
+        <span class="k">assert</span> <span class="bp">self</span><span class="o">.</span><span class="n">learner</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">,</span> <span class="s2">"learner must be initialized first."</span>
 
         <span class="n">learner</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">learner</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
-        <span class="k">assert</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">learner</span><span class="o">.</span><span class="n">input_dim</span><span class="p">,</span> <span class="nb">int</span><span class="p">),</span> <span class="s2">&quot;learner.input_dim must be int&quot;</span>
-        <span class="k">assert</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">learner</span><span class="o">.</span><span class="n">output_dim</span><span class="p">,</span> <span class="nb">int</span><span class="p">),</span> <span class="s2">&quot;learner.output_dim must be int&quot;</span>
-        <span class="k">assert</span> <span class="n">learner</span><span class="o">.</span><span class="n">optimizers</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">,</span> <span class="s2">&quot;learner.optimizers must be initialized&quot;</span>
+        <span class="k">assert</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">learner</span><span class="o">.</span><span class="n">input_dim</span><span class="p">,</span> <span class="nb">int</span><span class="p">),</span> <span class="s2">"learner.input_dim must be int"</span>
+        <span class="k">assert</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">learner</span><span class="o">.</span><span class="n">output_dim</span><span class="p">,</span> <span class="nb">int</span><span class="p">),</span> <span class="s2">"learner.output_dim must be int"</span>
+        <span class="k">assert</span> <span class="n">learner</span><span class="o">.</span><span class="n">optimizers</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">,</span> <span class="s2">"learner.optimizers must be initialized"</span>
         <span class="n">copy_</span> <span class="o">=</span> <span class="n">GBTModel</span><span class="p">(</span><span class="n">tree_struct</span><span class="o">=</span><span class="n">learner</span><span class="o">.</span><span class="n">tree_struct</span><span class="p">,</span>
                          <span class="n">input_dim</span><span class="o">=</span><span class="n">learner</span><span class="o">.</span><span class="n">input_dim</span><span class="p">,</span>
                          <span class="n">output_dim</span><span class="o">=</span><span class="n">learner</span><span class="o">.</span><span class="n">output_dim</span><span class="p">,</span>
@@ -390,32 +436,31 @@
         <span class="k">return</span> <span class="n">copy_</span></div>
 
 </pre></div>
-
-           </div>
-          </div>
-          <footer>
-
-  <hr/>
-
-  <div role="contentinfo">
-    <p>&#169; Copyright 2024-2026, NVIDIA Corporation.</p>
+</div>
+      <nav class="pagination" aria-label="Related pages">
+        
+        
+      </nav>
+    </main>
   </div>
 
-  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
-    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
-    provided by <a href="https://readthedocs.org">Read the Docs</a>.
-   
 
+<footer>
+  <div class="wrap">
+    <div class="attribution">
+      <a href="https://www.nvidia.com/">
+        <img src="../../../_static/nvidia-logo-horiz-rgb-1c-blk-for-screen.svg" alt="NVIDIA" width="142" height="49">
+      </a>
+      <small>Copyright © 2024-2026, NVIDIA Corporation.</small>
+      <small>GBRL is available under the <a href="https://github.com/NVlabs/gbrl/blob/master/LICENSE">NVIDIA MIT License</a>.</small>
+    </div>
+    <a href="../../../quickstart.html">Docs</a>
+    <a href="https://github.com/NVlabs/gbrl/issues">Issues</a>
+    <a href="https://github.com/NVlabs/gbrl">GitHub <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <use href="#external"/>
+</svg></a>
+  </div>
 </footer>
-        </div>
-      </div>
-    </section>
-  </div>
-  <script>
-      jQuery(function () {
-          SphinxRtdTheme.Navigation.enable(true);
-      });
-  </script> 
 
-</body>
+  </body>
 </html>

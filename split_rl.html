@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="./">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+<title>Split-RL — GBRL 1.2.0 documentation</title>
+
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=d75fae25" />
+    <link rel="stylesheet" type="text/css" href="_static/basic.css?v=29da98fa" />
+    <link rel="stylesheet" type="text/css" href="_static/site.css?v=94c7a1f6" />
+    <script src="_static/documentation_options.js?v=6efca38a"></script>
+    <script src="_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script defer="defer" src="_static/site.js?v=da2f39f1"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="Feature Support Matrix" href="features.html" />
+    <link rel="prev" title="Model configuration" href="configuration.html" />
+<link rel="icon" type="image/svg+xml" sizes="any" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMiIgaGVpZ2h0PSIzMiIgdmlld0JveD0iMCAwIDMyIDMyIiBzaGFwZS1yZW5kZXJpbmc9ImNyaXNwRWRnZXMiPgogIDxwYXRoIGZpbGw9IiNiNGVmNTYiIGQ9Ik0xNCAxaDR2NGg0djRoNHY0aC01djNoNXY0aDR2NUgxOHY2aC00di02SDJ2LTVoNHYtNGg1di0zSDZWOWg0VjVoNHoiLz4KICA8cGF0aCBmaWxsPSIjNDliOTgxIiBkPSJNMTYgNWgydjRoNHY0aC00djRoNHY0aDR2NGgtOHY2aC0yeiIvPgo8L3N2Zz4K">
+
+<noscript>
+  <style>
+    .menu, .contents, .switch, .copy, .searchbox { display: none; }
+    @media (max-width: 1010px) {
+      .masthead { position: static; }
+      .bar { height: auto; flex-wrap: wrap; padding-block: 12px; gap: 12px; }
+      .github { margin-left: auto; }
+      #navigation { position: static; display: flex; flex-wrap: wrap; order: 1; gap: 12px; padding: 0; border: 0; box-shadow: none; }
+      #chapters { display: block; }
+    }
+  </style>
+</noscript>
+
+  </head><body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <g id="search"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></g>
+    <path id="menu" d="M3 6h18M3 12h18M3 18h18"/>
+    <path id="arrow" d="M4 12h16m-7-7 7 7-7 7"/>
+    <path id="external" d="M5 19 19 5M6 5h13v13"/>
+    <path id="down" d="m5 9 7 7 7-7"/>
+    <path id="notebook" d="M5 3h15v18H5ZM3 7h4m-4 5h4m-4 5h4m4-9h5m-5 4h5"/>
+    <path id="github" stroke="none" fill="currentColor" d="M12 .7a11.6 11.6 0 0 0-3.67 22.6c.58.1.79-.25.79-.56v-2.18c-3.23.7-3.91-1.37-3.91-1.37-.53-1.34-1.3-1.7-1.3-1.7-1.05-.72.08-.7.08-.7 1.16.08 1.78 1.19 1.78 1.19 1.04 1.77 2.72 1.26 3.38.96.11-.75.41-1.26.74-1.55-2.58-.29-5.29-1.29-5.29-5.74 0-1.27.45-2.31 1.19-3.12-.12-.29-.52-1.48.11-3.08 0 0 .98-.31 3.2 1.19a11.2 11.2 0 0 1 5.82 0c2.22-1.5 3.19-1.19 3.19-1.19.64 1.6.24 2.79.12 3.08.74.81 1.19 1.85 1.19 3.12 0 4.46-2.72 5.44-5.31 5.73.42.36.79 1.07.79 2.16v3.2c0 .31.21.67.8.56A11.6 11.6 0 0 0 12 .7Z"/>
+    <g id="copy"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v9a1 1 0 0 0 1 1h1"/></g>
+    <path id="terminal" d="m4 6 6 6-6 6m9 0h7"/>
+    <path id="check" d="m4 12 5 5L20 6"/>
+    <g id="tree"><rect x="9" y="2" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="16" y="16" width="6" height="6" rx="1"/><path d="M12 8v4m-7 4v-4h14v4"/></g>
+    <g id="chip"><rect x="5" y="5" width="14" height="14" rx="2"/><path d="M9 9h6v6H9zM9 2v3m6-3v3m-6 14v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3"/></g>
+    <path id="code" d="m7 7-5 5 5 5m10-10 5 5-5 5m-3-14-4 18"/>
+  </defs>
+</svg>
+<a class="skip" href="#main">Skip to content</a>
+<header class="masthead">
+  <div class="wrap bar">
+    <a class="brand" href="index.html">
+      <img class="nvidia" src="_static/nvidia-logo-horiz-rgb-wht-for-screen.svg" alt="NVIDIA" width="142" height="49">
+      <img class="tree" src="_static/mark.svg" alt="" width="32" height="32">GBRL
+    </a>
+    <button class="menu" aria-label="Menu" aria-controls="navigation" aria-expanded="false"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <use href="#menu"/>
+</svg></button>
+    <nav aria-label="Main" id="navigation">
+      
+        <a href="index.html">Overview</a>
+      
+        <a href="quickstart.html">Docs</a>
+      
+        <a href="tutorial.html">Tutorial</a>
+      
+        <a href="examples.html">Examples</a>
+      
+        <a href="#" aria-current="page">Split-RL</a>
+      
+      <a href="index.html#citation">Cite</a>
+    </nav>
+    <form class="searchbox" role="search" action="search.html">
+      <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <use href="#search"/>
+</svg>
+      <input type="search" name="q" placeholder="Search" aria-label="Search docs" required>
+      <kbd>/</kbd>
+    </form>
+    <a class="github" href="https://github.com/NVlabs/split_rl" aria-label="Split-RL on GitHub"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <use href="#github"/>
+</svg><span>GitHub</span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <use href="#external"/>
+</svg></a>
+  </div>
+</header>
+
+
+  <div class="wrap docs">
+    <nav class="sidebar" aria-label="Documentation">
+      <button class="contents" aria-expanded="false" aria-controls="chapters">Documentation <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <use href="#down"/>
+</svg></button>
+      <div id="chapters">
+        <p class="caption" role="heading"><span class="caption-text">User guide</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="quickstart.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="quickstart.html#source-compilation">Source Compilation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="tutorial.html">Train a tree policy with GBRL</a></li>
+<li class="toctree-l1"><a class="reference internal" href="examples.html">Examples</a></li>
+<li class="toctree-l1"><a class="reference internal" href="configuration.html">Model configuration</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Split-RL</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#ice-or-bridge">1. Ice or bridge?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#what-if-we-average-the-gradients">2. What if we average the gradients?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#training">3. Training</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#how-split-rl-scores-a-split">4. How Split-RL scores a split</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#results">5. Results</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#configuration-and-inputs">Configuration and inputs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#actor-and-critics">Actor and critics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#loading-older-models">Loading older models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#limitations">Limitations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#citation">Citation</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="features.html">Feature Support Matrix</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">API reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="models/index.html">Models</a></li>
+<li class="toctree-l1"><a class="reference internal" href="learners/index.html">Learners</a></li>
+</ul>
+
+        <a href="genindex.html">General index</a>
+      </div>
+    </nav>
+    <main id="main" class="article" role="main">
+      <div class="eyebrow">GBRL &nbsp;/&nbsp; v1.2.0</div>
+      <div class="body">
+  <section id="split-rl">
+<h1>Split-RL<a class="headerlink" href="#split-rl" title="Link to this heading">¶</a></h1>
+<p>In multi-objective reinforcement learning, two goals can clash in
+just a few states. Take a robot that needs to cross a river quickly
+and keep its cargo safe. When it’s empty, only speed matters.</p>
+<p>The gradients can tell us when the goals clash. They can’t tell us
+which one matters more. Often we already know that from a rule, a
+sensor or experience. Split-RL lets us use that knowledge during
+training.</p>
+<p>We’ll use a <strong>toy problem with just eight states</strong> to show how
+gradients can cancel each other out. The numbers are small enough
+to add up by hand and see why the first tree picks one split over another.</p>
+<section id="ice-or-bridge">
+<h2>1. Ice or bridge?<a class="headerlink" href="#ice-or-bridge" title="Link to this heading">¶</a></h2>
+<p>Crossing the ice takes 4 seconds. The bridge takes 6. There’s a one-second
+wait on one of the routes, so the ice is always faster. The trouble
+is that a rough ride over the ice can damage a crate.</p>
+<p>A load sensor gives us all we need to label each trip.</p>
+<ul class="simple">
+<li><p><strong>Empty (0)</strong> — save time.</p></li>
+<li><p><strong>Loaded (1)</strong> — protect the crate.</p></li>
+</ul>
+<p>Leave the crate on the robot and move the ice to the lower route.
+The green path switches sides. The label stays the same.</p>
+<figure class="fork-demo">
+  <div class="fork-controls">
+    <label>Robot<select name="load"><option value="1">Loaded</option><option value="0">Empty</option></select></label>
+    <label>Ice<select name="ice"><option value="1">Upper</option><option value="-1">Lower</option></select></label>
+    <label>1 s queue<select name="queue"><option value="1">Lower</option><option value="-1">Upper</option></select></label>
+  </div>
+  <svg viewBox="0 0 600 316" role="img" aria-label="A loaded robot should cross the lower wooden bridge to reach the depot.">
+    <defs>
+      <g id="fir">
+        <ellipse cx="3" cy="0" rx="18" ry="5" fill="#286560" opacity=".13"/>
+        <path d="M0 0V-14" stroke="#675849" stroke-width="5"/>
+        <path d="M-17-6L-8-22H-13L0-49L13-22H8L17-6Z" fill="#196352"/>
+        <path d="M0-49V-6H17L8-22H13Z" fill="#103e39"/>
+        <path d="M-9-30L0-49L9-30L1-35L-2-31L-4-34Z" fill="white"/>
+      </g>
+      <g id="pines">
+        <use href="#fir" transform="translate(31 -10) scale(.78)"/>
+        <use href="#fir" transform="scale(1.23)"/>
+        <use href="#fir" transform="translate(18 7) scale(.65)"/>
+      </g>
+      <pattern id="planks" width="15" height="46" patternUnits="userSpaceOnUse">
+        <path fill="#dea662" stroke="#935732" stroke-width="2" d="M0 0H15V46H0Z"/>
+        <path d="M5 2V43" stroke="#f7ce92" stroke-width="3"/>
+      </pattern>
+      <path id="fork-path" d="M86 158C145 158 122 83 211 83H385C465 83 449 158 516 158"/>
+      <g id="track">
+        <use href="#fork-path" stroke="#c2d4ca" stroke-width="36"/>
+        <use href="#fork-path" stroke="#fffdf4" stroke-width="31"/>
+      </g>
+    </defs>
+    <path fill="#e3f2ee" d="M0 0H600V316H0Z"/>
+    <path fill="#cbe4db" d="M0 120Q96 126 134 60T245 0H0ZM390 316Q492 179 600 210V316ZM400 0Q476 84 600 94V0ZM0 219Q84 190 160 316H0Z"/>
+    <path d="M290-30C242 58 344 105 298 170S324 292 302 365" fill="none" stroke="#fff" stroke-width="104"/>
+    <path d="M290-30C242 58 344 105 298 170S324 292 302 365" fill="none" stroke="#68b8c9" stroke-width="88"/>
+    <path d="M274 46Q281 73 304 112T277 210M334 138Q333 157 318 181M305 258L315 294" stroke="#398ba7" fill="none" stroke-linecap="round" stroke-width="10" opacity=".6"/>
+    <path d="M297 120l6 14m-27 37l9-16m24 42l9-15m-4-70l4 9m-20 165l4 15" stroke="white" stroke-width="4" stroke-linecap="round" opacity=".8"/>
+    <use href="#pines" x="35" y="84"/><use href="#pines" x="112" y="58"/>
+    <use href="#pines" x="467" y="60"/><use href="#pines" x="544" y="91"/>
+    <use href="#pines" x="32" y="282"/><use href="#pines" x="113" y="313"/>
+    <use href="#pines" x="460" y="297"/><use href="#pines" x="543" y="263"/>
+    <use href="#fir" x="196" y="191"/><use href="#fir" x="411" y="178"/>
+    <g fill="none"><use href="#track"/><use href="#track" transform="translate(0 316) scale(1 -1)"/></g>
+    <g class="bridges">
+      <path d="M235 59L267 54L309 60L342 54L368 68L361 109L310 104L277 112L229 104Z" stroke="white" stroke-width="4" fill="#b3ebff"/>
+      <path d="M242 97l34-36m11 44l41-44m-28 43l23-25m13 21l23-24" stroke="white" stroke-width="5" opacity=".9"/>
+      <rect x="225" y="210" width="150" height="46" rx="4" fill="url(#planks)" stroke="#875332" stroke-width="3"/>
+      <path d="M219 214H381M219 252H381" stroke="#724426" stroke-width="5" stroke-linecap="round"/>
+    </g>
+    <g fill="none" stroke-linecap="round" stroke-dasharray="6 13" stroke-width="6" stroke="#93a8a4">
+      <use href="#fork-path" class="upper-track"/>
+      <use href="#fork-path" class="lower-track" transform="translate(0 316) scale(1 -1)" stroke="#08704e" stroke-width="9"/>
+    </g>
+    <g transform="translate(69 157)" stroke="#103e39" stroke-width="4">
+      <rect x="-28" y="-13" width="60" height="37" rx="11" fill="#b4ef56"/>
+      <rect x="4" y="-7" width="29" height="16" rx="6" fill="#103e39"/>
+      <path d="M13-2V4M24-2V4" stroke="white"/>
+      <circle cx="-12" cy="23" r="9" fill="#fff"/><circle cx="20" cy="23" r="9" fill="#fff"/>
+      <g class="crate" stroke="#824017" stroke-width="3">
+        <rect x="-26" y="-44" width="34" height="31" rx="2" fill="#ffb459"/>
+        <path d="M-25-43L7-14M-25-14L7-43"/>
+      </g>
+    </g>
+    <g transform="translate(535 151)" stroke="#173f38" stroke-width="4" stroke-linejoin="round">
+      <path d="M-32 30V-8L0-28L32-8V30Z" fill="#fff4d7"/>
+      <path d="M-39-6L0-36L39-6L34 0L0-24L-34 0Z" fill="#ed8540"/>
+      <path d="M-16 30V-4H16V30Z" fill="#326450"/>
+      <path d="M0-36V-61" /><path fill="#eb7735" stroke="none" d="M2-62L29-54L2-46Z"/>
+    </g>
+    <g text-anchor="middle" font-size="22" font-weight="650" fill="#fff">
+      <rect x="201" y="9" width="198" height="38" rx="19" fill="#103e39"/>
+      <text class="upper-time" x="300" y="36">Ice · 4 s</text>
+      <rect x="201" y="269" width="198" height="38" rx="19" fill="#103e39"/>
+      <text class="lower-time" x="300" y="296">Bridge · 7 s</text>
+    </g>
+  </svg>
+  <figcaption aria-live="polite">
+    <strong>Label 1 · Protect the crate</strong>
+    <span>Take the lower route. The bridge takes 3 seconds longer, but the crate is safe.</span>
+    <div class="fork-odds">
+      <b>Chance of taking the lower route after one update</b>
+      <div>GBT<output>50.0%</output></div>
+      <div>Split-RL<output>62.2%</output></div>
+    </div>
+  </figcaption>
+</figure>
+<p>The numbers show the probability of the green route after one update.
+All models get the ice, the load and the queue as inputs.</p>
+<p><strong>Why trees?</strong> A gradient-boosted tree (GBT) can put empty and loaded
+trips in different leaves. Each leaf gets its own update. Split-RL uses
+the labels to help choose splits and mix the gradients in each leaf.</p>
+<p>A multilayer perceptron (MLP) shares weights across trips. Training
+on a loaded trip can change what the robot does on an empty one too.</p>
+<p>This example simplifies the paper’s
+<a class="reference external" href="https://arxiv.org/pdf/2611.34799#page=19">FragileCrossing task</a>
+to a single choice. For the trees, see
+<a class="reference external" href="https://github.com/NVlabs/gbrl">NVlabs/gbrl</a>. For the agents and
+scripts to reproduce the paper, see
+<a class="reference external" href="https://github.com/NVlabs/split_rl">NVlabs/split_rl</a>.</p>
+<p><a class="reference download internal" download="" href="_downloads/492185d3d7b685a4c44571dabdb1a57e/split.py"><code class="xref download docutils literal notranslate"><span class="pre">Download</span> <span class="pre">split.py</span></code></a> · <a class="reference internal" href="tutorial.html"><span class="doc">Open the notebook</span></a> · <a class="reference internal" href="quickstart.html"><span class="doc">Installation</span></a></p>
+</section>
+<section id="what-if-we-average-the-gradients">
+<h2>2. What if we average the gradients?<a class="headerlink" href="#what-if-we-average-the-gradients" title="Link to this heading">¶</a></h2>
+<p>Run <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">split.py</span></code> on CPU with GBRL 1.2. The script tries all
+eight combinations of ice, load and queue.</p>
+<p>Each second costs one point on the time score. Taking a crate over
+the ice costs two points on the cargo score. For each objective,
+we subtract the lower route’s score from the upper route’s.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">itertools</span><span class="w"> </span><span class="kn">import</span> <span class="n">product</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">torch</span><span class="w"> </span><span class="kn">import</span> <span class="n">nn</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">gbrl.models</span><span class="w"> </span><span class="kn">import</span> <span class="n">GBTModel</span>
+
+<span class="c1"># All combinations of ice, load and queue.</span>
+<span class="c1"># ice = 1: ice on the upper route. queue = 1: queue on the lower route.</span>
+<span class="n">obs</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="n">product</span><span class="p">([</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">])),</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">)</span>
+<span class="n">ice</span><span class="p">,</span> <span class="n">loaded</span><span class="p">,</span> <span class="n">queue</span> <span class="o">=</span> <span class="n">obs</span><span class="o">.</span><span class="n">T</span>
+<span class="n">labels</span> <span class="o">=</span> <span class="n">loaded</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">int32</span><span class="p">)</span>  <span class="c1"># 0: time, 1: cargo</span>
+
+<span class="c1"># Return of the upper route minus return of the lower route.</span>
+<span class="n">speed</span> <span class="o">=</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">ice</span> <span class="o">+</span> <span class="n">queue</span>
+<span class="n">cargo</span> <span class="o">=</span> <span class="o">-</span><span class="mi">2</span> <span class="o">*</span> <span class="n">ice</span> <span class="o">*</span> <span class="n">loaded</span>
+<span class="n">signals</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">stack</span><span class="p">([</span><span class="n">speed</span><span class="p">,</span> <span class="n">cargo</span><span class="p">])[:,</span> <span class="p">:,</span> <span class="kc">None</span><span class="p">]</span>
+<span class="n">average</span> <span class="o">=</span> <span class="n">signals</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+<span class="n">steps</span> <span class="o">=</span> <span class="mi">100</span>
+</pre></div>
+</div>
+<p>Start with a loaded robot, ice on the upper route and a queue on the
+lower one. The ice takes 4 seconds and the bridge takes 7. Going over
+the ice saves 3 seconds but costs 2 cargo points.</p>
+<p>Let <em>p</em> be the chance of taking the upper route. To get the gradient
+of the expected return with respect to the upper route’s logit,
+multiply the score difference by <em>p × (1 − p)</em>.</p>
+<p>At first both routes are equally likely, so <em>p</em> = 0.5.</p>
+<ul class="simple">
+<li><p>Time gives us 0.25 × 3 = <strong>+0.75</strong>.</p></li>
+<li><p>Cargo gives us 0.25 × (−2) = <strong>−0.50</strong>.</p></li>
+</ul>
+<p>The average is <strong>+0.125</strong>. Even with a crate on board, this update
+makes the robot more likely to take the ice.</p>
+<img alt="The time gradient always points toward the ice. With a crate on board, the cargo gradient points toward the bridge." class="gradient-plot" src="_images/split-gradients.png" />
+<p>Read the bottom row for the trip we just worked through. Bars pointing
+right favor the upper route. Bars pointing left favor the lower one.
+The two shaded rows are trips with a crate. There the ice cancels out and
+the average only depends on the queue.</p>
+</section>
+<section id="training">
+<h2>3. Training<a class="headerlink" href="#training" title="Link to this heading">¶</a></h2>
+<ul class="simple">
+<li><p><strong>MLP and GBT</strong> train on the average of the two gradients. They do not
+use the labels.</p></li>
+<li><p><strong>Split-RL</strong> gets both gradients and the labels.</p></li>
+</ul>
+<p>Each call to <code class="docutils literal notranslate"><span class="pre">step</span></code> adds one tree. The gradients are negated because
+GBRL minimizes a loss.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">train_trees</span><span class="p">(</span><span class="n">signal</span><span class="p">,</span> <span class="n">split</span><span class="o">=</span><span class="kc">False</span><span class="p">):</span>
+    <span class="n">model</span> <span class="o">=</span> <span class="n">GBTModel</span><span class="p">(</span>
+        <span class="n">input_dim</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">output_dim</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="s2">"cpu"</span><span class="p">,</span>
+        <span class="n">tree_struct</span><span class="o">=</span><span class="nb">dict</span><span class="p">(</span><span class="n">max_depth</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">grow_policy</span><span class="o">=</span><span class="s2">"greedy"</span><span class="p">,</span> <span class="n">n_bins</span><span class="o">=</span><span class="mi">8</span><span class="p">,</span>
+                         <span class="n">min_data_in_leaf</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">par_th</span><span class="o">=</span><span class="mi">1024</span><span class="p">),</span>
+        <span class="n">optimizers</span><span class="o">=</span><span class="nb">dict</span><span class="p">(</span><span class="n">algo</span><span class="o">=</span><span class="s2">"SGD"</span><span class="p">,</span> <span class="n">lr</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">start_idx</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">stop_idx</span><span class="o">=</span><span class="mi">1</span><span class="p">),</span>
+        <span class="n">params</span><span class="o">=</span><span class="nb">dict</span><span class="p">(</span><span class="n">n_objs</span><span class="o">=</span><span class="mi">2</span> <span class="k">if</span> <span class="n">split</span> <span class="k">else</span> <span class="mi">1</span><span class="p">,</span> <span class="n">split_score_func</span><span class="o">=</span><span class="s2">"L2"</span><span class="p">),</span>
+    <span class="p">)</span>
+    <span class="n">p</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">full</span><span class="p">((</span><span class="nb">len</span><span class="p">(</span><span class="n">obs</span><span class="p">),</span> <span class="mi">1</span><span class="p">),</span> <span class="mf">0.5</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">)</span>  <span class="c1"># P(upper route)</span>
+    <span class="n">history</span> <span class="o">=</span> <span class="p">[</span><span class="n">p</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">]]</span>
+    <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">steps</span><span class="p">):</span>
+        <span class="n">grads</span> <span class="o">=</span> <span class="o">-</span><span class="n">p</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">p</span><span class="p">)</span> <span class="o">*</span> <span class="n">signal</span>
+        <span class="n">model</span><span class="o">.</span><span class="n">step</span><span class="p">(</span><span class="n">X</span><span class="o">=</span><span class="n">obs</span><span class="p">,</span> <span class="n">grads</span><span class="o">=</span><span class="n">grads</span><span class="p">,</span> <span class="n">obj_labels</span><span class="o">=</span><span class="n">labels</span> <span class="k">if</span> <span class="n">split</span> <span class="k">else</span> <span class="kc">None</span><span class="p">)</span>
+        <span class="n">logits</span> <span class="o">=</span> <span class="n">model</span><span class="p">(</span><span class="n">obs</span><span class="p">,</span> <span class="n">requires_grad</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">tensor</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+        <span class="n">p</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">/</span> <span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="n">logits</span><span class="p">))</span>
+        <span class="n">history</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">p</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">])</span>
+    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">stack</span><span class="p">(</span><span class="n">history</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>The MLP has one hidden layer with 32 ReLU units. The output layer starts at
+zero so that both routes are equally likely. The MLP results are averaged
+over ten seeds.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">train_mlp</span><span class="p">(</span><span class="n">signal</span><span class="p">,</span> <span class="n">seed</span><span class="p">):</span>
+    <span class="n">torch</span><span class="o">.</span><span class="n">manual_seed</span><span class="p">(</span><span class="n">seed</span><span class="p">)</span>
+    <span class="n">net</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">Sequential</span><span class="p">(</span><span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">32</span><span class="p">),</span> <span class="n">nn</span><span class="o">.</span><span class="n">ReLU</span><span class="p">(),</span> <span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="mi">32</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span>
+    <span class="n">nn</span><span class="o">.</span><span class="n">init</span><span class="o">.</span><span class="n">zeros_</span><span class="p">(</span><span class="n">net</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">weight</span><span class="p">)</span>
+    <span class="n">nn</span><span class="o">.</span><span class="n">init</span><span class="o">.</span><span class="n">zeros_</span><span class="p">(</span><span class="n">net</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">bias</span><span class="p">)</span>
+    <span class="n">optimizer</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">optim</span><span class="o">.</span><span class="n">Adam</span><span class="p">(</span><span class="n">net</span><span class="o">.</span><span class="n">parameters</span><span class="p">(),</span> <span class="n">lr</span><span class="o">=</span><span class="mf">0.01</span><span class="p">)</span>
+    <span class="n">x</span><span class="p">,</span> <span class="n">signal</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">from_numpy</span><span class="p">(</span><span class="n">obs</span><span class="p">),</span> <span class="n">torch</span><span class="o">.</span><span class="n">from_numpy</span><span class="p">(</span><span class="n">signal</span><span class="p">)</span>
+    <span class="n">history</span> <span class="o">=</span> <span class="p">[</span><span class="n">net</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="o">.</span><span class="n">sigmoid</span><span class="p">()</span><span class="o">.</span><span class="n">detach</span><span class="p">()</span><span class="o">.</span><span class="n">numpy</span><span class="p">()[:,</span> <span class="mi">0</span><span class="p">]]</span>
+    <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">steps</span><span class="p">):</span>
+        <span class="n">loss</span> <span class="o">=</span> <span class="o">-</span><span class="p">(</span><span class="n">net</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="o">.</span><span class="n">sigmoid</span><span class="p">()</span> <span class="o">*</span> <span class="n">signal</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+        <span class="n">optimizer</span><span class="o">.</span><span class="n">zero_grad</span><span class="p">()</span>
+        <span class="n">loss</span><span class="o">.</span><span class="n">backward</span><span class="p">()</span>
+        <span class="n">optimizer</span><span class="o">.</span><span class="n">step</span><span class="p">()</span>
+        <span class="n">history</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">net</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="o">.</span><span class="n">sigmoid</span><span class="p">()</span><span class="o">.</span><span class="n">detach</span><span class="p">()</span><span class="o">.</span><span class="n">numpy</span><span class="p">()[:,</span> <span class="mi">0</span><span class="p">])</span>
+    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">stack</span><span class="p">(</span><span class="n">history</span><span class="p">)</span>
+
+
+<span class="n">policies</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"MLP"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">([</span><span class="n">train_mlp</span><span class="p">(</span><span class="n">average</span><span class="p">,</span> <span class="n">seed</span><span class="p">)</span> <span class="k">for</span> <span class="n">seed</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">10</span><span class="p">)],</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">),</span>
+    <span class="s2">"GBT"</span><span class="p">:</span> <span class="n">train_trees</span><span class="p">(</span><span class="n">average</span><span class="p">),</span>
+    <span class="s2">"Split-RL"</span><span class="p">:</span> <span class="n">train_trees</span><span class="p">(</span><span class="n">signals</span><span class="p">,</span> <span class="n">split</span><span class="o">=</span><span class="kc">True</span><span class="p">),</span>
+<span class="p">}</span>
+
+</pre></div>
+</div>
+</section>
+<section id="how-split-rl-scores-a-split">
+<h2>4. How Split-RL scores a split<a class="headerlink" href="#how-split-rl-scores-a-split" title="Link to this heading">¶</a></h2>
+<p>For each possible split, GBRL computes a Cosine or L2 score for
+each objective. It multiplies each score by the objective’s share
+of labels in the parent node and its weight in <code class="docutils literal notranslate"><span class="pre">lambda_objs</span></code>.
+Adding these scores gives the <strong>base score</strong>.</p>
+<p><strong>Split score = base score × max(0, 1 − λ₀ × ρ × H)</strong></p>
+<ul class="simple">
+<li><p><strong>λ₀</strong> (<code class="docutils literal notranslate"><span class="pre">lambda_penalty</span></code>) sets the size of the penalty.</p></li>
+<li><p><strong>ρ</strong> measures how much the average gradients cancel each other
+out in the parent node. It’s 0 if they point the same way and 1
+if they’re equal and opposite.</p></li>
+<li><p><strong>H</strong> measures how mixed the labels are after the split, relative
+to the parent.</p></li>
+</ul>
+<p>Take the branch where the ice is on the upper route. If we split on
+the queue, each child still has half empty trips and half loaded trips
+(H = 1). If we split on load, each child has just one label (H = 0).
+That split gets no penalty.</p>
+<p>Each leaf mixes the average gradients using its own share of each
+label and the objective weights. Setting <code class="docutils literal notranslate"><span class="pre">lambda_penalty</span></code> to zero
+turns off the penalty. The leaf still uses the labels.</p>
+</section>
+<section id="results">
+<h2>5. Results<a class="headerlink" href="#results" title="Link to this heading">¶</a></h2>
+<p>The robot should take the ice when it is empty and the bridge when it is
+loaded. The plot shows the probability of that route, averaged over the
+eight trips. Each update fits one tree or takes one Adam step.</p>
+<img alt="After 100 updates Split-RL reaches 99.5%, the MLP 73.4% and the GBT 72.6%." class="gradient-plot" src="_images/split-learning.png" />
+<table class="docutils align-default" id="id1">
+<caption><span class="caption-text">Mean probability of taking the preferred route</span><a class="headerlink" href="#id1" title="Link to this table">¶</a></caption>
+<thead>
+<tr class="row-odd"><th class="head"><p>Policy</p></th>
+<th class="head"><p>First update</p></th>
+<th class="head"><p>50 updates</p></th>
+<th class="head"><p>100 updates</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>MLP</p></td>
+<td><p>50.1%</p></td>
+<td><p>64.2%</p></td>
+<td><p>73.4%</p></td>
+</tr>
+<tr class="row-odd"><td><p>GBT</p></td>
+<td><p>53.1%</p></td>
+<td><p>68.6%</p></td>
+<td><p>72.6%</p></td>
+</tr>
+<tr class="row-even"><td><p>Split-RL</p></td>
+<td><p>62.2%</p></td>
+<td><p>98.9%</p></td>
+<td><p>99.5%</p></td>
+</tr>
+</tbody>
+</table>
+<p>On loaded trips the GBT learns to avoid the queue instead of the ice.
+Split-RL separates loaded and empty trips and takes the bridge when loaded.
+See the <a class="reference external" href="https://arxiv.org/abs/2611.34799">paper</a> for larger tasks and for
+baselines that also use the labels.</p>
+</section>
+<section id="configuration-and-inputs">
+<h2>Configuration and inputs<a class="headerlink" href="#configuration-and-inputs" title="Link to this heading">¶</a></h2>
+<p>Your RL code collects the samples, computes a policy gradient for
+each objective and gives each sample a label. It also handles any
+constraints, such as a limit on total cost.</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 25.0%" />
+<col style="width: 75.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Meaning</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">n_objs</span></code></p></td>
+<td><p>Number of objectives. The default is 1.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">lambda_objs</span></code></p></td>
+<td><p>One weight per objective. GBRL uses these weights to score splits
+and update the policy in each leaf. All weights start at 1.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">lambda_penalty</span></code></p></td>
+<td><p>How much to penalize splits that leave labels mixed when gradients
+conflict. The default is 1.0. Set it to 0.0 to turn off the penalty.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">obj_labels</span></code></p></td>
+<td><p>Pass one objective index per sample to <code class="docutils literal notranslate"><span class="pre">step</span></code>. Use integers from
+0 to <code class="docutils literal notranslate"><span class="pre">n_objs</span> <span class="pre">-</span> <span class="pre">1</span></code>. You can also store these integers in a float32
+array. If you omit the labels, every sample gets label 0.</p></td>
+</tr>
+</tbody>
+</table>
+<p>For a single ensemble, pass gradients with shape
+<code class="docutils literal notranslate"><span class="pre">(n_objs,</span> <span class="pre">n_samples,</span> <span class="pre">output_dim)</span></code>. With one objective you can also use
+<code class="docutils literal notranslate"><span class="pre">(n_samples,</span> <span class="pre">output_dim)</span></code>. Supply a gradient for every objective on
+every sample, even when the label gives one objective priority.</p>
+<p>For each observation, <code class="docutils literal notranslate"><span class="pre">predict_densities</span></code> looks at the leaf it reaches
+in each tree and averages the label proportions across those leaves.
+Each row sums to 1 once you’ve trained the model. Before training,
+you’ll get zeros. These numbers tell you how common each label was
+in those leaves. They don’t tell you how safe an action is.</p>
+</section>
+<section id="actor-and-critics">
+<h2>Actor and critics<a class="headerlink" href="#actor-and-critics" title="Link to this heading">¶</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">ActorCritic</span></code> provides a policy and a scalar reward critic.
+<code class="docutils literal notranslate"><span class="pre">CostActorCritic</span></code> adds a scalar cost critic and returns
+<code class="docutils literal notranslate"><span class="pre">(policy,</span> <span class="pre">reward_value,</span> <span class="pre">cost_value)</span></code>.</p>
+<p>The <a class="reference internal" href="tutorial.html"><span class="doc">notebook</span></a> includes a complete two-objective
+<code class="docutils literal notranslate"><span class="pre">CostActorCritic</span></code> update. See the <a class="reference internal" href="models/actor_critic.html"><span class="doc">actor-critic API</span></a>
+and <a class="reference internal" href="learners/cost_actor_critic.html"><span class="doc">Split-RL learners</span></a> for individual methods.</p>
+<p>With a shared tree (<code class="docutils literal notranslate"><span class="pre">shared_tree_struct=True</span></code>), <code class="docutils literal notranslate"><span class="pre">output_dim</span></code> is the policy
+width plus two, and the three optimizers cover the policy columns, the reward
+column, and the cost column. With separate trees, each model’s optimizer
+indices are relative to that model.</p>
+<p>Only the policy uses multiple objectives. Pass the critic gradients as
+usual. <code class="docutils literal notranslate"><span class="pre">step</span></code> puts them in objective block 0. With separate trees,
+<code class="docutils literal notranslate"><span class="pre">actor_step</span></code> accepts <code class="docutils literal notranslate"><span class="pre">obj_labels</span></code>, while <code class="docutils literal notranslate"><span class="pre">critic_step</span></code> and
+<code class="docutils literal notranslate"><span class="pre">cost_critic_step</span></code> update their critics independently.</p>
+<p><code class="docutils literal notranslate"><span class="pre">step</span></code> accepts NumPy arrays, PyTorch tensors, or a tuple with one
+policy-gradient array per objective. <code class="docutils literal notranslate"><span class="pre">CostActorCritic.get_grads()</span></code> returns the
+policy, reward, and cost gradients.</p>
+</section>
+<section id="loading-older-models">
+<h2>Loading older models<a class="headerlink" href="#loading-older-models" title="Link to this heading">¶</a></h2>
+<p>Models saved with GBRL 1.1.2 through 1.1.9 load as single-objective models
+(<code class="docutils literal notranslate"><span class="pre">n_objs=1</span></code>, objective weight 1, no conflict penalty). Saving them again
+writes the current format. Models from earlier versions cannot be loaded.
+Older model files can only be loaded on the same kind of platform they were
+saved on.</p>
+</section>
+<section id="limitations">
+<h2>Limitations<a class="headerlink" href="#limitations" title="Link to this heading">¶</a></h2>
+<ul class="simple">
+<li><p>Multi-objective models (<code class="docutils literal notranslate"><span class="pre">n_objs</span> <span class="pre">&gt;</span> <span class="pre">1</span></code>) train with <code class="docutils literal notranslate"><span class="pre">step</span></code> only. You can’t use
+<code class="docutils literal notranslate"><span class="pre">fit</span></code> here.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">control_variates</span></code> is not supported with <code class="docutils literal notranslate"><span class="pre">n_objs</span> <span class="pre">&gt;</span> <span class="pre">1</span></code>.</p></li>
+<li><p>Monotonic constraints apply to objective 0 only.</p></li>
+<li><p>Multi-objective training is supported on CPU and CUDA, for greedy and
+oblivious trees, with both Cosine and L2 split scores.</p></li>
+</ul>
+</section>
+<section id="citation">
+<h2>Citation<a class="headerlink" href="#citation" title="Link to this heading">¶</a></h2>
+<p>For the Split-RL method, agents or experiments, cite
+<a class="reference external" href="https://arxiv.org/abs/2611.34799">Split-RL: Local Conflict Resolution in Reinforcement Learning</a>
+(NeurIPS 2026).</p>
+<div class="highlight-bibtex notranslate"><div class="highlight"><pre><span></span><span class="nc">@inproceedings</span><span class="p">{</span><span class="nl">fuhrer2026splitrl</span><span class="p">,</span>
+<span class="w">  </span><span class="na">title</span><span class="p">=</span><span class="s">{Split-{RL}: Local Conflict Resolution in Reinforcement Learning}</span><span class="p">,</span>
+<span class="w">  </span><span class="na">author</span><span class="p">=</span><span class="s">{Benjamin Fuhrer and Chen Tessler and Gal Dalal}</span><span class="p">,</span>
+<span class="w">  </span><span class="na">booktitle</span><span class="p">=</span><span class="s">{The Fortieth Annual Conference on Neural Information Processing Systems}</span><span class="p">,</span>
+<span class="w">  </span><span class="na">year</span><span class="p">=</span><span class="s">{2026}</span><span class="p">,</span>
+<span class="w">  </span><span class="na">url</span><span class="p">=</span><span class="s">{https://arxiv.org/abs/2611.34799}</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+</section>
+</section>
+
+</div>
+      <nav class="pagination" aria-label="Related pages">
+        <a href="configuration.html">← Model configuration</a>
+        <a href="features.html">Feature Support Matrix →</a>
+      </nav>
+    </main>
+  </div>
+
+
+<footer>
+  <div class="wrap">
+    <div class="attribution">
+      <a href="https://www.nvidia.com/">
+        <img src="_static/nvidia-logo-horiz-rgb-1c-blk-for-screen.svg" alt="NVIDIA" width="142" height="49">
+      </a>
+      <small>Copyright © 2024-2026, NVIDIA Corporation.</small>
+      <small>GBRL is available under the <a href="https://github.com/NVlabs/gbrl/blob/master/LICENSE">NVIDIA MIT License</a>.</small>
+    </div>
+    <a href="quickstart.html">Docs</a>
+    <a href="https://github.com/NVlabs/gbrl/issues">Issues</a>
+    <a href="https://github.com/NVlabs/split_rl">GitHub <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <use href="#external"/>
+</svg></a>
+  </div>
+</footer>
+
+  </body>
+</html>

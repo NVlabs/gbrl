@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="./">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+<title>Train a tree policy with GBRL — GBRL 1.2.0 documentation</title>
+
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=d75fae25" />
+    <link rel="stylesheet" type="text/css" href="_static/basic.css?v=29da98fa" />
+    <link rel="stylesheet" type="text/css" href="_static/site.css?v=94c7a1f6" />
+    <script src="_static/documentation_options.js?v=6efca38a"></script>
+    <script src="_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script defer="defer" src="_static/site.js?v=da2f39f1"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="Examples" href="examples.html" />
+    <link rel="prev" title="Quickstart" href="quickstart.html" />
+<link rel="icon" type="image/svg+xml" sizes="any" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMiIgaGVpZ2h0PSIzMiIgdmlld0JveD0iMCAwIDMyIDMyIiBzaGFwZS1yZW5kZXJpbmc9ImNyaXNwRWRnZXMiPgogIDxwYXRoIGZpbGw9IiNiNGVmNTYiIGQ9Ik0xNCAxaDR2NGg0djRoNHY0aC01djNoNXY0aDR2NUgxOHY2aC00di02SDJ2LTVoNHYtNGg1di0zSDZWOWg0VjVoNHoiLz4KICA8cGF0aCBmaWxsPSIjNDliOTgxIiBkPSJNMTYgNWgydjRoNHY0aC00djRoNHY0aDR2NGgtOHY2aC0yeiIvPgo8L3N2Zz4K">
+
+<noscript>
+  <style>
+    .menu, .contents, .switch, .copy, .searchbox { display: none; }
+    @media (max-width: 1010px) {
+      .masthead { position: static; }
+      .bar { height: auto; flex-wrap: wrap; padding-block: 12px; gap: 12px; }
+      .github { margin-left: auto; }
+      #navigation { position: static; display: flex; flex-wrap: wrap; order: 1; gap: 12px; padding: 0; border: 0; box-shadow: none; }
+      #chapters { display: block; }
+    }
+  </style>
+</noscript>
+
+  </head><body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <g id="search"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></g>
+    <path id="menu" d="M3 6h18M3 12h18M3 18h18"/>
+    <path id="arrow" d="M4 12h16m-7-7 7 7-7 7"/>
+    <path id="external" d="M5 19 19 5M6 5h13v13"/>
+    <path id="down" d="m5 9 7 7 7-7"/>
+    <path id="notebook" d="M5 3h15v18H5ZM3 7h4m-4 5h4m-4 5h4m4-9h5m-5 4h5"/>
+    <path id="github" stroke="none" fill="currentColor" d="M12 .7a11.6 11.6 0 0 0-3.67 22.6c.58.1.79-.25.79-.56v-2.18c-3.23.7-3.91-1.37-3.91-1.37-.53-1.34-1.3-1.7-1.3-1.7-1.05-.72.08-.7.08-.7 1.16.08 1.78 1.19 1.78 1.19 1.04 1.77 2.72 1.26 3.38.96.11-.75.41-1.26.74-1.55-2.58-.29-5.29-1.29-5.29-5.74 0-1.27.45-2.31 1.19-3.12-.12-.29-.52-1.48.11-3.08 0 0 .98-.31 3.2 1.19a11.2 11.2 0 0 1 5.82 0c2.22-1.5 3.19-1.19 3.19-1.19.64 1.6.24 2.79.12 3.08.74.81 1.19 1.85 1.19 3.12 0 4.46-2.72 5.44-5.31 5.73.42.36.79 1.07.79 2.16v3.2c0 .31.21.67.8.56A11.6 11.6 0 0 0 12 .7Z"/>
+    <g id="copy"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v9a1 1 0 0 0 1 1h1"/></g>
+    <path id="terminal" d="m4 6 6 6-6 6m9 0h7"/>
+    <path id="check" d="m4 12 5 5L20 6"/>
+    <g id="tree"><rect x="9" y="2" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="16" y="16" width="6" height="6" rx="1"/><path d="M12 8v4m-7 4v-4h14v4"/></g>
+    <g id="chip"><rect x="5" y="5" width="14" height="14" rx="2"/><path d="M9 9h6v6H9zM9 2v3m6-3v3m-6 14v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3"/></g>
+    <path id="code" d="m7 7-5 5 5 5m10-10 5 5-5 5m-3-14-4 18"/>
+  </defs>
+</svg>
+<a class="skip" href="#main">Skip to content</a>
+<header class="masthead">
+  <div class="wrap bar">
+    <a class="brand" href="index.html">
+      <img class="nvidia" src="_static/nvidia-logo-horiz-rgb-wht-for-screen.svg" alt="NVIDIA" width="142" height="49">
+      <img class="tree" src="_static/mark.svg" alt="" width="32" height="32">GBRL
+    </a>
+    <button class="menu" aria-label="Menu" aria-controls="navigation" aria-expanded="false"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <use href="#menu"/>
+</svg></button>
+    <nav aria-label="Main" id="navigation">
+      
+        <a href="index.html">Overview</a>
+      
+        <a href="quickstart.html">Docs</a>
+      
+        <a href="#" aria-current="page">Tutorial</a>
+      
+        <a href="examples.html">Examples</a>
+      
+        <a href="split_rl.html">Split-RL</a>
+      
+      <a href="index.html#citation">Cite</a>
+    </nav>
+    <form class="searchbox" role="search" action="search.html">
+      <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <use href="#search"/>
+</svg>
+      <input type="search" name="q" placeholder="Search" aria-label="Search docs" required>
+      <kbd>/</kbd>
+    </form>
+    <a class="github" href="https://github.com/NVlabs/gbrl" aria-label="GBRL on GitHub"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <use href="#github"/>
+</svg><span>GitHub</span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <use href="#external"/>
+</svg></a>
+  </div>
+</header>
+
+
+  <div class="wrap docs">
+    <nav class="sidebar" aria-label="Documentation">
+      <button class="contents" aria-expanded="false" aria-controls="chapters">Documentation <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <use href="#down"/>
+</svg></button>
+      <div id="chapters">
+        <p class="caption" role="heading"><span class="caption-text">User guide</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="quickstart.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="quickstart.html#source-compilation">Source Compilation</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Train a tree policy with GBRL</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#fit-a-curve">Fit a curve</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#add-one-tree-at-a-time">Add one tree at a time</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#check-the-first-tree-with-numpy">Check the first tree with NumPy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#fit-several-trees-at-once">Fit several trees at once</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#save-and-reload-the-model">Save and reload the model</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#play-cartpole">Play CartPole</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#train-the-cart-with-reinforce">Train the cart with REINFORCE</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#what-affects-the-score-for-moving-right">What affects the score for moving right?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#ice-or-bridge">Ice or bridge?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#averaging-the-gradients">Averaging the gradients</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#train-the-trees">Train the trees</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#train-a-neural-network">Train a neural network</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#compare-the-models">Compare the models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#results">Results</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#predict-time-and-damage">Predict time and damage</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="examples.html">Examples</a></li>
+<li class="toctree-l1"><a class="reference internal" href="configuration.html">Model configuration</a></li>
+<li class="toctree-l1"><a class="reference internal" href="split_rl.html">Split-RL</a></li>
+<li class="toctree-l1"><a class="reference internal" href="features.html">Feature Support Matrix</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">API reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="models/index.html">Models</a></li>
+<li class="toctree-l1"><a class="reference internal" href="learners/index.html">Learners</a></li>
+</ul>
+
+        <a href="genindex.html">General index</a>
+      </div>
+    </nav>
+    <main id="main" class="article" role="main">
+      <div class="eyebrow">GBRL &nbsp;/&nbsp; v1.2.0</div>
+      <div class="body">
+  <section id="train-a-tree-policy-with-gbrl">
+<h1>Train a tree policy with GBRL<a class="headerlink" href="#train-a-tree-policy-with-gbrl" title="Link to this heading">¶</a></h1>
+<p><a class="reference download internal" download="" href="_downloads/200bc74cf412da163fa7fd0ac3a7bb56/tutorial.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">Download</span> <span class="pre">tutorial.ipynb</span></code></a> · <a class="reference internal" href="quickstart.html"><span class="doc">Installation instructions</span></a></p>
+<p>We’ll fit a curve, teach a cart to balance a pole, then help a robot choose between an icy shortcut and a bridge.</p>
+<p>Run the cells in order on CPU with Python 3.9–3.13, GBRL 1.2.0 and Gymnasium.</p>
+<p>Starting from scratch? Run <code class="docutils literal notranslate"><span class="pre">%pip</span> <span class="pre">install</span> <span class="pre">gbrl</span> <span class="pre">gymnasium</span></code> in a new cell and restart the kernel. If you already have <code class="docutils literal notranslate"><span class="pre">gbrl-gpu</span></code> or built GBRL from source, just install <code class="docutils literal notranslate"><span class="pre">gymnasium</span></code>.</p>
+<section id="fit-a-curve">
+<h2>Fit a curve<a class="headerlink" href="#fit-a-curve" title="Link to this heading">¶</a></h2>
+<p>We have 64 points, each with one input and one target. Both arrays have shape <code class="docutils literal notranslate"><span class="pre">(64,</span> <span class="pre">1)</span></code>. Keep that last dimension even for a single output.</p>
+<p>The optimizer starts at <code class="docutils literal notranslate"><span class="pre">start_idx</span></code> and stops just before <code class="docutils literal notranslate"><span class="pre">stop_idx</span></code>. Here we only need column 0.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">tempfile</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">gymnasium</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">gym</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">torch.distributions</span><span class="w"> </span><span class="kn">import</span> <span class="n">Categorical</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">gbrl</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">gbrl.models</span><span class="w"> </span><span class="kn">import</span> <span class="n">CostActorCritic</span><span class="p">,</span> <span class="n">GBTModel</span><span class="p">,</span> <span class="n">ParametricActor</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s2">"GBRL"</span><span class="p">,</span> <span class="n">gbrl</span><span class="o">.</span><span class="n">__version__</span><span class="p">)</span>
+<span class="n">torch</span><span class="o">.</span><span class="n">manual_seed</span><span class="p">(</span><span class="mi">7</span><span class="p">)</span>
+<span class="n">tree</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">max_depth</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">grow_policy</span><span class="o">=</span><span class="s2">"oblivious"</span><span class="p">,</span> <span class="n">n_bins</span><span class="o">=</span><span class="mi">32</span><span class="p">,</span>
+            <span class="n">min_data_in_leaf</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">par_th</span><span class="o">=</span><span class="mi">1024</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">sgd</span><span class="p">(</span><span class="n">start</span><span class="p">,</span> <span class="n">stop</span><span class="p">,</span> <span class="n">lr</span><span class="o">=</span><span class="mf">0.2</span><span class="p">):</span>
+    <span class="k">return</span> <span class="nb">dict</span><span class="p">(</span><span class="n">algo</span><span class="o">=</span><span class="s2">"SGD"</span><span class="p">,</span> <span class="n">lr</span><span class="o">=</span><span class="n">lr</span><span class="p">,</span> <span class="n">start_idx</span><span class="o">=</span><span class="n">start</span><span class="p">,</span> <span class="n">stop_idx</span><span class="o">=</span><span class="n">stop</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">regressor</span><span class="p">():</span>
+    <span class="k">return</span> <span class="n">GBTModel</span><span class="p">(</span><span class="n">tree_struct</span><span class="o">=</span><span class="n">tree</span><span class="p">,</span> <span class="n">input_dim</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">output_dim</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
+                    <span class="n">optimizers</span><span class="o">=</span><span class="n">sgd</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="n">device</span><span class="o">=</span><span class="s2">"cpu"</span><span class="p">)</span>
+
+<span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">64</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">)</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+<span class="n">y</span> <span class="o">=</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">x</span> <span class="o">+</span> <span class="p">(</span><span class="n">x</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">)</span>
+<span class="n">target</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">from_numpy</span><span class="p">(</span><span class="n">y</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">x</span><span class="o">.</span><span class="n">shape</span> <span class="o">==</span> <span class="n">y</span><span class="o">.</span><span class="n">shape</span> <span class="o">==</span> <span class="p">(</span><span class="mi">64</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
+<section id="add-one-tree-at-a-time">
+<h2>Add one tree at a time<a class="headerlink" href="#add-one-tree-at-a-time" title="Link to this heading">¶</a></h2>
+<p>Match the shape of the predictions to the targets. Subtract a <code class="docutils literal notranslate"><span class="pre">(64,</span> <span class="pre">1)</span></code> column from a <code class="docutils literal notranslate"><span class="pre">(64,)</span></code> vector and PyTorch gives you a <code class="docutils literal notranslate"><span class="pre">(64,</span> <span class="pre">64)</span></code> matrix.</p>
+<p>Call <code class="docutils literal notranslate"><span class="pre">loss.backward()</span></code> to get the gradients, then <code class="docutils literal notranslate"><span class="pre">model.step()</span></code> to fit one tree.</p>
+<p>The 0.5 in the loss cancels the 2 from differentiating the square. We sum over outputs and average over rows. GBRL multiplies the gradients by the batch size, leaving <code class="docutils literal notranslate"><span class="pre">prediction</span> <span class="pre">-</span> <span class="pre">target</span></code> for each point. Leave out the 0.5 when computing root mean squared error (RMSE).</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">model</span> <span class="o">=</span> <span class="n">regressor</span><span class="p">()</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">predict</span><span class="p">(</span><span class="n">model</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">model</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">requires_grad</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">tensor</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">rmse</span><span class="p">(</span><span class="n">model</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">((</span><span class="n">predict</span><span class="p">(</span><span class="n">model</span><span class="p">)</span> <span class="o">-</span> <span class="n">y</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span><span class="p">))</span>
+
+<span class="n">initial</span> <span class="o">=</span> <span class="n">rmse</span><span class="p">(</span><span class="n">model</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">15</span><span class="p">):</span>
+    <span class="n">prediction</span> <span class="o">=</span> <span class="n">model</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="o">.</span><span class="n">reshape_as</span><span class="p">(</span><span class="n">target</span><span class="p">)</span>
+    <span class="n">loss</span> <span class="o">=</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="p">(</span><span class="n">prediction</span> <span class="o">-</span> <span class="n">target</span><span class="p">)</span><span class="o">.</span><span class="n">square</span><span class="p">()</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">dim</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+    <span class="n">loss</span><span class="o">.</span><span class="n">backward</span><span class="p">()</span>
+    <span class="n">model</span><span class="o">.</span><span class="n">step</span><span class="p">()</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Training RMSE decreased from </span><span class="si">{</span><span class="n">initial</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2"> to </span><span class="si">{</span><span class="n">rmse</span><span class="p">(</span><span class="n">model</span><span class="p">)</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">model</span><span class="o">.</span><span class="n">get_num_trees</span><span class="p">()</span> <span class="o">==</span> <span class="mi">15</span>
+<span class="k">assert</span> <span class="n">rmse</span><span class="p">(</span><span class="n">model</span><span class="p">)</span> <span class="o">&lt;</span> <span class="n">initial</span>
+
+<span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">7</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"#ad5e12"</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"Target"</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">step</span><span class="p">(</span><span class="n">x</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">predict</span><span class="p">(</span><span class="n">model</span><span class="p">)[:,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">where</span><span class="o">=</span><span class="s2">"mid"</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"#12653f"</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"15 trees"</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">xlabel</span><span class="o">=</span><span class="s2">"Input"</span><span class="p">,</span> <span class="n">ylabel</span><span class="o">=</span><span class="s2">"Prediction"</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+</section>
+<section id="check-the-first-tree-with-numpy">
+<h2>Check the first tree with NumPy<a class="headerlink" href="#check-the-first-tree-with-numpy" title="Link to this heading">¶</a></h2>
+<p>If you know the gradients, pass them straight to <code class="docutils literal notranslate"><span class="pre">step</span></code> without dividing by the batch size. A new model predicts zero, so the first gradient is <code class="docutils literal notranslate"><span class="pre">-y</span></code>. Do we get the same predictions as the first tree above?</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">manual</span> <span class="o">=</span> <span class="n">regressor</span><span class="p">()</span>
+<span class="n">manual</span><span class="o">.</span><span class="n">step</span><span class="p">(</span><span class="n">X</span><span class="o">=</span><span class="n">x</span><span class="p">,</span> <span class="n">grads</span><span class="o">=</span><span class="n">predict</span><span class="p">(</span><span class="n">manual</span><span class="p">)</span> <span class="o">-</span> <span class="n">y</span><span class="p">)</span>
+<span class="n">first</span> <span class="o">=</span> <span class="n">model</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">stop_idx</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">requires_grad</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">tensor</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+<span class="n">np</span><span class="o">.</span><span class="n">testing</span><span class="o">.</span><span class="n">assert_allclose</span><span class="p">(</span><span class="n">predict</span><span class="p">(</span><span class="n">manual</span><span class="p">),</span> <span class="n">first</span><span class="p">,</span> <span class="n">atol</span><span class="o">=</span><span class="mf">1e-6</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"The first trees agree."</span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
+<section id="fit-several-trees-at-once">
+<h2>Fit several trees at once<a class="headerlink" href="#fit-several-trees-at-once" title="Link to this heading">¶</a></h2>
+<p>When the targets stay the same, <code class="docutils literal notranslate"><span class="pre">fit</span></code> can run the loop for you. It works with one objective, MultiRMSE loss and SGD. Use <code class="docutils literal notranslate"><span class="pre">step</span></code> for custom losses and policy updates.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">batch</span> <span class="o">=</span> <span class="n">regressor</span><span class="p">()</span>
+<span class="n">batch</span><span class="o">.</span><span class="n">set_bias_from_targets</span><span class="p">(</span><span class="n">y</span><span class="p">)</span>
+<span class="n">batch</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">iterations</span><span class="o">=</span><span class="mi">15</span><span class="p">,</span> <span class="n">shuffle</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Trees"</span><span class="p">,</span> <span class="n">batch</span><span class="o">.</span><span class="n">get_num_trees</span><span class="p">(),</span> <span class="s2">"RMSE"</span><span class="p">,</span> <span class="n">rmse</span><span class="p">(</span><span class="n">batch</span><span class="p">))</span>
+<span class="k">assert</span> <span class="n">rmse</span><span class="p">(</span><span class="n">batch</span><span class="p">)</span> <span class="o">&lt;</span> <span class="n">initial</span>
+</pre></div>
+</div>
+</section>
+<section id="save-and-reload-the-model">
+<h2>Save and reload the model<a class="headerlink" href="#save-and-reload-the-model" title="Link to this heading">¶</a></h2>
+<p>GBRL adds <code class="docutils literal notranslate"><span class="pre">.gbrl_model</span></code> to the filename. We’ll reload the model and check its predictions. Use your own folder to keep the file after this cell finishes.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">with</span> <span class="n">tempfile</span><span class="o">.</span><span class="n">TemporaryDirectory</span><span class="p">()</span> <span class="k">as</span> <span class="n">directory</span><span class="p">:</span>
+    <span class="n">path</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="n">directory</span><span class="p">)</span> <span class="o">/</span> <span class="s2">"regression"</span><span class="p">)</span>
+    <span class="n">model</span><span class="o">.</span><span class="n">save_learner</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
+    <span class="n">restored</span> <span class="o">=</span> <span class="n">GBTModel</span><span class="o">.</span><span class="n">load_learner</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="s2">"cpu"</span><span class="p">)</span>
+
+<span class="k">for</span> <span class="n">other</span> <span class="ow">in</span> <span class="p">(</span><span class="n">restored</span><span class="p">,</span> <span class="n">model</span><span class="o">.</span><span class="n">copy</span><span class="p">()):</span>
+    <span class="n">np</span><span class="o">.</span><span class="n">testing</span><span class="o">.</span><span class="n">assert_allclose</span><span class="p">(</span><span class="n">predict</span><span class="p">(</span><span class="n">other</span><span class="p">),</span> <span class="n">predict</span><span class="p">(</span><span class="n">model</span><span class="p">),</span> <span class="n">atol</span><span class="o">=</span><span class="mf">1e-6</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Both the checkpoint and the copy reproduce the predictions."</span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
+<section id="play-cartpole">
+<h2>Play CartPole<a class="headerlink" href="#play-cartpole" title="Link to this heading">¶</a></h2>
+<p>The policy reads four numbers and gives each move, left or right, a score called a logit. We sample a move and pass it to Gymnasium as an integer. We’ll compute the logits again during training, so we can skip gradients here.</p>
+<p>Each step earns one point. When Gymnasium reports <code class="docutils literal notranslate"><span class="pre">terminated</span></code> or <code class="docutils literal notranslate"><span class="pre">truncated</span></code>, we work backwards to add up the rewards. Later rewards count a little less.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">agent</span> <span class="o">=</span> <span class="n">ParametricActor</span><span class="p">(</span>
+    <span class="n">tree_struct</span><span class="o">=</span><span class="n">tree</span><span class="p">,</span> <span class="n">input_dim</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">output_dim</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
+    <span class="n">policy_optimizer</span><span class="o">=</span><span class="n">sgd</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">lr</span><span class="o">=</span><span class="mf">0.05</span><span class="p">),</span> <span class="n">device</span><span class="o">=</span><span class="s2">"cpu"</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">rollout</span><span class="p">(</span><span class="n">env</span><span class="p">,</span> <span class="n">seed</span><span class="p">,</span> <span class="n">gamma</span><span class="o">=</span><span class="mf">0.99</span><span class="p">):</span>
+    <span class="n">state</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">env</span><span class="o">.</span><span class="n">reset</span><span class="p">(</span><span class="n">seed</span><span class="o">=</span><span class="n">seed</span><span class="p">)</span>
+    <span class="n">states</span><span class="p">,</span> <span class="n">actions</span><span class="p">,</span> <span class="n">rewards</span> <span class="o">=</span> <span class="p">[],</span> <span class="p">[],</span> <span class="p">[]</span>
+    <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+        <span class="n">logits</span> <span class="o">=</span> <span class="n">agent</span><span class="p">(</span><span class="n">state</span><span class="p">[</span><span class="kc">None</span><span class="p">,</span> <span class="p">:],</span> <span class="n">requires_grad</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+        <span class="n">action</span> <span class="o">=</span> <span class="n">Categorical</span><span class="p">(</span><span class="n">logits</span><span class="o">=</span><span class="n">logits</span><span class="p">)</span><span class="o">.</span><span class="n">sample</span><span class="p">()</span><span class="o">.</span><span class="n">item</span><span class="p">()</span>
+        <span class="n">states</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">state</span><span class="o">.</span><span class="n">copy</span><span class="p">())</span>
+        <span class="n">actions</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">action</span><span class="p">)</span>
+        <span class="n">state</span><span class="p">,</span> <span class="n">reward</span><span class="p">,</span> <span class="n">terminated</span><span class="p">,</span> <span class="n">truncated</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">env</span><span class="o">.</span><span class="n">step</span><span class="p">(</span><span class="n">action</span><span class="p">)</span>
+        <span class="n">rewards</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">reward</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">terminated</span> <span class="ow">or</span> <span class="n">truncated</span><span class="p">:</span>
+            <span class="k">break</span>
+
+    <span class="n">returns</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">empty</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">rewards</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">)</span>
+    <span class="n">future</span> <span class="o">=</span> <span class="mf">0.0</span>
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">reversed</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">rewards</span><span class="p">))):</span>
+        <span class="n">future</span> <span class="o">=</span> <span class="n">rewards</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">+</span> <span class="n">gamma</span> <span class="o">*</span> <span class="n">future</span>
+        <span class="n">returns</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="n">future</span>
+    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">stack</span><span class="p">(</span><span class="n">states</span><span class="p">),</span> <span class="n">actions</span><span class="p">,</span> <span class="n">returns</span>
+</pre></div>
+</div>
+</section>
+<section id="train-the-cart-with-reinforce">
+<h2>Train the cart with REINFORCE<a class="headerlink" href="#train-the-cart-with-reinforce" title="Link to this heading">¶</a></h2>
+<p>Subtract the batch average from each move’s return. We call the difference the advantage. A positive advantage encourages the policy to make that move again in the same state.</p>
+<p>We play four episodes per tree. With just three trees, episode lengths can jump around. Try training for longer to see the trend.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">env</span> <span class="o">=</span> <span class="n">gym</span><span class="o">.</span><span class="n">make</span><span class="p">(</span><span class="s2">"CartPole-v1"</span><span class="p">)</span>
+<span class="k">try</span><span class="p">:</span>
+    <span class="k">for</span> <span class="n">update</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">3</span><span class="p">):</span>
+        <span class="n">episodes</span> <span class="o">=</span> <span class="p">[</span><span class="n">rollout</span><span class="p">(</span><span class="n">env</span><span class="p">,</span> <span class="mi">4</span> <span class="o">*</span> <span class="n">update</span> <span class="o">+</span> <span class="n">i</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">4</span><span class="p">)]</span>
+        <span class="n">states</span><span class="p">,</span> <span class="n">actions</span><span class="p">,</span> <span class="n">returns</span> <span class="o">=</span> <span class="nb">zip</span><span class="p">(</span><span class="o">*</span><span class="n">episodes</span><span class="p">)</span>
+        <span class="n">obs</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">concatenate</span><span class="p">(</span><span class="n">states</span><span class="p">)</span>
+        <span class="n">actions</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">as_tensor</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">concatenate</span><span class="p">(</span><span class="n">actions</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">long</span><span class="p">)</span>
+        <span class="n">returns</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">from_numpy</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">concatenate</span><span class="p">(</span><span class="n">returns</span><span class="p">))</span>
+        <span class="n">logits</span> <span class="o">=</span> <span class="n">agent</span><span class="p">(</span><span class="n">obs</span><span class="p">)</span>
+        <span class="n">log_prob</span> <span class="o">=</span> <span class="n">Categorical</span><span class="p">(</span><span class="n">logits</span><span class="o">=</span><span class="n">logits</span><span class="p">)</span><span class="o">.</span><span class="n">log_prob</span><span class="p">(</span><span class="n">actions</span><span class="p">)</span>
+        <span class="n">loss</span> <span class="o">=</span> <span class="o">-</span><span class="p">(</span><span class="n">log_prob</span> <span class="o">*</span> <span class="p">(</span><span class="n">returns</span> <span class="o">-</span> <span class="n">returns</span><span class="o">.</span><span class="n">mean</span><span class="p">()))</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+        <span class="n">loss</span><span class="o">.</span><span class="n">backward</span><span class="p">()</span>
+        <span class="n">agent</span><span class="o">.</span><span class="n">step</span><span class="p">(</span><span class="n">obs</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"Trees"</span><span class="p">,</span> <span class="n">agent</span><span class="o">.</span><span class="n">get_num_trees</span><span class="p">(),</span> <span class="s2">"Mean episode length"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">obs</span><span class="p">)</span> <span class="o">/</span> <span class="mi">4</span><span class="p">)</span>
+<span class="k">finally</span><span class="p">:</span>
+    <span class="n">env</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+
+<span class="k">assert</span> <span class="n">agent</span><span class="o">.</span><span class="n">get_num_trees</span><span class="p">()</span> <span class="o">==</span> <span class="mi">3</span>
+</pre></div>
+</div>
+</section>
+<section id="what-affects-the-score-for-moving-right">
+<h2>What affects the score for moving right?<a class="headerlink" href="#what-affects-the-score-for-moving-right" title="Link to this heading">¶</a></h2>
+<p>SHAP gives us a starting value and one contribution per input. Add them up to recover each logit.</p>
+<p>In the plot, positive bars raise the score for moving right. The chance of moving right also depends on the score for moving left.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">sample</span> <span class="o">=</span> <span class="n">obs</span><span class="p">[:</span><span class="mi">1</span><span class="p">]</span>
+<span class="n">phi</span><span class="p">,</span> <span class="n">base</span> <span class="o">=</span> <span class="n">agent</span><span class="o">.</span><span class="n">shap</span><span class="p">(</span><span class="n">sample</span><span class="p">,</span> <span class="n">return_base</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">logits</span> <span class="o">=</span> <span class="n">agent</span><span class="p">(</span><span class="n">sample</span><span class="p">,</span> <span class="n">requires_grad</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">tensor</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">phi</span><span class="o">.</span><span class="n">shape</span> <span class="o">==</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+<span class="n">np</span><span class="o">.</span><span class="n">testing</span><span class="o">.</span><span class="n">assert_allclose</span><span class="p">(</span><span class="n">base</span> <span class="o">+</span> <span class="n">phi</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">),</span> <span class="n">logits</span><span class="p">,</span> <span class="n">atol</span><span class="o">=</span><span class="mf">1e-5</span><span class="p">)</span>
+<span class="n">names</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"cart position"</span><span class="p">,</span> <span class="s2">"cart velocity"</span><span class="p">,</span> <span class="s2">"pole angle"</span><span class="p">,</span> <span class="s2">"angular velocity"</span><span class="p">]</span>
+<span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">names</span><span class="p">,</span> <span class="n">phi</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="p">:,</span> <span class="mi">1</span><span class="p">]):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">:</span><span class="s2">20</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">value</span><span class="si">:</span><span class="s2">+.4f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+<span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">7</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span>
+<span class="n">contributions</span> <span class="o">=</span> <span class="n">phi</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="p">:,</span> <span class="mi">1</span><span class="p">]</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">barh</span><span class="p">(</span><span class="n">names</span><span class="p">,</span> <span class="n">contributions</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">contributions</span> <span class="o">&gt;=</span> <span class="mi">0</span><span class="p">,</span> <span class="s2">"#12653f"</span><span class="p">,</span> <span class="s2">"#ad5e12"</span><span class="p">))</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">axvline</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"black"</span><span class="p">,</span> <span class="n">linewidth</span><span class="o">=</span><span class="mf">0.8</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">"Contribution to the right-action logit"</span><span class="p">)</span>
+<span class="n">fig</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+</section>
+<section id="ice-or-bridge">
+<h2>Ice or bridge?<a class="headerlink" href="#ice-or-bridge" title="Link to this heading">¶</a></h2>
+<p>We’ll use a toy problem with just eight states to see how gradients can cancel each other out. You can add them up by hand and work out which split the tree will pick first.</p>
+<p>A robot can cross a river on ice in 4 seconds or take a bridge in 6. There’s a one-second queue on one route. The ice is always faster, but the bumps can damage a crate.</p>
+<p>A load sensor gives us a label for each trip. When empty (0), save time. When loaded (1), protect the crate. Move the ice and the robot has to turn the other way, even though the label stays the same.</p>
+<p>For time, each second costs one point. For cargo, crossing the ice with a crate costs two points. For each of the eight trips, we score both routes and subtract the lower route’s score from the upper route’s.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">itertools</span><span class="w"> </span><span class="kn">import</span> <span class="n">product</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">torch</span><span class="w"> </span><span class="kn">import</span> <span class="n">nn</span>
+
+<span class="c1"># All combinations of ice, load and queue.</span>
+<span class="c1"># ice = 1: ice on the upper route. queue = 1: queue on the lower route.</span>
+<span class="n">obs</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="n">product</span><span class="p">([</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">])),</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">)</span>
+<span class="n">ice</span><span class="p">,</span> <span class="n">loaded</span><span class="p">,</span> <span class="n">queue</span> <span class="o">=</span> <span class="n">obs</span><span class="o">.</span><span class="n">T</span>
+<span class="n">labels</span> <span class="o">=</span> <span class="n">loaded</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">int32</span><span class="p">)</span>  <span class="c1"># 0: time, 1: cargo</span>
+
+<span class="c1"># Return of the upper route minus return of the lower route.</span>
+<span class="n">speed</span> <span class="o">=</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">ice</span> <span class="o">+</span> <span class="n">queue</span>
+<span class="n">cargo</span> <span class="o">=</span> <span class="o">-</span><span class="mi">2</span> <span class="o">*</span> <span class="n">ice</span> <span class="o">*</span> <span class="n">loaded</span>
+<span class="n">signals</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">stack</span><span class="p">([</span><span class="n">speed</span><span class="p">,</span> <span class="n">cargo</span><span class="p">])[:,</span> <span class="p">:,</span> <span class="kc">None</span><span class="p">]</span>
+<span class="n">average</span> <span class="o">=</span> <span class="n">signals</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+<span class="n">steps</span> <span class="o">=</span> <span class="mi">100</span>
+</pre></div>
+</div>
+</section>
+<section id="averaging-the-gradients">
+<h2>Averaging the gradients<a class="headerlink" href="#averaging-the-gradients" title="Link to this heading">¶</a></h2>
+<p>Let p be the probability of the upper route, starting at 0.5. The gradient with respect to the logit is p (1 - p) times the score difference.</p>
+<p>In the bottom row, crossing the ice saves 3 seconds (+0.75) but costs 2 cargo points (-0.5). The average (+0.125) favors the ice, even with a crate on board.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">plot_gradients</span><span class="p">():</span>
+    <span class="n">rows</span> <span class="o">=</span> <span class="n">ice</span> <span class="o">==</span> <span class="mi">1</span>
+    <span class="n">values</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"Time"</span><span class="p">:</span> <span class="n">speed</span><span class="p">[</span><span class="n">rows</span><span class="p">],</span> <span class="s2">"Cargo"</span><span class="p">:</span> <span class="n">cargo</span><span class="p">[</span><span class="n">rows</span><span class="p">],</span> <span class="s2">"Average"</span><span class="p">:</span> <span class="n">average</span><span class="p">[</span><span class="n">rows</span><span class="p">,</span> <span class="mi">0</span><span class="p">]}</span>
+    <span class="n">fig</span><span class="p">,</span> <span class="n">axes</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mf">3.2</span><span class="p">),</span> <span class="n">sharey</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">layout</span><span class="o">=</span><span class="s2">"constrained"</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">ax</span><span class="p">,</span> <span class="p">(</span><span class="n">title</span><span class="p">,</span> <span class="n">signal</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">axes</span><span class="p">,</span> <span class="n">values</span><span class="o">.</span><span class="n">items</span><span class="p">()):</span>
+        <span class="n">grad</span> <span class="o">=</span> <span class="mf">0.25</span> <span class="o">*</span> <span class="n">signal</span>
+        <span class="n">ax</span><span class="o">.</span><span class="n">axhspan</span><span class="p">(</span><span class="mf">1.5</span><span class="p">,</span> <span class="mf">3.5</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"#fff2df"</span><span class="p">)</span>
+        <span class="n">ax</span><span class="o">.</span><span class="n">axvline</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"#60756b"</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+        <span class="n">ax</span><span class="o">.</span><span class="n">barh</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="mi">4</span><span class="p">),</span> <span class="n">grad</span><span class="p">,</span> <span class="n">height</span><span class="o">=</span><span class="mf">0.45</span><span class="p">,</span>
+                <span class="n">color</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">grad</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">,</span> <span class="s2">"#08704e"</span><span class="p">,</span> <span class="s2">"#b55216"</span><span class="p">))</span>
+        <span class="n">ax</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">title</span><span class="o">=</span><span class="n">title</span><span class="p">,</span> <span class="n">xlim</span><span class="o">=</span><span class="p">(</span><span class="o">-</span><span class="mf">0.84</span><span class="p">,</span> <span class="mf">0.84</span><span class="p">),</span> <span class="n">ylim</span><span class="o">=</span><span class="p">(</span><span class="mf">3.5</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.5</span><span class="p">),</span> <span class="n">xticks</span><span class="o">=</span><span class="p">[</span><span class="o">-</span><span class="mf">0.5</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">])</span>
+        <span class="n">ax</span><span class="o">.</span><span class="n">spines</span><span class="p">[:]</span><span class="o">.</span><span class="n">set_visible</span><span class="p">(</span><span class="kc">False</span><span class="p">)</span>
+        <span class="n">ax</span><span class="o">.</span><span class="n">tick_params</span><span class="p">(</span><span class="n">length</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">pad</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span>
+    <span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">set_yticks</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="mi">4</span><span class="p">),</span> <span class="p">[</span><span class="s2">"Empty, upper queue"</span><span class="p">,</span> <span class="s2">"Empty, lower queue"</span><span class="p">,</span>
+                                <span class="s2">"Loaded, upper queue"</span><span class="p">,</span> <span class="s2">"Loaded, lower queue"</span><span class="p">])</span>
+    <span class="n">fig</span><span class="o">.</span><span class="n">supxlabel</span><span class="p">(</span><span class="s2">"← lower route                         upper route →"</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="mi">11</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">fig</span>
+
+<span class="n">plot_gradients</span><span class="p">()</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+<img alt="Time favors the ice on every trip. Cargo favors the bridge on loaded trips." class="gradient-plot" src="_images/split-gradients.png" />
+</section>
+<section id="train-the-trees">
+<h2>Train the trees<a class="headerlink" href="#train-the-trees" title="Link to this heading">¶</a></h2>
+<p>The gradient-boosted tree (GBT) trains on the average of the two gradients. Split-RL gets both gradients and the labels.</p>
+<p>The gradients are negated because GBRL minimizes a loss.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">train_trees</span><span class="p">(</span><span class="n">signal</span><span class="p">,</span> <span class="n">split</span><span class="o">=</span><span class="kc">False</span><span class="p">):</span>
+    <span class="n">model</span> <span class="o">=</span> <span class="n">GBTModel</span><span class="p">(</span>
+        <span class="n">input_dim</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">output_dim</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="s2">"cpu"</span><span class="p">,</span>
+        <span class="n">tree_struct</span><span class="o">=</span><span class="nb">dict</span><span class="p">(</span><span class="n">max_depth</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">grow_policy</span><span class="o">=</span><span class="s2">"greedy"</span><span class="p">,</span> <span class="n">n_bins</span><span class="o">=</span><span class="mi">8</span><span class="p">,</span>
+                         <span class="n">min_data_in_leaf</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">par_th</span><span class="o">=</span><span class="mi">1024</span><span class="p">),</span>
+        <span class="n">optimizers</span><span class="o">=</span><span class="nb">dict</span><span class="p">(</span><span class="n">algo</span><span class="o">=</span><span class="s2">"SGD"</span><span class="p">,</span> <span class="n">lr</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">start_idx</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">stop_idx</span><span class="o">=</span><span class="mi">1</span><span class="p">),</span>
+        <span class="n">params</span><span class="o">=</span><span class="nb">dict</span><span class="p">(</span><span class="n">n_objs</span><span class="o">=</span><span class="mi">2</span> <span class="k">if</span> <span class="n">split</span> <span class="k">else</span> <span class="mi">1</span><span class="p">,</span> <span class="n">split_score_func</span><span class="o">=</span><span class="s2">"L2"</span><span class="p">),</span>
+    <span class="p">)</span>
+    <span class="n">p</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">full</span><span class="p">((</span><span class="nb">len</span><span class="p">(</span><span class="n">obs</span><span class="p">),</span> <span class="mi">1</span><span class="p">),</span> <span class="mf">0.5</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">)</span>  <span class="c1"># P(upper route)</span>
+    <span class="n">history</span> <span class="o">=</span> <span class="p">[</span><span class="n">p</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">]]</span>
+    <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">steps</span><span class="p">):</span>
+        <span class="n">grads</span> <span class="o">=</span> <span class="o">-</span><span class="n">p</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">p</span><span class="p">)</span> <span class="o">*</span> <span class="n">signal</span>
+        <span class="n">model</span><span class="o">.</span><span class="n">step</span><span class="p">(</span><span class="n">X</span><span class="o">=</span><span class="n">obs</span><span class="p">,</span> <span class="n">grads</span><span class="o">=</span><span class="n">grads</span><span class="p">,</span> <span class="n">obj_labels</span><span class="o">=</span><span class="n">labels</span> <span class="k">if</span> <span class="n">split</span> <span class="k">else</span> <span class="kc">None</span><span class="p">)</span>
+        <span class="n">logits</span> <span class="o">=</span> <span class="n">model</span><span class="p">(</span><span class="n">obs</span><span class="p">,</span> <span class="n">requires_grad</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">tensor</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+        <span class="n">p</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">/</span> <span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="n">logits</span><span class="p">))</span>
+        <span class="n">history</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">p</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">])</span>
+    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">stack</span><span class="p">(</span><span class="n">history</span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
+<section id="train-a-neural-network">
+<h2>Train a neural network<a class="headerlink" href="#train-a-neural-network" title="Link to this heading">¶</a></h2>
+<p>The multilayer perceptron (MLP) has 32 hidden units and also trains on the average of the gradients. The output layer starts at zero so that both routes are equally likely.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">train_mlp</span><span class="p">(</span><span class="n">signal</span><span class="p">,</span> <span class="n">seed</span><span class="p">):</span>
+    <span class="n">torch</span><span class="o">.</span><span class="n">manual_seed</span><span class="p">(</span><span class="n">seed</span><span class="p">)</span>
+    <span class="n">net</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">Sequential</span><span class="p">(</span><span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">32</span><span class="p">),</span> <span class="n">nn</span><span class="o">.</span><span class="n">ReLU</span><span class="p">(),</span> <span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="mi">32</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span>
+    <span class="n">nn</span><span class="o">.</span><span class="n">init</span><span class="o">.</span><span class="n">zeros_</span><span class="p">(</span><span class="n">net</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">weight</span><span class="p">)</span>
+    <span class="n">nn</span><span class="o">.</span><span class="n">init</span><span class="o">.</span><span class="n">zeros_</span><span class="p">(</span><span class="n">net</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">bias</span><span class="p">)</span>
+    <span class="n">optimizer</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">optim</span><span class="o">.</span><span class="n">Adam</span><span class="p">(</span><span class="n">net</span><span class="o">.</span><span class="n">parameters</span><span class="p">(),</span> <span class="n">lr</span><span class="o">=</span><span class="mf">0.01</span><span class="p">)</span>
+    <span class="n">x</span><span class="p">,</span> <span class="n">signal</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">from_numpy</span><span class="p">(</span><span class="n">obs</span><span class="p">),</span> <span class="n">torch</span><span class="o">.</span><span class="n">from_numpy</span><span class="p">(</span><span class="n">signal</span><span class="p">)</span>
+    <span class="n">history</span> <span class="o">=</span> <span class="p">[</span><span class="n">net</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="o">.</span><span class="n">sigmoid</span><span class="p">()</span><span class="o">.</span><span class="n">detach</span><span class="p">()</span><span class="o">.</span><span class="n">numpy</span><span class="p">()[:,</span> <span class="mi">0</span><span class="p">]]</span>
+    <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">steps</span><span class="p">):</span>
+        <span class="n">loss</span> <span class="o">=</span> <span class="o">-</span><span class="p">(</span><span class="n">net</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="o">.</span><span class="n">sigmoid</span><span class="p">()</span> <span class="o">*</span> <span class="n">signal</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+        <span class="n">optimizer</span><span class="o">.</span><span class="n">zero_grad</span><span class="p">()</span>
+        <span class="n">loss</span><span class="o">.</span><span class="n">backward</span><span class="p">()</span>
+        <span class="n">optimizer</span><span class="o">.</span><span class="n">step</span><span class="p">()</span>
+        <span class="n">history</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">net</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="o">.</span><span class="n">sigmoid</span><span class="p">()</span><span class="o">.</span><span class="n">detach</span><span class="p">()</span><span class="o">.</span><span class="n">numpy</span><span class="p">()[:,</span> <span class="mi">0</span><span class="p">])</span>
+    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">stack</span><span class="p">(</span><span class="n">history</span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
+<section id="compare-the-models">
+<h2>Compare the models<a class="headerlink" href="#compare-the-models" title="Link to this heading">¶</a></h2>
+<p>The MLP results are averaged over ten seeds. The output shows the probability of the upper route for each trip after one update.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">policies</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"MLP"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">([</span><span class="n">train_mlp</span><span class="p">(</span><span class="n">average</span><span class="p">,</span> <span class="n">seed</span><span class="p">)</span> <span class="k">for</span> <span class="n">seed</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">10</span><span class="p">)],</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">),</span>
+    <span class="s2">"GBT"</span><span class="p">:</span> <span class="n">train_trees</span><span class="p">(</span><span class="n">average</span><span class="p">),</span>
+    <span class="s2">"Split-RL"</span><span class="p">:</span> <span class="n">train_trees</span><span class="p">(</span><span class="n">signals</span><span class="p">,</span> <span class="n">split</span><span class="o">=</span><span class="kc">True</span><span class="p">),</span>
+<span class="p">}</span>
+
+<span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">history</span> <span class="ow">in</span> <span class="n">policies</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="s2">"P(upper) after one update"</span><span class="p">,</span> <span class="n">history</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">))</span>
+</pre></div>
+</div>
+</section>
+<section id="results">
+<h2>Results<a class="headerlink" href="#results" title="Link to this heading">¶</a></h2>
+<p>The robot should take the ice when it is empty and the bridge when it is loaded. The plot shows the probability of that route, averaged over the eight trips.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">upper_preferred</span> <span class="o">=</span> <span class="p">(</span><span class="n">ice</span> <span class="o">==</span> <span class="mi">1</span><span class="p">)</span> <span class="o">!=</span> <span class="p">(</span><span class="n">loaded</span> <span class="o">==</span> <span class="mi">1</span><span class="p">)</span>
+<span class="n">scores</span> <span class="o">=</span> <span class="p">{}</span>
+<span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">p_upper</span> <span class="ow">in</span> <span class="n">policies</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="n">scores</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">upper_preferred</span><span class="p">,</span> <span class="n">p_upper</span><span class="p">,</span> <span class="mi">1</span> <span class="o">-</span> <span class="n">p_upper</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">:</span><span class="s2">8</span><span class="si">}</span><span class="s2">  1 update </span><span class="si">{</span><span class="n">scores</span><span class="p">[</span><span class="n">name</span><span class="p">][</span><span class="mi">1</span><span class="p">]</span><span class="si">:</span><span class="s2">.1%</span><span class="si">}</span><span class="s2">   </span><span class="si">{</span><span class="n">steps</span><span class="si">}</span><span class="s2"> updates </span><span class="si">{</span><span class="n">scores</span><span class="p">[</span><span class="n">name</span><span class="p">][</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="si">:</span><span class="s2">.1%</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">plot_learning</span><span class="p">():</span>
+    <span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mf">4.2</span><span class="p">),</span> <span class="n">layout</span><span class="o">=</span><span class="s2">"constrained"</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">color</span> <span class="ow">in</span> <span class="p">((</span><span class="s2">"MLP"</span><span class="p">,</span> <span class="s2">"#636899"</span><span class="p">),</span> <span class="p">(</span><span class="s2">"GBT"</span><span class="p">,</span> <span class="s2">"#a65b1a"</span><span class="p">),</span> <span class="p">(</span><span class="s2">"Split-RL"</span><span class="p">,</span> <span class="s2">"#08704e"</span><span class="p">)):</span>
+        <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="n">steps</span> <span class="o">+</span> <span class="mi">1</span><span class="p">),</span> <span class="mi">100</span> <span class="o">*</span> <span class="n">scores</span><span class="p">[</span><span class="n">name</span><span class="p">],</span> <span class="n">color</span><span class="o">=</span><span class="n">color</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mf">2.5</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="n">name</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">xlabel</span><span class="o">=</span><span class="s2">"Training updates"</span><span class="p">,</span> <span class="n">ylabel</span><span class="o">=</span><span class="s2">"Probability of preferred route (%)"</span><span class="p">,</span>
+           <span class="n">xlim</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">steps</span><span class="p">),</span> <span class="n">xticks</span><span class="o">=</span><span class="nb">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">steps</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">10</span><span class="p">),</span> <span class="n">ylim</span><span class="o">=</span><span class="p">(</span><span class="mi">45</span><span class="p">,</span> <span class="mi">102</span><span class="p">))</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">grid</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="s2">"y"</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"#dbe5dc"</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">spines</span><span class="p">[:]</span><span class="o">.</span><span class="n">set_visible</span><span class="p">(</span><span class="kc">False</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">tick_params</span><span class="p">(</span><span class="n">length</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">pad</span><span class="o">=</span><span class="mi">6</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">frameon</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">loc</span><span class="o">=</span><span class="s2">"lower right"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">fig</span>
+
+<span class="n">plot_learning</span><span class="p">()</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+<img alt="After 100 updates Split-RL reaches 99.5%, the MLP 73.4% and the GBT 72.6%." class="gradient-plot" src="_images/split-learning.png" />
+<p>On loaded trips the ice cancels out of the averaged gradient, so the GBT learns to avoid the queue instead of the ice. Split-RL separates loaded and empty trips and takes the bridge when loaded.</p>
+</section>
+<section id="predict-time-and-damage">
+<h2>Predict time and damage<a class="headerlink" href="#predict-time-and-damage" title="Link to this heading">¶</a></h2>
+<p>The new model has three outputs. The policy gives us one logit. Two critics estimate the time reward and the cost of damage.</p>
+<p>With a 50–50 choice, the trip takes (4 + 6 + 1) / 2 = 5.5 seconds on average. That gives a reward of −5.5. The expected cost is 1 with a crate and zero without one.</p>
+<p>Both critics start at zero. As before, the gradient is the prediction minus the target.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">agent2</span> <span class="o">=</span> <span class="n">CostActorCritic</span><span class="p">(</span>
+    <span class="n">tree_struct</span><span class="o">=</span><span class="nb">dict</span><span class="p">(</span><span class="n">tree</span><span class="p">,</span> <span class="n">grow_policy</span><span class="o">=</span><span class="s2">"greedy"</span><span class="p">,</span> <span class="n">n_bins</span><span class="o">=</span><span class="mi">8</span><span class="p">,</span> <span class="n">max_depth</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">par_th</span><span class="o">=</span><span class="mi">1024</span><span class="p">),</span>
+    <span class="n">input_dim</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">output_dim</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span>
+    <span class="n">policy_optimizer</span><span class="o">=</span><span class="n">sgd</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="n">value_optimizer</span><span class="o">=</span><span class="n">sgd</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span>
+    <span class="n">cost_optimizer</span><span class="o">=</span><span class="n">sgd</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">),</span> <span class="n">shared_tree_struct</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+    <span class="n">params</span><span class="o">=</span><span class="p">{</span><span class="s2">"n_objs"</span><span class="p">:</span> <span class="mi">2</span><span class="p">,</span> <span class="s2">"lambda_penalty"</span><span class="p">:</span> <span class="mf">1.0</span><span class="p">},</span> <span class="n">device</span><span class="o">=</span><span class="s2">"cpu"</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">agent2</span><span class="o">.</span><span class="n">step</span><span class="p">(</span><span class="n">observations</span><span class="o">=</span><span class="n">obs</span><span class="p">,</span> <span class="n">policy_grads</span><span class="o">=-</span><span class="mf">0.25</span> <span class="o">*</span> <span class="n">signals</span><span class="p">,</span>
+            <span class="n">value_grads</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">full</span><span class="p">((</span><span class="nb">len</span><span class="p">(</span><span class="n">obs</span><span class="p">),</span> <span class="mi">1</span><span class="p">),</span> <span class="mf">5.5</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">),</span>
+            <span class="n">cost_grads</span><span class="o">=-</span><span class="n">loaded</span><span class="p">[:,</span> <span class="kc">None</span><span class="p">],</span> <span class="n">obj_labels</span><span class="o">=</span><span class="n">labels</span><span class="p">)</span>
+<span class="n">policy</span><span class="p">,</span> <span class="n">reward</span><span class="p">,</span> <span class="n">cost</span> <span class="o">=</span> <span class="n">agent2</span><span class="p">(</span><span class="n">obs</span><span class="p">,</span> <span class="n">requires_grad</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">tensor</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="n">mix</span> <span class="o">=</span> <span class="n">agent2</span><span class="o">.</span><span class="n">learner</span><span class="o">.</span><span class="n">predict_densities</span><span class="p">(</span><span class="n">obs</span><span class="p">)</span>
+<span class="n">np</span><span class="o">.</span><span class="n">testing</span><span class="o">.</span><span class="n">assert_allclose</span><span class="p">(</span><span class="n">mix</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">),</span> <span class="mi">1</span><span class="p">,</span> <span class="n">atol</span><span class="o">=</span><span class="mf">1e-6</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">obs</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="si">}</span><span class="s2">: logit </span><span class="si">{</span><span class="n">policy</span><span class="o">.</span><span class="n">ravel</span><span class="p">()[</span><span class="n">i</span><span class="p">]</span><span class="si">:</span><span class="s2">+.3f</span><span class="si">}</span><span class="s2">, label proportions </span><span class="si">{</span><span class="n">mix</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>The columns show the share of empty and loaded trips in each leaf. For example, <code class="docutils literal notranslate"><span class="pre">[1,</span> <span class="pre">0]</span></code> means every trip was empty. Apply the sigmoid to the policy logit to get the chance of taking the upper route.</p>
+</section>
+</section>
+
+</div>
+      <nav class="pagination" aria-label="Related pages">
+        <a href="quickstart.html">← Quickstart</a>
+        <a href="examples.html">Examples →</a>
+      </nav>
+    </main>
+  </div>
+
+
+<footer>
+  <div class="wrap">
+    <div class="attribution">
+      <a href="https://www.nvidia.com/">
+        <img src="_static/nvidia-logo-horiz-rgb-1c-blk-for-screen.svg" alt="NVIDIA" width="142" height="49">
+      </a>
+      <small>Copyright © 2024-2026, NVIDIA Corporation.</small>
+      <small>GBRL is available under the <a href="https://github.com/NVlabs/gbrl/blob/master/LICENSE">NVIDIA MIT License</a>.</small>
+    </div>
+    <a href="quickstart.html">Docs</a>
+    <a href="https://github.com/NVlabs/gbrl/issues">Issues</a>
+    <a href="https://github.com/NVlabs/gbrl">GitHub <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <use href="#external"/>
+</svg></a>
+  </div>
+</footer>
+
+  </body>
+</html>

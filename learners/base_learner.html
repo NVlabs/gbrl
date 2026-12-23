@@ -1,143 +1,145 @@
-
-
 <!DOCTYPE html>
-<html class="writer-html5" lang="en" data-content_root="../">
-<head>
-  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BaseLearner &mdash; GBRL 1.1.9 documentation</title>
-      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
-      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+<html lang="en" data-content_root="../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-  
-      <script src="../_static/jquery.js?v=5d32c60e"></script>
-      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=7b68ca77"></script>
-      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
-      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
-    <script src="../_static/js/theme.js"></script>
+<title>BaseLearner — GBRL 1.2.0 documentation</title>
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d75fae25" />
+    <link rel="stylesheet" type="text/css" href="../_static/basic.css?v=29da98fa" />
+    <link rel="stylesheet" type="text/css" href="../_static/site.css?v=94c7a1f6" />
+    <script src="../_static/documentation_options.js?v=6efca38a"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script defer="defer" src="../_static/site.js?v=da2f39f1"></script>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
     <link rel="next" title="GBTLearner" href="gbt_learner.html" />
-    <link rel="prev" title="Learners" href="index.html" /> 
-</head>
+    <link rel="prev" title="Learners" href="index.html" />
+<link rel="icon" type="image/svg+xml" sizes="any" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMiIgaGVpZ2h0PSIzMiIgdmlld0JveD0iMCAwIDMyIDMyIiBzaGFwZS1yZW5kZXJpbmc9ImNyaXNwRWRnZXMiPgogIDxwYXRoIGZpbGw9IiNiNGVmNTYiIGQ9Ik0xNCAxaDR2NGg0djRoNHY0aC01djNoNXY0aDR2NUgxOHY2aC00di02SDJ2LTVoNHYtNGg1di0zSDZWOWg0VjVoNHoiLz4KICA8cGF0aCBmaWxsPSIjNDliOTgxIiBkPSJNMTYgNWgydjRoNHY0aC00djRoNHY0aDR2NGgtOHY2aC0yeiIvPgo8L3N2Zz4K">
 
-<body class="wy-body-for-nav"> 
-  <div class="wy-grid-for-nav">
-    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
-      <div class="wy-side-scroll">
-        <div class="wy-side-nav-search" >
+<noscript>
+  <style>
+    .menu, .contents, .switch, .copy, .searchbox { display: none; }
+    @media (max-width: 1010px) {
+      .masthead { position: static; }
+      .bar { height: auto; flex-wrap: wrap; padding-block: 12px; gap: 12px; }
+      .github { margin-left: auto; }
+      #navigation { position: static; display: flex; flex-wrap: wrap; order: 1; gap: 12px; padding: 0; border: 0; box-shadow: none; }
+      #chapters { display: block; }
+    }
+  </style>
+</noscript>
 
-          
-          
-          <a href="../index.html" class="icon icon-home">
-            GBRL
-          </a>
-<div role="search">
-  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
-    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
-    <input type="hidden" name="check_keywords" value="yes" />
-    <input type="hidden" name="area" value="default" />
-  </form>
-</div>
-        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
-              <p class="caption" role="heading"><span class="caption-text">User Guide:</span></p>
+  </head><body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <g id="search"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></g>
+    <path id="menu" d="M3 6h18M3 12h18M3 18h18"/>
+    <path id="arrow" d="M4 12h16m-7-7 7 7-7 7"/>
+    <path id="external" d="M5 19 19 5M6 5h13v13"/>
+    <path id="down" d="m5 9 7 7 7-7"/>
+    <path id="notebook" d="M5 3h15v18H5ZM3 7h4m-4 5h4m-4 5h4m4-9h5m-5 4h5"/>
+    <path id="github" stroke="none" fill="currentColor" d="M12 .7a11.6 11.6 0 0 0-3.67 22.6c.58.1.79-.25.79-.56v-2.18c-3.23.7-3.91-1.37-3.91-1.37-.53-1.34-1.3-1.7-1.3-1.7-1.05-.72.08-.7.08-.7 1.16.08 1.78 1.19 1.78 1.19 1.04 1.77 2.72 1.26 3.38.96.11-.75.41-1.26.74-1.55-2.58-.29-5.29-1.29-5.29-5.74 0-1.27.45-2.31 1.19-3.12-.12-.29-.52-1.48.11-3.08 0 0 .98-.31 3.2 1.19a11.2 11.2 0 0 1 5.82 0c2.22-1.5 3.19-1.19 3.19-1.19.64 1.6.24 2.79.12 3.08.74.81 1.19 1.85 1.19 3.12 0 4.46-2.72 5.44-5.31 5.73.42.36.79 1.07.79 2.16v3.2c0 .31.21.67.8.56A11.6 11.6 0 0 0 12 .7Z"/>
+    <g id="copy"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v9a1 1 0 0 0 1 1h1"/></g>
+    <path id="terminal" d="m4 6 6 6-6 6m9 0h7"/>
+    <path id="check" d="m4 12 5 5L20 6"/>
+    <g id="tree"><rect x="9" y="2" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="16" y="16" width="6" height="6" rx="1"/><path d="M12 8v4m-7 4v-4h14v4"/></g>
+    <g id="chip"><rect x="5" y="5" width="14" height="14" rx="2"/><path d="M9 9h6v6H9zM9 2v3m6-3v3m-6 14v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3"/></g>
+    <path id="code" d="m7 7-5 5 5 5m10-10 5 5-5 5m-3-14-4 18"/>
+  </defs>
+</svg>
+<a class="skip" href="#main">Skip to content</a>
+<header class="masthead">
+  <div class="wrap bar">
+    <a class="brand" href="../index.html">
+      <img class="nvidia" src="../_static/nvidia-logo-horiz-rgb-wht-for-screen.svg" alt="NVIDIA" width="142" height="49">
+      <img class="tree" src="../_static/mark.svg" alt="" width="32" height="32">GBRL
+    </a>
+    <button class="menu" aria-label="Menu" aria-controls="navigation" aria-expanded="false"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <use href="#menu"/>
+</svg></button>
+    <nav aria-label="Main" id="navigation">
+      
+        <a href="../index.html">Overview</a>
+      
+        <a href="../quickstart.html">Docs</a>
+      
+        <a href="../tutorial.html">Tutorial</a>
+      
+        <a href="../examples.html">Examples</a>
+      
+        <a href="../split_rl.html">Split-RL</a>
+      
+      <a href="../index.html#citation">Cite</a>
+    </nav>
+    <form class="searchbox" role="search" action="../search.html">
+      <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <use href="#search"/>
+</svg>
+      <input type="search" name="q" placeholder="Search" aria-label="Search docs" required>
+      <kbd>/</kbd>
+    </form>
+    <a class="github" href="https://github.com/NVlabs/gbrl" aria-label="GBRL on GitHub"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <use href="#github"/>
+</svg><span>GitHub</span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <use href="#external"/>
+</svg></a>
+  </div>
+</header>
+
+
+  <div class="wrap docs">
+    <nav class="sidebar" aria-label="Documentation">
+      <button class="contents" aria-expanded="false" aria-controls="chapters">Documentation <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <use href="#down"/>
+</svg></button>
+      <div id="chapters">
+        <p class="caption" role="heading"><span class="caption-text">User guide</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../quickstart.html">Quickstart</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../quickstart.html#source-compilation">Source Compilation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tutorial.html">Train a tree policy with GBRL</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../examples.html">Examples</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../configuration.html">Model configuration</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../split_rl.html">Split-RL</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../features.html">Feature Support Matrix</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Documentation:</span></p>
+<p class="caption" role="heading"><span class="caption-text">API reference</span></p>
 <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="../models/index.html">Models</a></li>
 <li class="toctree-l1 current"><a class="reference internal" href="index.html">Learners</a><ul class="current">
-<li class="toctree-l2 current"><a class="current reference internal" href="#">BaseLearner</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="#gbrl.learners.base.BaseLearner"><code class="docutils literal notranslate"><span class="pre">BaseLearner</span></code></a><ul>
-<li class="toctree-l4"><a class="reference internal" href="#gbrl.learners.base.BaseLearner.input_dim"><code class="docutils literal notranslate"><span class="pre">BaseLearner.input_dim</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#gbrl.learners.base.BaseLearner.output_dim"><code class="docutils literal notranslate"><span class="pre">BaseLearner.output_dim</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#gbrl.learners.base.BaseLearner.tree_struct"><code class="docutils literal notranslate"><span class="pre">BaseLearner.tree_struct</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#gbrl.learners.base.BaseLearner.params"><code class="docutils literal notranslate"><span class="pre">BaseLearner.params</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#gbrl.learners.base.BaseLearner.verbose"><code class="docutils literal notranslate"><span class="pre">BaseLearner.verbose</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#gbrl.learners.base.BaseLearner.device"><code class="docutils literal notranslate"><span class="pre">BaseLearner.device</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#gbrl.learners.base.BaseLearner.iteration"><code class="docutils literal notranslate"><span class="pre">BaseLearner.iteration</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#gbrl.learners.base.BaseLearner.total_iterations"><code class="docutils literal notranslate"><span class="pre">BaseLearner.total_iterations</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#gbrl.learners.base.BaseLearner.feature_weights"><code class="docutils literal notranslate"><span class="pre">BaseLearner.feature_weights</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#gbrl.learners.base.BaseLearner.copy"><code class="docutils literal notranslate"><span class="pre">BaseLearner.copy()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#gbrl.learners.base.BaseLearner.distil"><code class="docutils literal notranslate"><span class="pre">BaseLearner.distil()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#gbrl.learners.base.BaseLearner.export"><code class="docutils literal notranslate"><span class="pre">BaseLearner.export()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#gbrl.learners.base.BaseLearner.fit"><code class="docutils literal notranslate"><span class="pre">BaseLearner.fit()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#gbrl.learners.base.BaseLearner.get_bias"><code class="docutils literal notranslate"><span class="pre">BaseLearner.get_bias()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#gbrl.learners.base.BaseLearner.get_device"><code class="docutils literal notranslate"><span class="pre">BaseLearner.get_device()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#gbrl.learners.base.BaseLearner.get_feature_weights"><code class="docutils literal notranslate"><span class="pre">BaseLearner.get_feature_weights()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#gbrl.learners.base.BaseLearner.get_iteration"><code class="docutils literal notranslate"><span class="pre">BaseLearner.get_iteration()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#gbrl.learners.base.BaseLearner.get_num_trees"><code class="docutils literal notranslate"><span class="pre">BaseLearner.get_num_trees()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#gbrl.learners.base.BaseLearner.get_schedule_learning_rates"><code class="docutils literal notranslate"><span class="pre">BaseLearner.get_schedule_learning_rates()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#gbrl.learners.base.BaseLearner.get_total_iterations"><code class="docutils literal notranslate"><span class="pre">BaseLearner.get_total_iterations()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#gbrl.learners.base.BaseLearner.load"><code class="docutils literal notranslate"><span class="pre">BaseLearner.load()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#gbrl.learners.base.BaseLearner.plot_tree"><code class="docutils literal notranslate"><span class="pre">BaseLearner.plot_tree()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#gbrl.learners.base.BaseLearner.predict"><code class="docutils literal notranslate"><span class="pre">BaseLearner.predict()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#gbrl.learners.base.BaseLearner.print_ensemble_metadata"><code class="docutils literal notranslate"><span class="pre">BaseLearner.print_ensemble_metadata()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#gbrl.learners.base.BaseLearner.print_tree"><code class="docutils literal notranslate"><span class="pre">BaseLearner.print_tree()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#gbrl.learners.base.BaseLearner.reset"><code class="docutils literal notranslate"><span class="pre">BaseLearner.reset()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#gbrl.learners.base.BaseLearner.save"><code class="docutils literal notranslate"><span class="pre">BaseLearner.save()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#gbrl.learners.base.BaseLearner.set_bias"><code class="docutils literal notranslate"><span class="pre">BaseLearner.set_bias()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#gbrl.learners.base.BaseLearner.set_device"><code class="docutils literal notranslate"><span class="pre">BaseLearner.set_device()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#gbrl.learners.base.BaseLearner.set_feature_weights"><code class="docutils literal notranslate"><span class="pre">BaseLearner.set_feature_weights()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#gbrl.learners.base.BaseLearner.shap"><code class="docutils literal notranslate"><span class="pre">BaseLearner.shap()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#gbrl.learners.base.BaseLearner.step"><code class="docutils literal notranslate"><span class="pre">BaseLearner.step()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#gbrl.learners.base.BaseLearner.transform_data"><code class="docutils literal notranslate"><span class="pre">BaseLearner.transform_data()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#gbrl.learners.base.BaseLearner.tree_shap"><code class="docutils literal notranslate"><span class="pre">BaseLearner.tree_shap()</span></code></a></li>
-</ul>
-</li>
-</ul>
-</li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">BaseLearner</a></li>
 <li class="toctree-l2"><a class="reference internal" href="gbt_learner.html">GBTLearner</a></li>
 <li class="toctree-l2"><a class="reference internal" href="multi_gbt_learner.html">MultiGBTLearner</a></li>
 <li class="toctree-l2"><a class="reference internal" href="shared_actor_critic_learner.html">SharedActorCriticLearner</a></li>
 <li class="toctree-l2"><a class="reference internal" href="separate_actor_critic_learner.html">SeparateActorCriticLearner</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cost_actor_critic.html">Split-RL learners</a></li>
 </ul>
 </li>
 </ul>
 
-        </div>
+        <a href="../genindex.html">General index</a>
       </div>
     </nav>
-
-    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
-          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../index.html">GBRL</a>
-      </nav>
-
-      <div class="wy-nav-content">
-        <div class="rst-content">
-          <div role="navigation" aria-label="Page navigation">
-  <ul class="wy-breadcrumbs">
-      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
-          <li class="breadcrumb-item"><a href="index.html">Learners</a></li>
-      <li class="breadcrumb-item active">BaseLearner</li>
-      <li class="wy-breadcrumbs-aside">
-              <a href="https://github.com///blob/learners/base_learner.rst" class="fa fa-github"> Edit on GitHub</a>
-      </li>
-  </ul>
-  <hr/>
-</div>
-          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
-           <div itemprop="articleBody">
-             
+    <main id="main" class="article" role="main">
+      <div class="eyebrow">GBRL &nbsp;/&nbsp; v1.2.0</div>
+      <div class="body">
   <section id="baselearner">
-<h1>BaseLearner<a class="headerlink" href="#baselearner" title="Link to this heading"></a></h1>
+<h1>BaseLearner<a class="headerlink" href="#baselearner" title="Link to this heading">¶</a></h1>
 <p>Abstract base class for all GBRL learners. Defines the common interface for gradient boosting learners, including methods for fitting, stepping, SHAP value computation, saving/loading, and device management.</p>
 <dl class="py class">
 <dt class="sig sig-object py" id="gbrl.learners.base.BaseLearner">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">gbrl.learners.base.</span></span><span class="sig-name descname"><span class="pre">BaseLearner</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">input_dim</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">output_dim</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">List</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tree_struct</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Dict</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">params</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Dict</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">policy_dim</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">List</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">verbose</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">device</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'cpu'</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/gbrl/learners/base.html#BaseLearner"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#gbrl.learners.base.BaseLearner" title="Link to this definition"></a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">gbrl.learners.base.</span></span><span class="sig-name descname"><span class="pre">BaseLearner</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">input_dim</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">output_dim</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">List</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tree_struct</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Dict</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">params</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Dict</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">policy_dim</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">List</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">verbose</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">device</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'cpu'</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/gbrl/learners/base.html#BaseLearner"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#gbrl.learners.base.BaseLearner" title="Link to this definition">¶</a></dt>
 <dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">ABC</span></code></p>
 <p>Abstract base class for gradient boosting tree learners.</p>
 <p>This class defines the fundamental interface for gradient boosting
 learners and serves as a wrapper for the C++ backend.</p>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="gbrl.learners.base.BaseLearner.input_dim">
-<span class="sig-name descname"><span class="pre">input_dim</span></span><a class="headerlink" href="#gbrl.learners.base.BaseLearner.input_dim" title="Link to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">input_dim</span></span><a class="headerlink" href="#gbrl.learners.base.BaseLearner.input_dim" title="Link to this definition">¶</a></dt>
 <dd><p>The number of input features.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Type<span class="colon">:</span></dt>
@@ -148,7 +150,7 @@ learners and serves as a wrapper for the C++ backend.</p>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="gbrl.learners.base.BaseLearner.output_dim">
-<span class="sig-name descname"><span class="pre">output_dim</span></span><a class="headerlink" href="#gbrl.learners.base.BaseLearner.output_dim" title="Link to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">output_dim</span></span><a class="headerlink" href="#gbrl.learners.base.BaseLearner.output_dim" title="Link to this definition">¶</a></dt>
 <dd><p>The number of output dimensions.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Type<span class="colon">:</span></dt>
@@ -159,7 +161,7 @@ learners and serves as a wrapper for the C++ backend.</p>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="gbrl.learners.base.BaseLearner.tree_struct">
-<span class="sig-name descname"><span class="pre">tree_struct</span></span><a class="headerlink" href="#gbrl.learners.base.BaseLearner.tree_struct" title="Link to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">tree_struct</span></span><a class="headerlink" href="#gbrl.learners.base.BaseLearner.tree_struct" title="Link to this definition">¶</a></dt>
 <dd><p>Dictionary containing tree structure parameters.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Type<span class="colon">:</span></dt>
@@ -170,7 +172,7 @@ learners and serves as a wrapper for the C++ backend.</p>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="gbrl.learners.base.BaseLearner.params">
-<span class="sig-name descname"><span class="pre">params</span></span><a class="headerlink" href="#gbrl.learners.base.BaseLearner.params" title="Link to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">params</span></span><a class="headerlink" href="#gbrl.learners.base.BaseLearner.params" title="Link to this definition">¶</a></dt>
 <dd><p>Dictionary containing model parameters.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Type<span class="colon">:</span></dt>
@@ -181,7 +183,7 @@ learners and serves as a wrapper for the C++ backend.</p>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="gbrl.learners.base.BaseLearner.verbose">
-<span class="sig-name descname"><span class="pre">verbose</span></span><a class="headerlink" href="#gbrl.learners.base.BaseLearner.verbose" title="Link to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">verbose</span></span><a class="headerlink" href="#gbrl.learners.base.BaseLearner.verbose" title="Link to this definition">¶</a></dt>
 <dd><p>Verbosity level (0 = silent, 1 = debug).</p>
 <dl class="field-list simple">
 <dt class="field-odd">Type<span class="colon">:</span></dt>
@@ -192,7 +194,7 @@ learners and serves as a wrapper for the C++ backend.</p>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="gbrl.learners.base.BaseLearner.device">
-<span class="sig-name descname"><span class="pre">device</span></span><a class="headerlink" href="#gbrl.learners.base.BaseLearner.device" title="Link to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">device</span></span><a class="headerlink" href="#gbrl.learners.base.BaseLearner.device" title="Link to this definition">¶</a></dt>
 <dd><p>The device the model runs on (e.g., ‘cpu’ or ‘cuda’).</p>
 <dl class="field-list simple">
 <dt class="field-odd">Type<span class="colon">:</span></dt>
@@ -203,7 +205,7 @@ learners and serves as a wrapper for the C++ backend.</p>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="gbrl.learners.base.BaseLearner.iteration">
-<span class="sig-name descname"><span class="pre">iteration</span></span><a class="headerlink" href="#gbrl.learners.base.BaseLearner.iteration" title="Link to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">iteration</span></span><a class="headerlink" href="#gbrl.learners.base.BaseLearner.iteration" title="Link to this definition">¶</a></dt>
 <dd><p>The current training iteration.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Type<span class="colon">:</span></dt>
@@ -214,7 +216,7 @@ learners and serves as a wrapper for the C++ backend.</p>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="gbrl.learners.base.BaseLearner.total_iterations">
-<span class="sig-name descname"><span class="pre">total_iterations</span></span><a class="headerlink" href="#gbrl.learners.base.BaseLearner.total_iterations" title="Link to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">total_iterations</span></span><a class="headerlink" href="#gbrl.learners.base.BaseLearner.total_iterations" title="Link to this definition">¶</a></dt>
 <dd><p>Total number of training iterations.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Type<span class="colon">:</span></dt>
@@ -225,7 +227,7 @@ learners and serves as a wrapper for the C++ backend.</p>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="gbrl.learners.base.BaseLearner.feature_weights">
-<span class="sig-name descname"><span class="pre">feature_weights</span></span><a class="headerlink" href="#gbrl.learners.base.BaseLearner.feature_weights" title="Link to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">feature_weights</span></span><a class="headerlink" href="#gbrl.learners.base.BaseLearner.feature_weights" title="Link to this definition">¶</a></dt>
 <dd><p>Feature importance weights.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Type<span class="colon">:</span></dt>
@@ -236,7 +238,7 @@ learners and serves as a wrapper for the C++ backend.</p>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="gbrl.learners.base.BaseLearner.copy">
-<span class="sig-name descname"><span class="pre">copy</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/gbrl/learners/base.html#BaseLearner.copy"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#gbrl.learners.base.BaseLearner.copy" title="Link to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">copy</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/gbrl/learners/base.html#BaseLearner.copy"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#gbrl.learners.base.BaseLearner.copy" title="Link to this definition">¶</a></dt>
 <dd><p>Creates a copy of the model instance.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
@@ -250,7 +252,7 @@ learners and serves as a wrapper for the C++ backend.</p>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="gbrl.learners.base.BaseLearner.distil">
-<span class="property"><span class="k"><span class="pre">abstractmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">distil</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">float</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Dict</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/gbrl/learners/base.html#BaseLearner.distil"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#gbrl.learners.base.BaseLearner.distil" title="Link to this definition"></a></dt>
+<span class="property"><span class="k"><span class="pre">abstractmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">distil</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">float</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Dict</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/gbrl/learners/base.html#BaseLearner.distil"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#gbrl.learners.base.BaseLearner.distil" title="Link to this definition">¶</a></dt>
 <dd><p>Distills the model into a smaller, simplified version.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
@@ -264,12 +266,12 @@ learners and serves as a wrapper for the C++ backend.</p>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="gbrl.learners.base.BaseLearner.export">
-<span class="sig-name descname"><span class="pre">export</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">filename</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">modelname</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="reference internal" href="../_modules/gbrl/learners/base.html#BaseLearner.export"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#gbrl.learners.base.BaseLearner.export" title="Link to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">export</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">filename</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">modelname</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">export_format</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'float'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">export_type</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'full'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">prefix</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">''</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="reference internal" href="../_modules/gbrl/learners/base.html#BaseLearner.export"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#gbrl.learners.base.BaseLearner.export" title="Link to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="gbrl.learners.base.BaseLearner.fit">
-<span class="property"><span class="k"><span class="pre">abstractmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">fit</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">float</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">List</span><span class="p"><span class="pre">[</span></span><span class="pre">float</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/gbrl/learners/base.html#BaseLearner.fit"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#gbrl.learners.base.BaseLearner.fit" title="Link to this definition"></a></dt>
+<span class="property"><span class="k"><span class="pre">abstractmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">fit</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">float</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">List</span><span class="p"><span class="pre">[</span></span><span class="pre">float</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/gbrl/learners/base.html#BaseLearner.fit"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#gbrl.learners.base.BaseLearner.fit" title="Link to this definition">¶</a></dt>
 <dd><p>Trains the model on provided data.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
@@ -283,7 +285,7 @@ learners and serves as a wrapper for the C++ backend.</p>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="gbrl.learners.base.BaseLearner.get_bias">
-<span class="property"><span class="k"><span class="pre">abstractmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">get_bias</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">numpy.ndarray</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">numpy.ndarray</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">float</span></span></span><a class="reference internal" href="../_modules/gbrl/learners/base.html#BaseLearner.get_bias"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#gbrl.learners.base.BaseLearner.get_bias" title="Link to this definition"></a></dt>
+<span class="property"><span class="k"><span class="pre">abstractmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">get_bias</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">numpy.ndarray</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">numpy.ndarray</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">float</span></span></span><a class="reference internal" href="../_modules/gbrl/learners/base.html#BaseLearner.get_bias"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#gbrl.learners.base.BaseLearner.get_bias" title="Link to this definition">¶</a></dt>
 <dd><p>Retrieves the model bias.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
@@ -297,7 +299,7 @@ learners and serves as a wrapper for the C++ backend.</p>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="gbrl.learners.base.BaseLearner.get_device">
-<span class="property"><span class="k"><span class="pre">abstractmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">get_device</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/gbrl/learners/base.html#BaseLearner.get_device"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#gbrl.learners.base.BaseLearner.get_device" title="Link to this definition"></a></dt>
+<span class="property"><span class="k"><span class="pre">abstractmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">get_device</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/gbrl/learners/base.html#BaseLearner.get_device"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#gbrl.learners.base.BaseLearner.get_device" title="Link to this definition">¶</a></dt>
 <dd><p>Retrieves the current device the model is running on.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
@@ -311,7 +313,7 @@ learners and serves as a wrapper for the C++ backend.</p>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="gbrl.learners.base.BaseLearner.get_feature_weights">
-<span class="property"><span class="k"><span class="pre">abstractmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">get_feature_weights</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">numpy.ndarray</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">numpy.ndarray</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/gbrl/learners/base.html#BaseLearner.get_feature_weights"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#gbrl.learners.base.BaseLearner.get_feature_weights" title="Link to this definition"></a></dt>
+<span class="property"><span class="k"><span class="pre">abstractmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">get_feature_weights</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">numpy.ndarray</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">numpy.ndarray</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/gbrl/learners/base.html#BaseLearner.get_feature_weights"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#gbrl.learners.base.BaseLearner.get_feature_weights" title="Link to this definition">¶</a></dt>
 <dd><p>Retrieves the feature importance weights.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
@@ -325,7 +327,7 @@ learners and serves as a wrapper for the C++ backend.</p>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="gbrl.learners.base.BaseLearner.get_iteration">
-<span class="property"><span class="k"><span class="pre">abstractmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">get_iteration</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/gbrl/learners/base.html#BaseLearner.get_iteration"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#gbrl.learners.base.BaseLearner.get_iteration" title="Link to this definition"></a></dt>
+<span class="property"><span class="k"><span class="pre">abstractmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">get_iteration</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/gbrl/learners/base.html#BaseLearner.get_iteration"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#gbrl.learners.base.BaseLearner.get_iteration" title="Link to this definition">¶</a></dt>
 <dd><p>Retrieves the current iteration count.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
@@ -339,7 +341,7 @@ learners and serves as a wrapper for the C++ backend.</p>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="gbrl.learners.base.BaseLearner.get_num_trees">
-<span class="property"><span class="k"><span class="pre">abstractmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">get_num_trees</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/gbrl/learners/base.html#BaseLearner.get_num_trees"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#gbrl.learners.base.BaseLearner.get_num_trees" title="Link to this definition"></a></dt>
+<span class="property"><span class="k"><span class="pre">abstractmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">get_num_trees</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/gbrl/learners/base.html#BaseLearner.get_num_trees"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#gbrl.learners.base.BaseLearner.get_num_trees" title="Link to this definition">¶</a></dt>
 <dd><p>Retrieves the number of trees in the model.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
@@ -353,7 +355,7 @@ learners and serves as a wrapper for the C++ backend.</p>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="gbrl.learners.base.BaseLearner.get_schedule_learning_rates">
-<span class="property"><span class="k"><span class="pre">abstractmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">get_schedule_learning_rates</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">numpy.ndarray</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">numpy.ndarray</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/gbrl/learners/base.html#BaseLearner.get_schedule_learning_rates"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#gbrl.learners.base.BaseLearner.get_schedule_learning_rates" title="Link to this definition"></a></dt>
+<span class="property"><span class="k"><span class="pre">abstractmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">get_schedule_learning_rates</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">numpy.ndarray</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">numpy.ndarray</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/gbrl/learners/base.html#BaseLearner.get_schedule_learning_rates"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#gbrl.learners.base.BaseLearner.get_schedule_learning_rates" title="Link to this definition">¶</a></dt>
 <dd><p>Retrieves the scheduled learning rates.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
@@ -367,7 +369,7 @@ learners and serves as a wrapper for the C++ backend.</p>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="gbrl.learners.base.BaseLearner.get_total_iterations">
-<span class="sig-name descname"><span class="pre">get_total_iterations</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">int</span></span></span><a class="reference internal" href="../_modules/gbrl/learners/base.html#BaseLearner.get_total_iterations"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#gbrl.learners.base.BaseLearner.get_total_iterations" title="Link to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">get_total_iterations</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">int</span></span></span><a class="reference internal" href="../_modules/gbrl/learners/base.html#BaseLearner.get_total_iterations"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#gbrl.learners.base.BaseLearner.get_total_iterations" title="Link to this definition">¶</a></dt>
 <dd><p>Returns the total number of iterations performed.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
@@ -381,7 +383,7 @@ learners and serves as a wrapper for the C++ backend.</p>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="gbrl.learners.base.BaseLearner.load">
-<span class="property"><span class="k"><span class="pre">abstractmethod</span></span><span class="w"> </span><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">load</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">filename</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">device</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#gbrl.learners.base.BaseLearner" title="gbrl.learners.base.BaseLearner"><span class="pre">BaseLearner</span></a></span></span><a class="reference internal" href="../_modules/gbrl/learners/base.html#BaseLearner.load"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#gbrl.learners.base.BaseLearner.load" title="Link to this definition"></a></dt>
+<span class="property"><span class="k"><span class="pre">abstractmethod</span></span><span class="w"> </span><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">load</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">filename</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">device</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#gbrl.learners.base.BaseLearner" title="gbrl.learners.base.BaseLearner"><span class="pre">BaseLearner</span></a></span></span><a class="reference internal" href="../_modules/gbrl/learners/base.html#BaseLearner.load"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#gbrl.learners.base.BaseLearner.load" title="Link to this definition">¶</a></dt>
 <dd><p>Loads a model from a file.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -401,7 +403,7 @@ learners and serves as a wrapper for the C++ backend.</p>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="gbrl.learners.base.BaseLearner.plot_tree">
-<span class="property"><span class="k"><span class="pre">abstractmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">plot_tree</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tree_idx</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">filename</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="reference internal" href="../_modules/gbrl/learners/base.html#BaseLearner.plot_tree"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#gbrl.learners.base.BaseLearner.plot_tree" title="Link to this definition"></a></dt>
+<span class="property"><span class="k"><span class="pre">abstractmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">plot_tree</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tree_idx</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">filename</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="reference internal" href="../_modules/gbrl/learners/base.html#BaseLearner.plot_tree"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#gbrl.learners.base.BaseLearner.plot_tree" title="Link to this definition">¶</a></dt>
 <dd><p>Plots a decision tree and saves it to a file.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -415,7 +417,7 @@ learners and serves as a wrapper for the C++ backend.</p>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="gbrl.learners.base.BaseLearner.predict">
-<span class="property"><span class="k"><span class="pre">abstractmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">predict</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">numpy.ndarray</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">torch.Tensor</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">numpy.ndarray</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">torch.Tensor</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/gbrl/learners/base.html#BaseLearner.predict"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#gbrl.learners.base.BaseLearner.predict" title="Link to this definition"></a></dt>
+<span class="property"><span class="k"><span class="pre">abstractmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">predict</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">numpy.ndarray</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">torch.Tensor</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">numpy.ndarray</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">torch.Tensor</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/gbrl/learners/base.html#BaseLearner.predict"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#gbrl.learners.base.BaseLearner.predict" title="Link to this definition">¶</a></dt>
 <dd><p>Generates predictions using the trained model.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
@@ -429,13 +431,13 @@ learners and serves as a wrapper for the C++ backend.</p>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="gbrl.learners.base.BaseLearner.print_ensemble_metadata">
-<span class="property"><span class="k"><span class="pre">abstractmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">print_ensemble_metadata</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="reference internal" href="../_modules/gbrl/learners/base.html#BaseLearner.print_ensemble_metadata"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#gbrl.learners.base.BaseLearner.print_ensemble_metadata" title="Link to this definition"></a></dt>
+<span class="property"><span class="k"><span class="pre">abstractmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">print_ensemble_metadata</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="reference internal" href="../_modules/gbrl/learners/base.html#BaseLearner.print_ensemble_metadata"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#gbrl.learners.base.BaseLearner.print_ensemble_metadata" title="Link to this definition">¶</a></dt>
 <dd><p>Prints metadata information about the entire ensemble.</p>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="gbrl.learners.base.BaseLearner.print_tree">
-<span class="property"><span class="k"><span class="pre">abstractmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">print_tree</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tree_idx</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="reference internal" href="../_modules/gbrl/learners/base.html#BaseLearner.print_tree"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#gbrl.learners.base.BaseLearner.print_tree" title="Link to this definition"></a></dt>
+<span class="property"><span class="k"><span class="pre">abstractmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">print_tree</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tree_idx</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="reference internal" href="../_modules/gbrl/learners/base.html#BaseLearner.print_tree"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#gbrl.learners.base.BaseLearner.print_tree" title="Link to this definition">¶</a></dt>
 <dd><p>Prints the structure of a specific decision tree.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -446,13 +448,13 @@ learners and serves as a wrapper for the C++ backend.</p>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="gbrl.learners.base.BaseLearner.reset">
-<span class="property"><span class="k"><span class="pre">abstractmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">reset</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="reference internal" href="../_modules/gbrl/learners/base.html#BaseLearner.reset"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#gbrl.learners.base.BaseLearner.reset" title="Link to this definition"></a></dt>
+<span class="property"><span class="k"><span class="pre">abstractmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">reset</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="reference internal" href="../_modules/gbrl/learners/base.html#BaseLearner.reset"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#gbrl.learners.base.BaseLearner.reset" title="Link to this definition">¶</a></dt>
 <dd><p>Resets the model, reinitializing internal states and parameters.</p>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="gbrl.learners.base.BaseLearner.save">
-<span class="property"><span class="k"><span class="pre">abstractmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">save</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">filename</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="reference internal" href="../_modules/gbrl/learners/base.html#BaseLearner.save"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#gbrl.learners.base.BaseLearner.save" title="Link to this definition"></a></dt>
+<span class="property"><span class="k"><span class="pre">abstractmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">save</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">filename</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="reference internal" href="../_modules/gbrl/learners/base.html#BaseLearner.save"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#gbrl.learners.base.BaseLearner.save" title="Link to this definition">¶</a></dt>
 <dd><p>Saves the model to a file.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -463,7 +465,7 @@ learners and serves as a wrapper for the C++ backend.</p>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="gbrl.learners.base.BaseLearner.set_bias">
-<span class="property"><span class="k"><span class="pre">abstractmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">set_bias</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">bias</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">numpy.ndarray</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">torch.Tensor</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">float</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="reference internal" href="../_modules/gbrl/learners/base.html#BaseLearner.set_bias"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#gbrl.learners.base.BaseLearner.set_bias" title="Link to this definition"></a></dt>
+<span class="property"><span class="k"><span class="pre">abstractmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">set_bias</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">bias</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">numpy.ndarray</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">torch.Tensor</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">float</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="reference internal" href="../_modules/gbrl/learners/base.html#BaseLearner.set_bias"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#gbrl.learners.base.BaseLearner.set_bias" title="Link to this definition">¶</a></dt>
 <dd><p>Sets the bias term for the model.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -474,7 +476,7 @@ learners and serves as a wrapper for the C++ backend.</p>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="gbrl.learners.base.BaseLearner.set_device">
-<span class="property"><span class="k"><span class="pre">abstractmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">set_device</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">device</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">torch.device</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="reference internal" href="../_modules/gbrl/learners/base.html#BaseLearner.set_device"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#gbrl.learners.base.BaseLearner.set_device" title="Link to this definition"></a></dt>
+<span class="property"><span class="k"><span class="pre">abstractmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">set_device</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">device</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">torch.device</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="reference internal" href="../_modules/gbrl/learners/base.html#BaseLearner.set_device"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#gbrl.learners.base.BaseLearner.set_device" title="Link to this definition">¶</a></dt>
 <dd><p>Sets the device the model should run on.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -485,7 +487,7 @@ learners and serves as a wrapper for the C++ backend.</p>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="gbrl.learners.base.BaseLearner.set_feature_weights">
-<span class="property"><span class="k"><span class="pre">abstractmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">set_feature_weights</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">feature_weights</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">numpy.ndarray</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">torch.Tensor</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">float</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="reference internal" href="../_modules/gbrl/learners/base.html#BaseLearner.set_feature_weights"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#gbrl.learners.base.BaseLearner.set_feature_weights" title="Link to this definition"></a></dt>
+<span class="property"><span class="k"><span class="pre">abstractmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">set_feature_weights</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">feature_weights</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">numpy.ndarray</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">torch.Tensor</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">float</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="reference internal" href="../_modules/gbrl/learners/base.html#BaseLearner.set_feature_weights"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#gbrl.learners.base.BaseLearner.set_feature_weights" title="Link to this definition">¶</a></dt>
 <dd><p>Sets the feature importance weights.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -496,7 +498,7 @@ learners and serves as a wrapper for the C++ backend.</p>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="gbrl.learners.base.BaseLearner.shap">
-<span class="property"><span class="k"><span class="pre">abstractmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">shap</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">features</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">numpy.ndarray</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">torch.Tensor</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">numpy.ndarray</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">numpy.ndarray</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/gbrl/learners/base.html#BaseLearner.shap"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#gbrl.learners.base.BaseLearner.shap" title="Link to this definition"></a></dt>
+<span class="property"><span class="k"><span class="pre">abstractmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">shap</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">features</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">numpy.ndarray</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">torch.Tensor</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">numpy.ndarray</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">numpy.ndarray</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/gbrl/learners/base.html#BaseLearner.shap"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#gbrl.learners.base.BaseLearner.shap" title="Link to this definition">¶</a></dt>
 <dd><p>Computes SHAP values for the entire model.</p>
 <p>Uses Linear tree shap for each tree in the ensemble (sequentially)
 Implementation based on - <a class="reference external" href="https://github.com/yupbank/linear_tree_shap">https://github.com/yupbank/linear_tree_shap</a>
@@ -515,15 +517,13 @@ See Linear TreeShap, Yu et al, 2023, <a class="reference external" href="https:/
 
 <dl class="py method">
 <dt class="sig sig-object py" id="gbrl.learners.base.BaseLearner.step">
-<span class="sig-name descname"><span class="pre">step</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">inputs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">numpy.ndarray</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">torch.Tensor</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="reference internal" href="../_modules/gbrl/learners/base.html#BaseLearner.step"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#gbrl.learners.base.BaseLearner.step" title="Link to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">step</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">inputs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">numpy.ndarray</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">torch.Tensor</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="reference internal" href="../_modules/gbrl/learners/base.html#BaseLearner.step"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#gbrl.learners.base.BaseLearner.step" title="Link to this definition">¶</a></dt>
 <dd><p>Performs a single update step using provided gradients.</p>
-<p>The feature mapping is derived, validated and published by
-_ensure_feature_mapping(), so that an invalid batch is never stored.</p>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="gbrl.learners.base.BaseLearner.transform_data">
-<span class="sig-name descname"><span class="pre">transform_data</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">numpy.ndarray</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">torch.Tensor</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">numpy.ndarray</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">str</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span></span><a class="reference internal" href="../_modules/gbrl/learners/base.html#BaseLearner.transform_data"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#gbrl.learners.base.BaseLearner.transform_data" title="Link to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">transform_data</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">numpy.ndarray</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">torch.Tensor</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">numpy.ndarray</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">str</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span></span><a class="reference internal" href="../_modules/gbrl/learners/base.html#BaseLearner.transform_data"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#gbrl.learners.base.BaseLearner.transform_data" title="Link to this definition">¶</a></dt>
 <dd><p>Transforms input data to match the model’s expected format.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -534,7 +534,7 @@ _ensure_feature_mapping(), so that an invalid batch is never stored.</p>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="gbrl.learners.base.BaseLearner.tree_shap">
-<span class="property"><span class="k"><span class="pre">abstractmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">tree_shap</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tree_idx</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">features</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">numpy.ndarray</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">torch.Tensor</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">numpy.ndarray</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">numpy.ndarray</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/gbrl/learners/base.html#BaseLearner.tree_shap"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#gbrl.learners.base.BaseLearner.tree_shap" title="Link to this definition"></a></dt>
+<span class="property"><span class="k"><span class="pre">abstractmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">tree_shap</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tree_idx</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">features</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">numpy.ndarray</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">torch.Tensor</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">numpy.ndarray</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">numpy.ndarray</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/gbrl/learners/base.html#BaseLearner.tree_shap"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#gbrl.learners.base.BaseLearner.tree_shap" title="Link to this definition">¶</a></dt>
 <dd><p>Computes SHAP values for a specific tree.</p>
 <p>Implementation based on - <a class="reference external" href="https://github.com/yupbank/linear_tree_shap">https://github.com/yupbank/linear_tree_shap</a>
 See Linear TreeShap, Yu et al, 2023, <a class="reference external" href="https://arxiv.org/pdf/2209.08192">https://arxiv.org/pdf/2209.08192</a>
@@ -556,35 +556,31 @@ See Linear TreeShap, Yu et al, 2023, <a class="reference external" href="https:/
 
 </section>
 
+</div>
+      <nav class="pagination" aria-label="Related pages">
+        <a href="index.html">← Learners</a>
+        <a href="gbt_learner.html">GBTLearner →</a>
+      </nav>
+    </main>
+  </div>
 
-           </div>
-          </div>
-          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="index.html" class="btn btn-neutral float-left" title="Learners" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="gbt_learner.html" class="btn btn-neutral float-right" title="GBTLearner" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+
+<footer>
+  <div class="wrap">
+    <div class="attribution">
+      <a href="https://www.nvidia.com/">
+        <img src="../_static/nvidia-logo-horiz-rgb-1c-blk-for-screen.svg" alt="NVIDIA" width="142" height="49">
+      </a>
+      <small>Copyright © 2024-2026, NVIDIA Corporation.</small>
+      <small>GBRL is available under the <a href="https://github.com/NVlabs/gbrl/blob/master/LICENSE">NVIDIA MIT License</a>.</small>
     </div>
-
-  <hr/>
-
-  <div role="contentinfo">
-    <p>&#169; Copyright 2024-2026, NVIDIA Corporation.</p>
+    <a href="../quickstart.html">Docs</a>
+    <a href="https://github.com/NVlabs/gbrl/issues">Issues</a>
+    <a href="https://github.com/NVlabs/gbrl">GitHub <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <use href="#external"/>
+</svg></a>
   </div>
-
-  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
-    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
-    provided by <a href="https://readthedocs.org">Read the Docs</a>.
-   
-
 </footer>
-        </div>
-      </div>
-    </section>
-  </div>
-  <script>
-      jQuery(function () {
-          SphinxRtdTheme.Navigation.enable(true);
-      });
-  </script> 
 
-</body>
+  </body>
 </html>

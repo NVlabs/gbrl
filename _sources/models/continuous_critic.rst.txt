@@ -5,5 +5,6 @@ GBRL model designed for continuous-action Q-learning tasks. Outputs parameterize
 
 .. autoclass:: gbrl.models.critic.ContinuousCritic
    :members:
+   :special-members: __call__
    :undoc-members:
    :show-inheritance:

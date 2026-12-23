@@ -1,9 +1,29 @@
 Models
 ======
 
-This section documents high-level models that wrap one or more learners to expose a complete API for training, evaluation, and gradient boosting operations in reinforcement learning and supervised settings.
+Import model classes from ``gbrl.models``. Use :doc:`base_gbt` to look up
+shared methods such as ``shap``, ``get_tree`` and ``set_device``.
+See :doc:`../configuration` for constructor settings.
 
-Each model inherits from a common base interface (`BaseGBT`) and typically contains logic for managing boosting steps, SHAP explanations, device movement, and gradient tracking.
+.. list-table::
+   :header-rows: 1
+
+   * - Task
+     - Class
+   * - Regression or custom gradients
+     - :doc:`gbt`
+   * - Discrete policy logits
+     - :doc:`parametric_actor`
+   * - Continuous actions with a Gaussian policy
+     - :doc:`gaussian_actor`
+   * - Policy and reward value
+     - :doc:`actor_critic`
+   * - Policy, reward value and cost value
+     - :ref:`CostActorCritic <cost-actor-critic>`
+   * - Action values for discrete actions
+     - :doc:`discrete_critic`
+   * - Parameters of a continuous-action value function
+     - :doc:`continuous_critic`
 
 .. toctree::
    :maxdepth: 1

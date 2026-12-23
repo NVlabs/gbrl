@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="./">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+<title>Model configuration — GBRL 1.2.0 documentation</title>
+
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=d75fae25" />
+    <link rel="stylesheet" type="text/css" href="_static/basic.css?v=29da98fa" />
+    <link rel="stylesheet" type="text/css" href="_static/site.css?v=94c7a1f6" />
+    <script src="_static/documentation_options.js?v=6efca38a"></script>
+    <script src="_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script defer="defer" src="_static/site.js?v=da2f39f1"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="Split-RL" href="split_rl.html" />
+    <link rel="prev" title="Examples" href="examples.html" />
+<link rel="icon" type="image/svg+xml" sizes="any" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMiIgaGVpZ2h0PSIzMiIgdmlld0JveD0iMCAwIDMyIDMyIiBzaGFwZS1yZW5kZXJpbmc9ImNyaXNwRWRnZXMiPgogIDxwYXRoIGZpbGw9IiNiNGVmNTYiIGQ9Ik0xNCAxaDR2NGg0djRoNHY0aC01djNoNXY0aDR2NUgxOHY2aC00di02SDJ2LTVoNHYtNGg1di0zSDZWOWg0VjVoNHoiLz4KICA8cGF0aCBmaWxsPSIjNDliOTgxIiBkPSJNMTYgNWgydjRoNHY0aC00djRoNHY0aDR2NGgtOHY2aC0yeiIvPgo8L3N2Zz4K">
+
+<noscript>
+  <style>
+    .menu, .contents, .switch, .copy, .searchbox { display: none; }
+    @media (max-width: 1010px) {
+      .masthead { position: static; }
+      .bar { height: auto; flex-wrap: wrap; padding-block: 12px; gap: 12px; }
+      .github { margin-left: auto; }
+      #navigation { position: static; display: flex; flex-wrap: wrap; order: 1; gap: 12px; padding: 0; border: 0; box-shadow: none; }
+      #chapters { display: block; }
+    }
+  </style>
+</noscript>
+
+  </head><body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <g id="search"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></g>
+    <path id="menu" d="M3 6h18M3 12h18M3 18h18"/>
+    <path id="arrow" d="M4 12h16m-7-7 7 7-7 7"/>
+    <path id="external" d="M5 19 19 5M6 5h13v13"/>
+    <path id="down" d="m5 9 7 7 7-7"/>
+    <path id="notebook" d="M5 3h15v18H5ZM3 7h4m-4 5h4m-4 5h4m4-9h5m-5 4h5"/>
+    <path id="github" stroke="none" fill="currentColor" d="M12 .7a11.6 11.6 0 0 0-3.67 22.6c.58.1.79-.25.79-.56v-2.18c-3.23.7-3.91-1.37-3.91-1.37-.53-1.34-1.3-1.7-1.3-1.7-1.05-.72.08-.7.08-.7 1.16.08 1.78 1.19 1.78 1.19 1.04 1.77 2.72 1.26 3.38.96.11-.75.41-1.26.74-1.55-2.58-.29-5.29-1.29-5.29-5.74 0-1.27.45-2.31 1.19-3.12-.12-.29-.52-1.48.11-3.08 0 0 .98-.31 3.2 1.19a11.2 11.2 0 0 1 5.82 0c2.22-1.5 3.19-1.19 3.19-1.19.64 1.6.24 2.79.12 3.08.74.81 1.19 1.85 1.19 3.12 0 4.46-2.72 5.44-5.31 5.73.42.36.79 1.07.79 2.16v3.2c0 .31.21.67.8.56A11.6 11.6 0 0 0 12 .7Z"/>
+    <g id="copy"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v9a1 1 0 0 0 1 1h1"/></g>
+    <path id="terminal" d="m4 6 6 6-6 6m9 0h7"/>
+    <path id="check" d="m4 12 5 5L20 6"/>
+    <g id="tree"><rect x="9" y="2" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="16" y="16" width="6" height="6" rx="1"/><path d="M12 8v4m-7 4v-4h14v4"/></g>
+    <g id="chip"><rect x="5" y="5" width="14" height="14" rx="2"/><path d="M9 9h6v6H9zM9 2v3m6-3v3m-6 14v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3"/></g>
+    <path id="code" d="m7 7-5 5 5 5m10-10 5 5-5 5m-3-14-4 18"/>
+  </defs>
+</svg>
+<a class="skip" href="#main">Skip to content</a>
+<header class="masthead">
+  <div class="wrap bar">
+    <a class="brand" href="index.html">
+      <img class="nvidia" src="_static/nvidia-logo-horiz-rgb-wht-for-screen.svg" alt="NVIDIA" width="142" height="49">
+      <img class="tree" src="_static/mark.svg" alt="" width="32" height="32">GBRL
+    </a>
+    <button class="menu" aria-label="Menu" aria-controls="navigation" aria-expanded="false"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <use href="#menu"/>
+</svg></button>
+    <nav aria-label="Main" id="navigation">
+      
+        <a href="index.html">Overview</a>
+      
+        <a href="quickstart.html">Docs</a>
+      
+        <a href="tutorial.html">Tutorial</a>
+      
+        <a href="examples.html">Examples</a>
+      
+        <a href="split_rl.html">Split-RL</a>
+      
+      <a href="index.html#citation">Cite</a>
+    </nav>
+    <form class="searchbox" role="search" action="search.html">
+      <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <use href="#search"/>
+</svg>
+      <input type="search" name="q" placeholder="Search" aria-label="Search docs" required>
+      <kbd>/</kbd>
+    </form>
+    <a class="github" href="https://github.com/NVlabs/gbrl" aria-label="GBRL on GitHub"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <use href="#github"/>
+</svg><span>GitHub</span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <use href="#external"/>
+</svg></a>
+  </div>
+</header>
+
+
+  <div class="wrap docs">
+    <nav class="sidebar" aria-label="Documentation">
+      <button class="contents" aria-expanded="false" aria-controls="chapters">Documentation <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <use href="#down"/>
+</svg></button>
+      <div id="chapters">
+        <p class="caption" role="heading"><span class="caption-text">User guide</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="quickstart.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="quickstart.html#source-compilation">Source Compilation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="tutorial.html">Train a tree policy with GBRL</a></li>
+<li class="toctree-l1"><a class="reference internal" href="examples.html">Examples</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Model configuration</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#observations-and-outputs">Observations and outputs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#tree-structure">Tree structure</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#optimizers-and-schedules">Optimizers and schedules</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#split-scoring-and-feature-weights">Split scoring and feature weights</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#monotonic-constraints">Monotonic constraints</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#working-with-trained-ensembles">Working with trained ensembles</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="split_rl.html">Split-RL</a></li>
+<li class="toctree-l1"><a class="reference internal" href="features.html">Feature Support Matrix</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">API reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="models/index.html">Models</a></li>
+<li class="toctree-l1"><a class="reference internal" href="learners/index.html">Learners</a></li>
+</ul>
+
+        <a href="genindex.html">General index</a>
+      </div>
+    </nav>
+    <main id="main" class="article" role="main">
+      <div class="eyebrow">GBRL &nbsp;/&nbsp; v1.2.0</div>
+      <div class="body">
+  <section id="model-configuration">
+<h1>Model configuration<a class="headerlink" href="#model-configuration" title="Link to this heading">¶</a></h1>
+<p>Start with the <a class="reference internal" href="models/index.html"><span class="doc">model guide</span></a> to choose a class. The
+<a class="reference internal" href="quickstart.html"><span class="doc">Quickstart</span></a> gives a working constructor. All indices below start at zero.</p>
+<section id="observations-and-outputs">
+<h2>Observations and outputs<a class="headerlink" href="#observations-and-outputs" title="Link to this heading">¶</a></h2>
+<ul class="simple">
+<li><p>Use a two-dimensional batch with shape <code class="docutils literal notranslate"><span class="pre">(n_samples,</span> <span class="pre">input_dim)</span></code>.
+Represent one observation as <code class="docutils literal notranslate"><span class="pre">(1,</span> <span class="pre">input_dim)</span></code> and a single feature as
+<code class="docutils literal notranslate"><span class="pre">(n_samples,</span> <span class="pre">1)</span></code>. Use float32 for numerical inputs and gradients.</p></li>
+<li><p>With <code class="docutils literal notranslate"><span class="pre">tensor=True</span></code>, the default, predictions are PyTorch tensors.
+For NumPy inference use <code class="docutils literal notranslate"><span class="pre">model(x,</span> <span class="pre">requires_grad=False,</span> <span class="pre">tensor=False)</span></code>.
+For scalar regression, reshape predictions to the target shape before
+subtraction. Combining a vector with a column can produce a square matrix.</p></li>
+<li><p>To predict with just the first three trees, use <code class="docutils literal notranslate"><span class="pre">start_idx=0,</span> <span class="pre">stop_idx=3</span></code>
+in the model call. A prediction stop index of zero or None uses the
+remaining trees. Optimizer indices instead refer to output columns.</p></li>
+</ul>
+</section>
+<section id="tree-structure">
+<h2>Tree structure<a class="headerlink" href="#tree-structure" title="Link to this heading">¶</a></h2>
+<p>Pass these keys in <code class="docutils literal notranslate"><span class="pre">tree_struct</span></code>.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Key</p></th>
+<th class="head"><p>Effect</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">grow_policy</span></code></p></td>
+<td><p>Greedy trees choose a split per node. Oblivious trees share the
+split across all nodes at a depth. Use <code class="docutils literal notranslate"><span class="pre">&quot;greedy&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;oblivious&quot;</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">max_depth</span></code></p></td>
+<td><p>Integer from 0 to 30, default 4. Start small, as the number of
+possible leaves doubles at each level.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">n_bins</span></code></p></td>
+<td><p>Number of candidates per numerical feature.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">min_data_in_leaf</span></code></p></td>
+<td><p>Minimum number of training samples in a leaf.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">par_th</span></code></p></td>
+<td><p>Sample threshold for CPU parallelism.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="optimizers-and-schedules">
+<h2>Optimizers and schedules<a class="headerlink" href="#optimizers-and-schedules" title="Link to this heading">¶</a></h2>
+<p>Set <code class="docutils literal notranslate"><span class="pre">algo</span></code> to <code class="docutils literal notranslate"><span class="pre">&quot;SGD&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;Adam&quot;</span></code> and choose a positive <code class="docutils literal notranslate"><span class="pre">lr</span></code>.
+Each optimizer covers the half-open range <code class="docutils literal notranslate"><span class="pre">[start_idx,</span> <span class="pre">stop_idx)</span></code>.
+Ranges cannot overlap. For a shared actor with two logits, a reward critic
+and a cost critic, use ranges <code class="docutils literal notranslate"><span class="pre">[0,</span> <span class="pre">2)</span></code>, <code class="docutils literal notranslate"><span class="pre">[2,</span> <span class="pre">3)</span></code> and <code class="docutils literal notranslate"><span class="pre">[3,</span> <span class="pre">4)</span></code>.
+Separate ensembles number their own outputs from zero.</p>
+<p>The default constant schedule uses the same rate for every tree.
+For <code class="docutils literal notranslate"><span class="pre">scheduler=&quot;Linear&quot;</span></code>, set a positive final rate <code class="docutils literal notranslate"><span class="pre">stop_lr</span></code> and an
+integer <code class="docutils literal notranslate"><span class="pre">T</span> <span class="pre">&gt;=</span> <span class="pre">1</span></code>. The rate for zero-based tree index <code class="docutils literal notranslate"><span class="pre">t</span></code> is
+<code class="docutils literal notranslate"><span class="pre">lr</span> <span class="pre">+</span> <span class="pre">min(t</span> <span class="pre">/</span> <span class="pre">T,</span> <span class="pre">1)</span> <span class="pre">*</span> <span class="pre">(stop_lr</span> <span class="pre">-</span> <span class="pre">lr)</span></code>. With <code class="docutils literal notranslate"><span class="pre">T=1</span></code> only the first
+tree uses the initial rate. Both decreasing and increasing schedules work.
+See <a class="reference internal" href="features.html"><span class="doc">Feature Support Matrix</span></a> for hardware limits.</p>
+</section>
+<section id="split-scoring-and-feature-weights">
+<h2>Split scoring and feature weights<a class="headerlink" href="#split-scoring-and-feature-weights" title="Link to this heading">¶</a></h2>
+<p>The <code class="docutils literal notranslate"><span class="pre">params</span></code> dictionary controls the following options.</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">split_score_func</span></code> selects <code class="docutils literal notranslate"><span class="pre">&quot;Cosine&quot;</span></code> (default) or <code class="docutils literal notranslate"><span class="pre">&quot;L2&quot;</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">generator_type</span></code> selects <code class="docutils literal notranslate"><span class="pre">&quot;Quantile&quot;</span></code> (default) or <code class="docutils literal notranslate"><span class="pre">&quot;Uniform&quot;</span></code>
+for candidate thresholds.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">feature_weights</span></code> assigns nonnegative multipliers to split scores in
+original input-column order. The default weight is one.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">control_variates=True</span></code> enables gradient variance reduction for
+single-objective training on CPU.</p></li>
+<li><p>For <code class="docutils literal notranslate"><span class="pre">n_objs</span></code>, <code class="docutils literal notranslate"><span class="pre">lambda_objs</span></code> and <code class="docutils literal notranslate"><span class="pre">lambda_penalty</span></code>, see <a class="reference internal" href="split_rl.html"><span class="doc">Split-RL</span></a>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">validate_obj_labels</span></code> checks that each guidance label is an integer
+from 0 through <code class="docutils literal notranslate"><span class="pre">n_objs</span> <span class="pre">-</span> <span class="pre">1</span></code>. Value checks default to on for CPU and off
+for CUDA to avoid synchronizing every update. Enable them when debugging
+GPU inputs. GBRL always checks the label vector’s shape.</p></li>
+</ul>
+</section>
+<section id="monotonic-constraints">
+<h2>Monotonic constraints<a class="headerlink" href="#monotonic-constraints" title="Link to this heading">¶</a></h2>
+<p>Set <code class="docutils literal notranslate"><span class="pre">params[&quot;monotonic_constraints&quot;]</span></code> to a mapping from numeric feature
+indices to pairs of direction and output indices. For example,
+<code class="docutils literal notranslate"><span class="pre">{0:</span> <span class="pre">(&quot;increasing&quot;,</span> <span class="pre">0),</span> <span class="pre">1:</span> <span class="pre">(&quot;decreasing&quot;,</span> <span class="pre">[0,</span> <span class="pre">1])}</span></code> specifies two
+constraints. Directions also accept <code class="docutils literal notranslate"><span class="pre">&quot;+&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">1</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;-&quot;</span></code> and <code class="docutils literal notranslate"><span class="pre">-1</span></code>.</p>
+<p>Use oblivious trees and SGD for every optimizer. Actor-critic constraints
+apply to policy outputs. Multi-objective constraints apply to objective 0.
+MultiGBTLearner, including separate actor-critic ensembles, does not
+support constraints. Compression and distillation are unavailable for
+constrained models.</p>
+<p>During scoring, GBRL pools child means that would violate the required
+ordering. After fitting, it projects the leaf values onto the set of
+monotone values using Dykstra’s cyclic projections. If the iteration limit
+is reached, a cleanup pass enforces the ordering and GBRL warns that the
+projection may be approximate. See the <a class="reference internal" href="examples.html"><span class="doc">worked example</span></a>.</p>
+</section>
+<section id="working-with-trained-ensembles">
+<h2>Working with trained ensembles<a class="headerlink" href="#working-with-trained-ensembles" title="Link to this heading">¶</a></h2>
+<p>Use <code class="docutils literal notranslate"><span class="pre">get_num_trees()</span></code> to check ensemble size, <code class="docutils literal notranslate"><span class="pre">get_device()</span></code> to check
+placement and <code class="docutils literal notranslate"><span class="pre">set_device(&quot;cuda&quot;)</span></code> to move a compatible model. Requesting
+unavailable CUDA or moving Adam to CUDA raises an error. See
+<a class="reference internal" href="examples.html"><span class="doc">Examples</span></a> for checkpoints, SHAP, tree transfer and export.</p>
+<p>Compression is experimental. Distillation attaches a student model, which
+restricts operations including ranged prediction, SHAP, saving and export.
+Keep an unmodified checkpoint if you need these operations later.</p>
+</section>
+</section>
+
+</div>
+      <nav class="pagination" aria-label="Related pages">
+        <a href="examples.html">← Examples</a>
+        <a href="split_rl.html">Split-RL →</a>
+      </nav>
+    </main>
+  </div>
+
+
+<footer>
+  <div class="wrap">
+    <div class="attribution">
+      <a href="https://www.nvidia.com/">
+        <img src="_static/nvidia-logo-horiz-rgb-1c-blk-for-screen.svg" alt="NVIDIA" width="142" height="49">
+      </a>
+      <small>Copyright © 2024-2026, NVIDIA Corporation.</small>
+      <small>GBRL is available under the <a href="https://github.com/NVlabs/gbrl/blob/master/LICENSE">NVIDIA MIT License</a>.</small>
+    </div>
+    <a href="quickstart.html">Docs</a>
+    <a href="https://github.com/NVlabs/gbrl/issues">Issues</a>
+    <a href="https://github.com/NVlabs/gbrl">GitHub <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <use href="#external"/>
+</svg></a>
+  </div>
+</footer>
+
+  </body>
+</html>

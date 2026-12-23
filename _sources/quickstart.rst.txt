@@ -3,32 +3,58 @@ Quickstart
 
 Prerequisites
 -------------
-Python 3.9 or higher
 
-CUDA 12 runtime libraries (for GPU-enabled installation)
+Use Python 3.9–3.13 in a fresh virtual environment. The examples run on CPU.
+For the CartPole notebook you will also need Gymnasium.
 
 Installation
 ------------
-GBRL provides pre-compiled binaries for easy installation. Choose **one** of the following options:
 
-**CPU-only installation** (default):
+Install **one** package in the environment that will run your code. Both
+packages provide the same ``gbrl`` import.
 
-.. code-block:: console
+**CPU**
 
-   pip install gbrl
+.. code-block:: bash
 
-**GPU-enabled installation** (requires CUDA 12 runtime libraries):
+   python -m pip install gbrl
 
-.. code-block:: console
+**NVIDIA GPU** (CUDA 11–13)
 
-   pip install gbrl-gpu
+.. code-block:: bash
 
-Verify installation:
+   python -m pip install gbrl-gpu
+
+Check the installed version and device support from Python.
 
 .. code-block:: python
 
    import gbrl
-   print(gbrl.cuda_available())  # Should return True if GPU installation succeeded
+   from gbrl.common.utils import cuda_usable
+
+   print("GBRL", gbrl.__version__)
+   print("Built with CUDA", gbrl.cuda_available())
+   print("CUDA ready", cuda_usable())
+
+A CPU installation prints ``False`` for both CUDA checks. A CUDA build also
+needs a GPU visible to PyTorch. If only the first CUDA check succeeds, use
+``device="cpu"`` until the driver and PyTorch installation can access the GPU.
+The :doc:`split_rl` examples require GBRL 1.2.0 or later.
+
+Train your first model
+----------------------
+
+Fit ten small trees to a step function. Each row has one numeric feature.
+The first four predictions should be close to zero and the last four close
+to one.
+
+.. literalinclude:: examples/first_model.py
+   :language: python
+
+:download:`Download first_model.py <examples/first_model.py>`
+
+Next, try the :doc:`CartPole tutorial <tutorial>` or run a
+:doc:`standalone policy update <examples>` without installing Gymnasium.
 
 Source Compilation
 ==================
@@ -36,130 +62,69 @@ Source Compilation
 Prerequisites
 -------------
 
-- Python 3.9 or higher
-- LLVM/OpenMP (macOS)
-- CUDA Toolkit 11 or 12 (optional, for GPU acceleration; requires NVCC)
-- Graphviz (Optional)
+Use a C++14 compiler with OpenMP, Python development headers and Git.
+The Python build installs CMake and pybind11. For GPU builds install the
+CUDA Toolkit including ``nvcc``. The default build looks for CUDA on Linux
+and Windows and otherwise builds for CPU.
 
 Platform-specific Dependencies
 ------------------------------
 
+Linux
+~~~~~
+
+Install GCC or Clang with OpenMP. For a CUDA build, check that
+``nvcc --version`` works. If needed, set ``CUDACXX`` to the full path to
+``nvcc`` before installing.
+
 macOS
-~~~~~~
+~~~~~
 
-GBRL requires LLVM and OpenMP. These can be installed using Homebrew:
+Install the CPU toolchain and point CMake at Homebrew's LLVM and OpenMP.
 
-.. code-block:: console
+.. code-block:: bash
 
-   brew install libomp llvm
+   brew install llvm libomp
+   export CC="$(brew --prefix llvm)/bin/clang"
+   export CXX="$(brew --prefix llvm)/bin/clang++"
+   export CMAKE_PREFIX_PATH="$(brew --prefix libomp):$(brew --prefix llvm)"
 
+.. _cuda:
 
-CUDA
-~~~~ 
+Windows
+~~~~~~~
 
-GBRL compiles CUDA and requires NVCC (source compilation supports CUDA 11 and above). 
-
-Ensure that ``CUDA_PATH`` is set. Verify that NVCC exists by running the command
-
-.. code-block:: console
-   
-   nvcc --version
-
-And set ``CUDACXX`` to the location of NVCC.
-
-.. note:: 
-
-   CUDA installation via Anaconda may not install the full CUDAToolkit.  
-   
-   Make sure that Anaconda is up-to-date and run ``conda install cuda -c nvidia`` to install the full CUDAToolkit.
-
-   Anaconda might still cause issues with CUDA. In such case, set ``CUDACXX`` and ``CUDA_PATH`` to the non-conda location. For example on Linux, the non-conda location of NVCC can be found by running ``which nvcc`` while Anaconda is deactivated.
-
-.. note::
-
-   For integration with Microsoft Visual Studio, copy the following files:
-
-   .. code-block:: console
-
-      CUDA <cuda_version>.props
-      CUDA <cuda_version>.targets
-      CUDA <cuda_version>.xml
-      Nvda.Build.CudaTasks.v<cuda_version>.dll
-      cudart.lib
-
-
-   into ``<visual studio path>\BuildTools\MSBuild\Microsoft\VC\<visual studio version>\BuildCustomizations`` for Visual Studio 2019 or into 
-   ``<visual studio path>\2022\Community\MSBuild\Microsoft\VC\v170\BuildCustomizations`` for Visual Studio 2022. ``<visual studio path>`` is often found at ``C:\Program Files\Microsoft Visual Studio``.  
-   The CUDA files are often found in ``<cuda_path>\extras\visual_studio_integration\MSBuildExtensions``, where ``<cuda_path>`` is often found at ``C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\<cuda version>``.
-
+Use a Visual Studio Developer PowerShell with the C++ build tools.
+For CUDA, install the toolkit with Visual Studio integration and check
+that ``$env:CUDA_PATH`` points to the toolkit. To select its compiler
+explicitly, set ``$env:CUDACXX = "$env:CUDA_PATH\\bin\\nvcc.exe"``.
 
 Installation
 ------------
-Advanced users who wish to compile GBRL from source should follow these instructions.
 
-Clone the GBRL repository and install:
+.. code-block:: bash
 
-.. code-block:: console
-
-   git clone <gbrl-repo-url>
+   git clone https://github.com/NVlabs/gbrl.git
    cd gbrl
-   pip install .
+   python -m pip install .
 
-Environment Variables
-~~~~~~~~~~~~~~~~~~~~~
+.. _environment-variables:
 
-After installation, you may need to set environment variables to ensure that your system correctly locates all necessary files. Here are examples of setting these variables for different operating systems.
+To force a CPU build, set ``CPU_ONLY=1`` in the environment before installing.
+In PowerShell use ``$env:CPU_ONLY = "1"``. Run the installation check from
+outside the source directory so the checkout does not shadow the installed package.
 
-### Windows PowerShell using Visual Studio 16 2019 and CUDA 12.4
+.. _graphviz-optional:
 
-.. code-block:: console
+Optional: tree plotting with Graphviz
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-   # PowerShell script to set environment variables
-   $env:CMAKE_GENERATOR = "Visual Studio 16 2019" # Adjust version as necessary
-   $env:VS160COMNTOOLS = "C:\Program Files (x86)\Microsoft Visual Studio\2019\BuildTools\Common7\Tools"  # Adjust path as necessary
-   $env:CUDA_PATH = "C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v12.4"
-   $env:CUDA_PATH_V12_4 = $env:CUDA_PATH  # Adjust CUDA version as necessary
-   $env:PATH = "$env:CUDA_PATH\bin;$env:PATH"
-   $env:INCLUDE = "$env:CUDA_PATH\include;$env:INCLUDE"
-   $env:LIB = "$env:CUDA_PATH\lib\x64;$env:LIB"
-   $env:CUDACXX = "$env:CUDA_PATH\bin\nvcc.exe"
-
-### macOS
+To enable ``model.plot_tree``, install the
+`Graphviz <https://graphviz.org/download/>`__ development libraries and headers.
+Set ``USE_GRAPHVIZ=1`` before installing. If CMake cannot find Graphviz, add its
+installation prefix to ``CMAKE_PREFIX_PATH``. The build fails if you request
+Graphviz and it cannot be found. You can use ``model.print_tree(0)`` without it.
 
 .. code-block:: bash
 
-   export PATH="$(brew --prefix llvm)/bin:$PATH"
-   export LDFLAGS="-L$(brew --prefix libomp)/lib -L$(brew --prefix llvm)/lib -L$(brew --prefix llvm)/lib/c++ -Wl,-rpath,$(brew --prefix llvm)/lib/c++"
-   export CPPFLAGS="-I$(brew --prefix libomp)/include -I$(brew --prefix llvm)/include"
-   export CC="$(brew --prefix llvm)/bin/clang"
-   export CXX="$(brew --prefix llvm)/bin/clang++"
-   export DYLD_LIBRARY_PATH="$(brew --prefix llvm)/lib:$(brew --prefix libomp)/lib"
-
-### Linux
-
-.. code-block:: bash
-
-   export CUDA_HOME=/usr/local/cuda
-   export PATH=$PATH:$CUDA_HOME/bin:/usr/local/bin
-   export CUDACXX=$CUDA_HOME/bin/nvcc
-   export CC=/usr/bin/gcc
-   export CXX=/usr/bin/g++
-
-Explanation:
-- `CMAKE_GENERATOR` and `CMAKE_GENERATOR_PLATFORM` are used by CMake to specify the build system.
-- `CUDA_PATH` (or `CUDA_HOME` for consistency with CUDA-related tools) specifies the location of the CUDA Toolkit.
-- `PATH` is updated to include the CUDA binaries.
-- `INCLUDE` and `LIB` are updated to include CUDA headers and libraries.
-- `CUDACXX` specifies the location of, NVCC, the CUDA compiler.
-
-
-Graphviz (Optional)
-~~~~~~~~~~~~~~~~~~~
-
-To enable tree visualization, ensure  `Graphviz <https://graphviz.org/download//>`__  and its development headers are installed and in path before compiling.
-
-
-
-
-
- 
+   USE_GRAPHVIZ=1 python -m pip install .

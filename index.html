@@ -1,206 +1,351 @@
-
-
 <!DOCTYPE html>
-<html class="writer-html5" lang="en" data-content_root="./">
-<head>
-  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Welcome to GBRL’s documentation! &mdash; GBRL 1.1.9 documentation</title>
-      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
-      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
+<html lang="en" data-content_root="./">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-  
-      <script src="_static/jquery.js?v=5d32c60e"></script>
-      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="_static/documentation_options.js?v=7b68ca77"></script>
-      <script src="_static/doctools.js?v=fd6eb6e6"></script>
-      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
-    <script src="_static/js/theme.js"></script>
+<title>Gradient Boosting Reinforcement Learning — GBRL</title>
+
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=d75fae25" />
+    <link rel="stylesheet" type="text/css" href="_static/basic.css?v=29da98fa" />
+    <link rel="stylesheet" type="text/css" href="_static/site.css?v=94c7a1f6" />
+    <script src="_static/documentation_options.js?v=6efca38a"></script>
+    <script src="_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script defer="defer" src="_static/site.js?v=da2f39f1"></script>
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
-    <link rel="next" title="Quickstart" href="quickstart.html" /> 
-</head>
+    <link rel="next" title="Quickstart" href="quickstart.html" />
+<link rel="icon" type="image/svg+xml" sizes="any" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMiIgaGVpZ2h0PSIzMiIgdmlld0JveD0iMCAwIDMyIDMyIiBzaGFwZS1yZW5kZXJpbmc9ImNyaXNwRWRnZXMiPgogIDxwYXRoIGZpbGw9IiNiNGVmNTYiIGQ9Ik0xNCAxaDR2NGg0djRoNHY0aC01djNoNXY0aDR2NUgxOHY2aC00di02SDJ2LTVoNHYtNGg1di0zSDZWOWg0VjVoNHoiLz4KICA8cGF0aCBmaWxsPSIjNDliOTgxIiBkPSJNMTYgNWgydjRoNHY0aC00djRoNHY0aDR2NGgtOHY2aC0yeiIvPgo8L3N2Zz4K">
 
-<body class="wy-body-for-nav"> 
-  <div class="wy-grid-for-nav">
-    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
-      <div class="wy-side-scroll">
-        <div class="wy-side-nav-search" >
+<meta name="description" content="Train tree-based reinforcement learning policies and value functions with GBRL on CPU or CUDA. Explore Split-RL for competing objectives.">
 
-          
-          
-          <a href="#" class="icon icon-home">
-            GBRL
-          </a>
-<div role="search">
-  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
-    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
-    <input type="hidden" name="check_keywords" value="yes" />
-    <input type="hidden" name="area" value="default" />
-  </form>
-</div>
-        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
-              <p class="caption" role="heading"><span class="caption-text">User Guide:</span></p>
-<ul>
-<li class="toctree-l1"><a class="reference internal" href="quickstart.html">Quickstart</a></li>
-<li class="toctree-l1"><a class="reference internal" href="quickstart.html#source-compilation">Source Compilation</a></li>
-<li class="toctree-l1"><a class="reference internal" href="examples.html">Examples</a></li>
-</ul>
-<p class="caption" role="heading"><span class="caption-text">Documentation:</span></p>
-<ul>
-<li class="toctree-l1"><a class="reference internal" href="models/index.html">Models</a></li>
-<li class="toctree-l1"><a class="reference internal" href="learners/index.html">Learners</a></li>
-</ul>
+<noscript>
+  <style>
+    .menu, .contents, .switch, .copy, .searchbox { display: none; }
+    @media (max-width: 1010px) {
+      .masthead { position: static; }
+      .bar { height: auto; flex-wrap: wrap; padding-block: 12px; gap: 12px; }
+      .github { margin-left: auto; }
+      #navigation { position: static; display: flex; flex-wrap: wrap; order: 1; gap: 12px; padding: 0; border: 0; box-shadow: none; }
+      #chapters { display: block; }
+    }
+  </style>
+</noscript>
 
-        </div>
-      </div>
+  </head><body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <g id="search"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></g>
+    <path id="menu" d="M3 6h18M3 12h18M3 18h18"/>
+    <path id="arrow" d="M4 12h16m-7-7 7 7-7 7"/>
+    <path id="external" d="M5 19 19 5M6 5h13v13"/>
+    <path id="down" d="m5 9 7 7 7-7"/>
+    <path id="notebook" d="M5 3h15v18H5ZM3 7h4m-4 5h4m-4 5h4m4-9h5m-5 4h5"/>
+    <path id="github" stroke="none" fill="currentColor" d="M12 .7a11.6 11.6 0 0 0-3.67 22.6c.58.1.79-.25.79-.56v-2.18c-3.23.7-3.91-1.37-3.91-1.37-.53-1.34-1.3-1.7-1.3-1.7-1.05-.72.08-.7.08-.7 1.16.08 1.78 1.19 1.78 1.19 1.04 1.77 2.72 1.26 3.38.96.11-.75.41-1.26.74-1.55-2.58-.29-5.29-1.29-5.29-5.74 0-1.27.45-2.31 1.19-3.12-.12-.29-.52-1.48.11-3.08 0 0 .98-.31 3.2 1.19a11.2 11.2 0 0 1 5.82 0c2.22-1.5 3.19-1.19 3.19-1.19.64 1.6.24 2.79.12 3.08.74.81 1.19 1.85 1.19 3.12 0 4.46-2.72 5.44-5.31 5.73.42.36.79 1.07.79 2.16v3.2c0 .31.21.67.8.56A11.6 11.6 0 0 0 12 .7Z"/>
+    <g id="copy"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v9a1 1 0 0 0 1 1h1"/></g>
+    <path id="terminal" d="m4 6 6 6-6 6m9 0h7"/>
+    <path id="check" d="m4 12 5 5L20 6"/>
+    <g id="tree"><rect x="9" y="2" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="16" y="16" width="6" height="6" rx="1"/><path d="M12 8v4m-7 4v-4h14v4"/></g>
+    <g id="chip"><rect x="5" y="5" width="14" height="14" rx="2"/><path d="M9 9h6v6H9zM9 2v3m6-3v3m-6 14v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3"/></g>
+    <path id="code" d="m7 7-5 5 5 5m10-10 5 5-5 5m-3-14-4 18"/>
+  </defs>
+</svg>
+<a class="skip" href="#main">Skip to content</a>
+<header class="masthead">
+  <div class="wrap bar">
+    <a class="brand" href="#">
+      <img class="nvidia" src="_static/nvidia-logo-horiz-rgb-wht-for-screen.svg" alt="NVIDIA" width="142" height="49">
+      <img class="tree" src="_static/mark.svg" alt="" width="32" height="32">GBRL
+    </a>
+    <button class="menu" aria-label="Menu" aria-controls="navigation" aria-expanded="false"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <use href="#menu"/>
+</svg></button>
+    <nav aria-label="Main" id="navigation">
+      
+        <a href="#" aria-current="page">Overview</a>
+      
+        <a href="quickstart.html">Docs</a>
+      
+        <a href="tutorial.html">Tutorial</a>
+      
+        <a href="examples.html">Examples</a>
+      
+        <a href="split_rl.html">Split-RL</a>
+      
+      <a href="#citation">Cite</a>
     </nav>
-
-    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
-          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="#">GBRL</a>
-      </nav>
-
-      <div class="wy-nav-content">
-        <div class="rst-content">
-          <div role="navigation" aria-label="Page navigation">
-  <ul class="wy-breadcrumbs">
-      <li><a href="#" class="icon icon-home" aria-label="Home"></a></li>
-      <li class="breadcrumb-item active">Welcome to GBRL’s documentation!</li>
-      <li class="wy-breadcrumbs-aside">
-              <a href="https://github.com///blob/index.rst" class="fa fa-github"> Edit on GitHub</a>
-      </li>
-  </ul>
-  <hr/>
-</div>
-          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
-           <div itemprop="articleBody">
-             
-  <section id="welcome-to-gbrl-s-documentation">
-<h1>Welcome to GBRL’s documentation!<a class="headerlink" href="#welcome-to-gbrl-s-documentation" title="Link to this heading"></a></h1>
-<p>GBRL is a Python-based Gradient Boosting Trees (GBT) library, similar to popular packages such as <a class="reference external" href="https://xgboost.readthedocs.io/en/stable/">XGBoost</a> , <a class="reference external" href="https://catboost.ai/">CatBoost</a> , but specifically designed and optimized for reinforcement learning (RL). GBRL is implemented in C++/CUDA aimed to seamlessly integrate within popular RL libraries.</p>
-<section id="feature-support-matrix">
-<h2>Feature Support Matrix<a class="headerlink" href="#feature-support-matrix" title="Link to this heading"></a></h2>
-<p>The following table summarizes feature availability by tree type and device:</p>
-<table class="docutils align-default">
-<thead>
-<tr class="row-odd"><th class="head"><p>Feature</p></th>
-<th class="head"><p>Greedy CPU</p></th>
-<th class="head"><p>Greedy GPU</p></th>
-<th class="head"><p>Oblivious CPU</p></th>
-<th class="head"><p>Oblivious GPU</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p>Tree Fitting</p></td>
-<td><p>✓</p></td>
-<td><p>✓</p></td>
-<td><p>✓</p></td>
-<td><p>✓</p></td>
-</tr>
-<tr class="row-odd"><td><p>Monotonic Constraints</p></td>
-<td><p>✗</p></td>
-<td><p>✗</p></td>
-<td><p>✓ (SGD only)</p></td>
-<td><p>✓ (SGD only)</p></td>
-</tr>
-<tr class="row-even"><td><p>Linear LR Scheduler</p></td>
-<td><p>✓</p></td>
-<td><p>✗</p></td>
-<td><p>✓</p></td>
-<td><p>✓</p></td>
-</tr>
-<tr class="row-odd"><td><p>Constant LR Scheduler</p></td>
-<td><p>✓</p></td>
-<td><p>✓</p></td>
-<td><p>✓</p></td>
-<td><p>✓</p></td>
-</tr>
-<tr class="row-even"><td><p>ADAM Optimizer</p></td>
-<td><p>✓</p></td>
-<td><p>✗</p></td>
-<td><p>✓</p></td>
-<td><p>✗</p></td>
-</tr>
-<tr class="row-odd"><td><p>SGD Optimizer</p></td>
-<td><p>✓</p></td>
-<td><p>✓</p></td>
-<td><p>✓</p></td>
-<td><p>✓</p></td>
-</tr>
-<tr class="row-even"><td><p>Control Variates</p></td>
-<td><p>✓</p></td>
-<td><p>✗</p></td>
-<td><p>✓</p></td>
-<td><p>✗</p></td>
-</tr>
-</tbody>
-</table>
-<div class="admonition note">
-<p class="admonition-title">Note</p>
-<p>Monotonic constraints apply to the output dimensions covered by the optimizer
-(<code class="docutils literal notranslate"><span class="pre">start_idx</span></code> to <code class="docutils literal notranslate"><span class="pre">stop_idx-1</span></code>). They require <strong>SGD</strong>: GBRL raises a <code class="docutils literal notranslate"><span class="pre">ValueError</span></code>
-if <em>any</em> optimizer on the model uses Adam, and <code class="docutils literal notranslate"><span class="pre">MultiGBTLearner</span></code> does not support
-them at all. See <a class="reference internal" href="examples.html"><span class="doc">Examples</span></a> for details.</p>
-</div>
-<div class="toctree-wrapper compound">
-<p class="caption" role="heading"><span class="caption-text">User Guide:</span></p>
-<ul>
-<li class="toctree-l1"><a class="reference internal" href="quickstart.html">Quickstart</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="quickstart.html#prerequisites">Prerequisites</a></li>
-<li class="toctree-l2"><a class="reference internal" href="quickstart.html#installation">Installation</a></li>
-</ul>
-</li>
-<li class="toctree-l1"><a class="reference internal" href="quickstart.html#source-compilation">Source Compilation</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="quickstart.html#id1">Prerequisites</a></li>
-<li class="toctree-l2"><a class="reference internal" href="quickstart.html#platform-specific-dependencies">Platform-specific Dependencies</a></li>
-<li class="toctree-l2"><a class="reference internal" href="quickstart.html#id2">Installation</a></li>
-</ul>
-</li>
-<li class="toctree-l1"><a class="reference internal" href="examples.html">Examples</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="examples.html#basic-usage-training-saving-loading-copying">Basic Usage: Training, Saving, Loading, Copying</a></li>
-<li class="toctree-l2"><a class="reference internal" href="examples.html#rl-using-gbrl">RL using GBRL</a></li>
-<li class="toctree-l2"><a class="reference internal" href="examples.html#explainability">Explainability</a></li>
-<li class="toctree-l2"><a class="reference internal" href="examples.html#learning-rate-schedulers">Learning Rate Schedulers</a></li>
-<li class="toctree-l2"><a class="reference internal" href="examples.html#monotonic-constraints">Monotonic Constraints</a></li>
-</ul>
-</li>
-</ul>
-</div>
-<div class="toctree-wrapper compound">
-</div>
-</section>
-</section>
-
-
-           </div>
-          </div>
-          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="quickstart.html" class="btn btn-neutral float-right" title="Quickstart" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
-    </div>
-
-  <hr/>
-
-  <div role="contentinfo">
-    <p>&#169; Copyright 2024-2026, NVIDIA Corporation.</p>
+    <form class="searchbox" role="search" action="search.html">
+      <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <use href="#search"/>
+</svg>
+      <input type="search" name="q" placeholder="Search" aria-label="Search docs" required>
+      <kbd>/</kbd>
+    </form>
+    <a class="github" href="https://github.com/NVlabs/gbrl" aria-label="GBRL on GitHub"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <use href="#github"/>
+</svg><span>GitHub</span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <use href="#external"/>
+</svg></a>
   </div>
+</header>
 
-  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
-    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
-    provided by <a href="https://readthedocs.org">Read the Docs</a>.
-   
 
-</footer>
-        </div>
+  <main id="main" role="main"><section class="stage">
+  <div class="hero wrap">
+    <div class="intro">
+      <a class="release" href="#split-rl"><span>New</span> Split-RL for competing objectives <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <use href="#arrow"/>
+</svg></a>
+      <h1>Gradient Boosting <em>Reinforcement Learning</em></h1>
+      <p>Train policies and value functions with gradient-boosted decision trees. GBRL brings a C++ and CUDA backend to your Python training loop.</p>
+      <div class="actions">
+        <a class="button primary" href="quickstart.html">Get started <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <use href="#arrow"/>
+</svg></a>
+        <a class="button" href="tutorial.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <use href="#notebook"/>
+</svg> Open tutorial</a>
       </div>
-    </section>
+    </div>
   </div>
-  <script>
-      jQuery(function () {
-          SphinxRtdTheme.Navigation.enable(true);
-      });
-  </script> 
+  <canvas class="forest" width="360" height="220" aria-hidden="true"></canvas>
+  <script defer src="_static/forest.js"></script>
+</section>
 
-</body>
+<section class="wrap install" aria-label="Quick install">
+  <div class="install-title"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <use href="#terminal"/>
+</svg><h2>Quick install</h2></div>
+  <div class="switch" role="group" aria-label="Choose installation">
+    <button aria-pressed="true" data-package="gbrl">CPU</button>
+    <button aria-pressed="false" data-package="gbrl-gpu">GPU</button>
+  </div>
+  <div class="command">
+    <code id="command">pip install gbrl</code>
+    <button class="copy" aria-label="Copy install command"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <use href="#copy"/>
+</svg><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <use href="#check"/>
+</svg></button>
+    <span role="status"></span>
+  </div>
+  <a href="quickstart.html#installation">Installation guide <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <use href="#arrow"/>
+</svg></a>
+</section>
+
+<section class="wrap features" aria-label="Key features">
+  <div>
+    <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <use href="#tree"/>
+</svg>
+    <h2>Tree-based policies</h2>
+    <p>Train a policy and a value function in the same tree ensemble, or give each its own trees.</p>
+    <a href="models/actor_critic.html">Actor-critic models <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <use href="#arrow"/>
+</svg></a>
+  </div>
+  <div>
+    <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <use href="#chip"/>
+</svg>
+    <h2>CPU and CUDA</h2>
+    <p>Build greedy or oblivious trees with a C++ backend that runs on CPUs and NVIDIA GPUs.</p>
+    <a id="feature-support-matrix" href="features.html">Feature support <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <use href="#arrow"/>
+</svg></a>
+  </div>
+  <div>
+    <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <use href="#code"/>
+</svg>
+    <h2>PyTorch integration</h2>
+    <p>Compute gradients with autograd, then add a tree with each call to <code>step()</code> in your training loop.</p>
+    <a href="examples.html">Training examples <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <use href="#arrow"/>
+</svg></a>
+  </div>
+</section>
+
+<section class="spotlight" id="split-rl">
+  <div class="wrap">
+    <div>
+      <div class="eyebrow">NeurIPS 2026</div>
+      <h2>Split-RL</h2>
+      <p>The ice is faster. Would you take it with a fragile crate on board?</p>
+      <p>A sensor tells the robot when it’s carrying a crate. Split-RL uses that signal to teach the robot when to take the shortcut. Try moving the ice to the other side of the map.</p>
+      <div class="actions">
+        <a class="button primary" href="https://github.com/NVlabs/split_rl"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <use href="#github"/>
+</svg> Agents and experiments <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <use href="#external"/>
+</svg></a>
+        <a href="split_rl.html">Run the example <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <use href="#arrow"/>
+</svg></a>
+      </div>
+    </div>
+    <figure class="fork-demo">
+  <div class="fork-controls">
+    <label>Robot<select name="load"><option value="1">Loaded</option><option value="0">Empty</option></select></label>
+    <label>Ice<select name="ice"><option value="1">Upper</option><option value="-1">Lower</option></select></label>
+    <label>1 s queue<select name="queue"><option value="1">Lower</option><option value="-1">Upper</option></select></label>
+  </div>
+  <svg viewBox="0 0 600 316" role="img" aria-label="A loaded robot should cross the lower wooden bridge to reach the depot.">
+    <defs>
+      <g id="fir">
+        <ellipse cx="3" cy="0" rx="18" ry="5" fill="#286560" opacity=".13"/>
+        <path d="M0 0V-14" stroke="#675849" stroke-width="5"/>
+        <path d="M-17-6L-8-22H-13L0-49L13-22H8L17-6Z" fill="#196352"/>
+        <path d="M0-49V-6H17L8-22H13Z" fill="#103e39"/>
+        <path d="M-9-30L0-49L9-30L1-35L-2-31L-4-34Z" fill="white"/>
+      </g>
+      <g id="pines">
+        <use href="#fir" transform="translate(31 -10) scale(.78)"/>
+        <use href="#fir" transform="scale(1.23)"/>
+        <use href="#fir" transform="translate(18 7) scale(.65)"/>
+      </g>
+      <pattern id="planks" width="15" height="46" patternUnits="userSpaceOnUse">
+        <path fill="#dea662" stroke="#935732" stroke-width="2" d="M0 0H15V46H0Z"/>
+        <path d="M5 2V43" stroke="#f7ce92" stroke-width="3"/>
+      </pattern>
+      <path id="fork-path" d="M86 158C145 158 122 83 211 83H385C465 83 449 158 516 158"/>
+      <g id="track">
+        <use href="#fork-path" stroke="#c2d4ca" stroke-width="36"/>
+        <use href="#fork-path" stroke="#fffdf4" stroke-width="31"/>
+      </g>
+    </defs>
+    <path fill="#e3f2ee" d="M0 0H600V316H0Z"/>
+    <path fill="#cbe4db" d="M0 120Q96 126 134 60T245 0H0ZM390 316Q492 179 600 210V316ZM400 0Q476 84 600 94V0ZM0 219Q84 190 160 316H0Z"/>
+    <path d="M290-30C242 58 344 105 298 170S324 292 302 365" fill="none" stroke="#fff" stroke-width="104"/>
+    <path d="M290-30C242 58 344 105 298 170S324 292 302 365" fill="none" stroke="#68b8c9" stroke-width="88"/>
+    <path d="M274 46Q281 73 304 112T277 210M334 138Q333 157 318 181M305 258L315 294" stroke="#398ba7" fill="none" stroke-linecap="round" stroke-width="10" opacity=".6"/>
+    <path d="M297 120l6 14m-27 37l9-16m24 42l9-15m-4-70l4 9m-20 165l4 15" stroke="white" stroke-width="4" stroke-linecap="round" opacity=".8"/>
+    <use href="#pines" x="35" y="84"/><use href="#pines" x="112" y="58"/>
+    <use href="#pines" x="467" y="60"/><use href="#pines" x="544" y="91"/>
+    <use href="#pines" x="32" y="282"/><use href="#pines" x="113" y="313"/>
+    <use href="#pines" x="460" y="297"/><use href="#pines" x="543" y="263"/>
+    <use href="#fir" x="196" y="191"/><use href="#fir" x="411" y="178"/>
+    <g fill="none"><use href="#track"/><use href="#track" transform="translate(0 316) scale(1 -1)"/></g>
+    <g class="bridges">
+      <path d="M235 59L267 54L309 60L342 54L368 68L361 109L310 104L277 112L229 104Z" stroke="white" stroke-width="4" fill="#b3ebff"/>
+      <path d="M242 97l34-36m11 44l41-44m-28 43l23-25m13 21l23-24" stroke="white" stroke-width="5" opacity=".9"/>
+      <rect x="225" y="210" width="150" height="46" rx="4" fill="url(#planks)" stroke="#875332" stroke-width="3"/>
+      <path d="M219 214H381M219 252H381" stroke="#724426" stroke-width="5" stroke-linecap="round"/>
+    </g>
+    <g fill="none" stroke-linecap="round" stroke-dasharray="6 13" stroke-width="6" stroke="#93a8a4">
+      <use href="#fork-path" class="upper-track"/>
+      <use href="#fork-path" class="lower-track" transform="translate(0 316) scale(1 -1)" stroke="#08704e" stroke-width="9"/>
+    </g>
+    <g transform="translate(69 157)" stroke="#103e39" stroke-width="4">
+      <rect x="-28" y="-13" width="60" height="37" rx="11" fill="#b4ef56"/>
+      <rect x="4" y="-7" width="29" height="16" rx="6" fill="#103e39"/>
+      <path d="M13-2V4M24-2V4" stroke="white"/>
+      <circle cx="-12" cy="23" r="9" fill="#fff"/><circle cx="20" cy="23" r="9" fill="#fff"/>
+      <g class="crate" stroke="#824017" stroke-width="3">
+        <rect x="-26" y="-44" width="34" height="31" rx="2" fill="#ffb459"/>
+        <path d="M-25-43L7-14M-25-14L7-43"/>
+      </g>
+    </g>
+    <g transform="translate(535 151)" stroke="#173f38" stroke-width="4" stroke-linejoin="round">
+      <path d="M-32 30V-8L0-28L32-8V30Z" fill="#fff4d7"/>
+      <path d="M-39-6L0-36L39-6L34 0L0-24L-34 0Z" fill="#ed8540"/>
+      <path d="M-16 30V-4H16V30Z" fill="#326450"/>
+      <path d="M0-36V-61" /><path fill="#eb7735" stroke="none" d="M2-62L29-54L2-46Z"/>
+    </g>
+    <g text-anchor="middle" font-size="22" font-weight="650" fill="#fff">
+      <rect x="201" y="9" width="198" height="38" rx="19" fill="#103e39"/>
+      <text class="upper-time" x="300" y="36">Ice · 4 s</text>
+      <rect x="201" y="269" width="198" height="38" rx="19" fill="#103e39"/>
+      <text class="lower-time" x="300" y="296">Bridge · 7 s</text>
+    </g>
+  </svg>
+  <figcaption aria-live="polite">
+    <strong>Label 1 · Protect the crate</strong>
+    <span>Take the lower route. The bridge takes 3 seconds longer, but the crate is safe.</span>
+    <div class="fork-odds">
+      <b>Chance of taking the lower route after one update</b>
+      <div>GBT<output>50.0%</output></div>
+      <div>Split-RL<output>62.2%</output></div>
+    </div>
+  </figcaption>
+</figure>
+  </div>
+</section>
+
+<section class="wrap citations" id="citation">
+  <h2>Cite GBRL or Split-RL</h2>
+  <p>For the tree library, cite GBRL (ICML 2025). For the Split-RL method, agents or experiments, cite Split-RL (NeurIPS 2026).</p>
+  
+    <article>
+      <span class="eyebrow">ICML 2025</span>
+      <div>
+        <h3><a href="https://arxiv.org/abs/2407.08250">Gradient Boosting Reinforcement Learning <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <use href="#external"/>
+</svg></a></h3>
+        <a class="paper-code" href="https://github.com/NVlabs/gbrl"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <use href="#github"/>
+</svg> NVlabs/gbrl</a> · Tree library
+      </div>
+      <details>
+        <summary>BibTeX <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <use href="#down"/>
+</svg></summary>
+        <div class="highlight"><pre><code>@inproceedings{fuhrer2025gradient,
+  title={Gradient Boosting Reinforcement Learning},
+  author={Benjamin Fuhrer and Chen Tessler and Gal Dalal},
+  booktitle={Forty-second International Conference on Machine Learning},
+  year={2025},
+  url={https://arxiv.org/abs/2407.08250}
+}</code></pre></div>
+      </details>
+    </article>
+  
+    <article>
+      <span class="eyebrow">NeurIPS 2026</span>
+      <div>
+        <h3><a href="https://arxiv.org/abs/2611.34799">Split-RL: Local Conflict Resolution in Reinforcement Learning <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <use href="#external"/>
+</svg></a></h3>
+        <a class="paper-code" href="https://github.com/NVlabs/split_rl"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <use href="#github"/>
+</svg> NVlabs/split_rl</a> · Agents and scripts to reproduce the paper
+      </div>
+      <details>
+        <summary>BibTeX <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <use href="#down"/>
+</svg></summary>
+        <div class="highlight"><pre><code>@inproceedings{fuhrer2026splitrl,
+  title={Split-{RL}: Local Conflict Resolution in Reinforcement Learning},
+  author={Benjamin Fuhrer and Chen Tessler and Gal Dalal},
+  booktitle={The Fortieth Annual Conference on Neural Information Processing Systems},
+  year={2026},
+  url={https://arxiv.org/abs/2611.34799}
+}</code></pre></div>
+      </details>
+    </article>
+  
+</section></main>
+
+
+<footer>
+  <div class="wrap">
+    <div class="attribution">
+      <a href="https://www.nvidia.com/">
+        <img src="_static/nvidia-logo-horiz-rgb-1c-blk-for-screen.svg" alt="NVIDIA" width="142" height="49">
+      </a>
+      <small>Copyright © 2024-2026, NVIDIA Corporation.</small>
+      <small>GBRL is available under the <a href="https://github.com/NVlabs/gbrl/blob/master/LICENSE">NVIDIA MIT License</a>.</small>
+    </div>
+    <a href="quickstart.html">Docs</a>
+    <a href="https://github.com/NVlabs/gbrl/issues">Issues</a>
+    <a href="https://github.com/NVlabs/gbrl">GitHub <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <use href="#external"/>
+</svg></a>
+  </div>
+</footer>
+
+  </body>
 </html>
