@@ -239,6 +239,28 @@ class Fitter {
             int tree_depth,
             int start_leaf_idx
         );
+        
+        /**
+         * @brief Initialize multi-objective fields on a TreeNode
+         * 
+         * Computes per-objective densities from labels and conflict rho
+         * from per-objective mean gradients for the given node. Only the policy
+         * outputs enter conflict_rho (critic columns have no objectives).
+         * 
+         * @param node TreeNode to initialize
+         * @param parent Parent node; an empty node inherits its densities
+         *        (nullptr for the root)
+         * @param dataset Training dataset with the build gradients (stacked:
+         *        [n_objs, n_samples, output_dim]), the per-sample objective labels
+         *        (or nullptr) and the objective used when labels are absent
+         * @param metadata Ensemble metadata (n_objs, output_dim, policy_dim)
+         */
+        static void init_node_multi_obj(
+            TreeNode *node,
+            const TreeNode *parent,
+            const dataSet *dataset,
+            const ensembleMetaData *metadata
+        );
 };
 
 #endif // FITTER_H

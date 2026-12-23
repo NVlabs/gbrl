@@ -1,0 +1,102 @@
+{% extends "!layout.html" %}
+{% set home = pagename == root_doc %}
+{% set repo = 'https://github.com/NVlabs/gbrl' %}
+{% set split_repo = 'https://github.com/NVlabs/split_rl' %}
+{% set code_repo = split_repo if pagename == 'split_rl' else repo %}
+
+{% macro icon(name) -%}
+<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <use href="#{{ name }}"/>
+</svg>
+{%- endmacro %}
+
+{% block htmltitle %}
+<title>{{ title|striptags|e }} — GBRL{% if not home %} {{ release }} documentation{% endif %}</title>
+{% endblock %}
+{% block extrahead %}
+<link rel="icon" type="image/svg+xml" sizes="any" href="data:image/svg+xml;base64,{{ tree_icon_b64 }}">
+{% if home %}
+<meta name="description" content="Train tree-based reinforcement learning policies and value functions with GBRL on CPU or CUDA. Explore Split-RL for competing objectives.">
+{% endif %}
+<noscript>
+  <style>
+    .menu, .contents, .switch, .copy, .searchbox { display: none; }
+    @media (max-width: 1010px) {
+      .masthead { position: static; }
+      .bar { height: auto; flex-wrap: wrap; padding-block: 12px; gap: 12px; }
+      .github { margin-left: auto; }
+      #navigation { position: static; display: flex; flex-wrap: wrap; order: 1; gap: 12px; padding: 0; border: 0; box-shadow: none; }
+      #chapters { display: block; }
+    }
+  </style>
+</noscript>
+{% endblock %}
+
+{% block header %}
+{% include 'icons.svg' %}
+<a class="skip" href="#main">Skip to content</a>
+<header class="masthead">
+  <div class="wrap bar">
+    <a class="brand" href="{{ pathto(root_doc) }}">
+      <img class="nvidia" src="{{ pathto('_static/nvidia-logo-horiz-rgb-wht-for-screen.svg', 1) }}" alt="NVIDIA" width="142" height="49">
+      <img class="tree" src="{{ pathto('_static/mark.svg', 1) }}" alt="" width="32" height="32">GBRL
+    </a>
+    <button class="menu" aria-label="Menu" aria-controls="navigation" aria-expanded="false">{{ icon('menu') }}</button>
+    <nav aria-label="Main" id="navigation">
+      {% for label, page in [('Overview', root_doc), ('Docs', 'quickstart'), ('Tutorial', 'tutorial'), ('Examples', 'examples'), ('Split-RL', 'split_rl')] %}
+        <a href="{{ pathto(page) }}"{% if pagename == page %} aria-current="page"{% endif %}>{{ label }}</a>
+      {% endfor %}
+      <a href="{{ "" if home else pathto(root_doc) }}#citation">Cite</a>
+    </nav>
+    <form class="searchbox" role="search" action="{{ pathto('search') }}">
+      {{ icon('search') }}
+      <input type="search" name="q" placeholder="Search" aria-label="Search docs" required>
+      <kbd>/</kbd>
+    </form>
+    <a class="github" href="{{ code_repo }}" aria-label="{{ 'Split-RL' if pagename == 'split_rl' else 'GBRL' }} on GitHub">{{ icon('github') }}<span>GitHub</span>{{ icon('external') }}</a>
+  </div>
+</header>
+{% endblock %}
+
+{% block relbar1 %}{% endblock %}
+{% block relbar2 %}{% endblock %}
+{% block content %}
+{% if home %}
+  <main id="main" role="main">{% include "home.html" %}</main>
+{% else %}
+  <div class="wrap docs">
+    <nav class="sidebar" aria-label="Documentation">
+      <button class="contents" aria-expanded="false" aria-controls="chapters">Documentation {{ icon('down') }}</button>
+      <div id="chapters">
+        {{ toctree(maxdepth=2, collapse=true, includehidden=true) }}
+        <a href="{{ pathto('genindex') }}">General index</a>
+      </div>
+    </nav>
+    <main id="main" class="article" role="main">
+      <div class="eyebrow">GBRL &nbsp;/&nbsp; v{{ release }}</div>
+      <div class="body">{% block body %}{% endblock %}</div>
+      <nav class="pagination" aria-label="Related pages">
+        {% if prev %}<a href="{{ prev.link }}">← {{ 'Overview' if prev.link == pathto(root_doc) else prev.title }}</a>{% endif %}
+        {% if next %}<a href="{{ next.link }}">{{ next.title }} →</a>{% endif %}
+      </nav>
+    </main>
+  </div>
+{% endif %}
+{% endblock %}
+
+{% block footer %}
+<footer>
+  <div class="wrap">
+    <div class="attribution">
+      <a href="https://www.nvidia.com/">
+        <img src="{{ pathto('_static/nvidia-logo-horiz-rgb-1c-blk-for-screen.svg', 1) }}" alt="NVIDIA" width="142" height="49">
+      </a>
+      <small>Copyright © {{ copyright }}.</small>
+      <small>GBRL is available under the <a href="{{ repo }}/blob/master/LICENSE">NVIDIA MIT License</a>.</small>
+    </div>
+    <a href="{{ pathto('quickstart') }}">Docs</a>
+    <a href="{{ repo }}/issues">Issues</a>
+    <a href="{{ code_repo }}">GitHub {{ icon('external') }}</a>
+  </div>
+</footer>
+{% endblock %}

@@ -65,7 +65,16 @@ jobs:
         pip install .
 
 
-    - name: Run tests 
+    - name: Check CPU examples and notebook cells
+      if: matrix.os == 'ubuntu-latest'
+      env:
+        MPLBACKEND: Agg
+        OMP_NUM_THREADS: '2'
+      run: |
+        python -m pip install gymnasium
+        python docs/check_examples.py
+
+    - name: Run tests
       run: |
         python -m unittest discover tests
     # - name: Run tests with coverage

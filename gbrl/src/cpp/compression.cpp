@@ -155,7 +155,7 @@ void Compressor::get_representation_matrix_over_leaves(const float *obs, const c
     {
         const int depth = edata->ensemble_info->depths[leaf_idx];
         const int cond_idx = leaf_idx * max_depth;
-        bool passed = false;
+        bool passed = (depth == 0);
         
         // Check conditions from deepest to shallowest
         for (int depth_idx = depth - 1; depth_idx >= 0; --depth_idx){

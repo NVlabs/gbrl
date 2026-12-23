@@ -17,6 +17,44 @@ GBRL features a shared tree-based structure for policy and value functions, sign
 - Optimized Actor-Critic Architecture: GBRL features a shared tree-based structure for policy and value functions. This significantly reduces memory and computational overhead, enabling it to tackle complex, high-dimensional RL problems.
 - Hardware Acceleration: GBRL leverages CUDA for hardware-accelerated computation, ensuring efficiency and speed.
 - Seamless Integration: GBRL is designed for easy integration with popular RL libraries. We implemented GBT-based actor-critic algorithm implementations (A2C, PPO, and AWR) in stable_baselines3 [GBRL_SB3](https://github.com/NVlabs/gbrl_sb3). 
+- Split-RL: Multi-objective gradients, conflict-aware tree splitting, and reward/cost critics for RL with competing objectives.
+
+## Split-RL
+
+A robot can save time by crossing a frozen river. If it’s carrying a
+fragile crate, we’d rather it took the bridge. A load sensor tells us
+when to put the crate first. The robot still has to learn which way
+to turn.
+
+Split-RL uses labels like these to decide where to split a tree and how
+to combine gradients in each leaf. You only need the labels during
+training. The [routing example](docs/examples/split.py) compares Split-RL
+with an MLP and a GBT.
+
+- **Agents and experiments** — [NVlabs/split_rl](https://github.com/NVlabs/split_rl) contains the constrained and offline RL agents, baselines, and scripts to reproduce the paper.
+- **Build your own agent** with the tree models in [NVlabs/gbrl](https://github.com/NVlabs/gbrl). The [Split-RL guide](docs/split_rl.rst) covers split scoring, data shapes, examples, and limitations.
+
+For reward and cost objectives, `CostActorCritic` provides a policy and separate
+reward and cost value estimates. Configure `n_objs`, `lambda_objs`, and `lambda_penalty`, and pass objective labels
+to `step`. The implementation includes CPU and CUDA paths for greedy and
+oblivious trees.
+
+For the Split-RL method, agents, or experiments, cite [Split-RL: Local Conflict Resolution in Reinforcement Learning](https://arxiv.org/abs/2611.34799) (NeurIPS 2026).
+
+<details>
+<summary>Split-RL BibTeX</summary>
+
+```bibtex
+@inproceedings{fuhrer2026splitrl,
+  title={Split-{RL}: Local Conflict Resolution in Reinforcement Learning},
+  author={Benjamin Fuhrer and Chen Tessler and Gal Dalal},
+  booktitle={The Fortieth Annual Conference on Neural Information Processing Systems},
+  year={2026},
+  url={https://arxiv.org/abs/2611.34799}
+}
+```
+
+</details>
 
 ## Performance
 
@@ -26,7 +64,7 @@ The following results, obtained using the `GBRL_SB3` repository, demonstrate the
 
 ## Getting started
 ### Dependencies
-- Python 3.9 or higher
+- Python 3.9 - 3.13
 
 ### Installation
 GBRL provides pre-compiled binaries for easy installation. Choose **one** of the following options:
@@ -34,13 +72,13 @@ GBRL provides pre-compiled binaries for easy installation. Choose **one** of the
 **CPU-only installation** (default):  
 ```pip install gbrl```
 
-**GPU-enabled installation** (requires CUDA 12 runtime libraries):  
+**GPU-enabled installation** (supports CUDA 11 - 13):  
 ```pip install gbrl-gpu```
 
 For further installation details and dependencies see the documentation. 
 
 ### Usage Example
-For a detailed usage example, see `tutorial.ipynb`
+[Read the tutorial](https://nvlabs.github.io/gbrl/tutorial.html) or run [tutorial.ipynb](tutorial.ipynb) with Gymnasium installed. It covers regression, CartPole, SHAP and a Split-RL routing example on CPU.
 
 ## Current Supported Features
 ### Tree Fitting
@@ -52,9 +90,11 @@ For a detailed usage example, see `tutorial.ipynb`
 - Quantile based candidate generation - (CPU/GPU)
 - Supervised learning fitting / Multi-iteration fitting - (CPU/GPU)
     - MultiRMSE loss (only)
+    - All registered optimizers must use SGD (Adam is not supported, on CPU or GPU)
 - Categorical inputs
 - Input feature weights - (CPU/GPU)
 - Monotonic constraints - (CPU/GPU, oblivious trees; the whole model must use SGD, Adam is not allowed on any output)
+- Split-RL multi-objective training - (CPU/GPU, greedy and oblivious trees; trained with `step`, not `fit`; no control variates)
 
 ### GBT Inference
 
@@ -63,7 +103,7 @@ For a detailed usage example, see `tutorial.ipynb`
 - Control Variates (gradient variance reduction technique) - (CPU only)
 - Shared Tree for policy and value function - (CPU/GPU)
 - Linear and constant learning rate scheduler - (CPU/GPU, linear scheduler GPU only for Oblivious trees)
-- Support for up to two different optimizers (e.g., policy/value) - (CPU/GPU if both are SGD)
+- Separate optimizer ranges for policy, reward and cost outputs (use SGD for all outputs on GPU)
 - SHAP value calculation (optimizer-aware; `return_base=True` gives values that reconstruct the prediction)
 
 # Documentation 
@@ -72,19 +112,21 @@ For comprehensive documentation, visit the [GBRL documentation](https://nvlabs.g
 # Contributing
 To contribute to GBRL, please review and sign the Contributor License Agreement (CLA) available at: [https://github.com/NVlabs/gbrl/blob/master/CLA.md](https://github.com/NVlabs/gbrl/blob/master/CLA.md)
 
-# Citation
-``` 
-@inproceedings{
-fuhrer2025gradient,
-title={Gradient Boosting Reinforcement Learning},
-author={Benjamin Fuhrer and Chen Tessler and Gal Dalal},
-booktitle={Forty-second International Conference on Machine Learning},
-year={2025},
-url={https://arxiv.org/abs/2407.08250}
+# Cite GBRL
+
+For the GBRL tree library, cite the [ICML 2025 paper](https://arxiv.org/abs/2407.08250).
+
+```bibtex
+@inproceedings{fuhrer2025gradient,
+  title={Gradient Boosting Reinforcement Learning},
+  author={Benjamin Fuhrer and Chen Tessler and Gal Dalal},
+  booktitle={Forty-second International Conference on Machine Learning},
+  year={2025},
+  url={https://arxiv.org/abs/2407.08250}
 }
 ```
+
 # Licenses
 Copyright © 2024-2026, NVIDIA Corporation. All rights reserved.
 
 This work is made available under the NVIDIA MIT License. Click [here](https://github.com/NVlabs/gbrl/blob/master/LICENSE) to view a copy of this license.
-

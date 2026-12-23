@@ -5,5 +5,6 @@ GBRL model tailored for discrete-action Q-learning tasks. Represents Q-values as
 
 .. autoclass:: gbrl.models.critic.DiscreteCritic
    :members:
+   :special-members: __call__
    :undoc-members:
    :show-inheritance:

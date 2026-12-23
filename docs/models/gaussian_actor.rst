@@ -5,5 +5,6 @@ GBRL model that produces the parameters of a Gaussian policy distribution (mean 
 
 .. autoclass:: gbrl.models.actor.GaussianActor
    :members:
+   :special-members: __call__
    :undoc-members:
    :show-inheritance:

@@ -30,10 +30,10 @@ from typing import Dict, List, Optional, Union
 import numpy as np
 import torch as th
 
-from gbrl.common.utils import (NumericalData, clip_grad_norm, setup_optimizer,
-                               validate_array)
+from gbrl.common.utils import (NumericalData, clip_grad_norm, reshape_objective_gradients,
+                               setup_optimizer, validate_array)
 from gbrl.learners.gbt_learner import GBTLearner
-from gbrl.models.base import BaseGBT
+from gbrl.models.base import BaseGBT, step_inputs, stored_grad
 
 
 class GBTModel(BaseGBT):
@@ -55,7 +55,7 @@ class GBTModel(BaseGBT):
         Args:
             tree_struct (Dict): Dictionary containing
             tree structure information:
-                max_depth (int): maximum tree depth.
+                max_depth (int): maximum tree depth, in [0, 30].
                 grow_policy (str): 'greedy' or 'oblivious'.
                 n_bins (int): number of bins per feature for candidate generation.
                 min_data_in_leaf (int): minimum number of samples in a leaf.
@@ -94,6 +94,13 @@ class GBTModel(BaseGBT):
                 generator_type - (str): candidate generation method "Quantile" or "Uniform".
                 feature_weights - (list[float]): Per-feature multiplication
                 weights used when choosing the best split. Weights should be >= 0
+                Split-RL (multi-objective) parameters, see https://nvlabs.github.io/gbrl/split_rl.html:
+                n_objs (int): number of objectives. Defaults to 1.
+                lambda_objs (list[float]): one weight per objective. Defaults to ones.
+                lambda_penalty (float): conflict/label-impurity split penalty.
+                    Defaults to 1.0; 0.0 disables it.
+                validate_obj_labels (Optional[bool]): validate objective label
+                    values (default: CPU yes, CUDA no).
             verbose (int, optional): verbosity level. Defaults to 0.
             device (str, optional): GBRL device 'cpu' or 'cuda/gpu'. Defaults to 'cpu'.
         """
@@ -128,8 +135,7 @@ class GBTModel(BaseGBT):
             bias = bias[:, np.newaxis]
         self.learner.set_bias(bias.astype(np.single))
 
-    def set_bias_from_targets(self, targets: Union[np.ndarray,
-                                                   th.Tensor]) -> None:
+    def set_bias_from_targets(self, targets: NumericalData) -> None:
         """Sets bias as mean of targets
 
         Args:
@@ -152,6 +158,7 @@ class GBTModel(BaseGBT):
              X: Optional[NumericalData] = None,
              grads: Optional[NumericalData] = None,
              max_grad_norm: Optional[float] = None,
+             obj_labels: Optional[NumericalData] = None,
              ) -> None:
         """
         Perform a boosting step (fits a single tree on the gradients)
@@ -160,24 +167,19 @@ class GBTModel(BaseGBT):
             X (NumericalData): inputs
             max_grad_norm (float, optional): perform gradient clipping by norm. Defaults to None.
             grads (Optional[NumericalData], optional): manually calculated gradients. Defaults to None.
+                Required when n_objs > 1: shape (n_objs, n_samples, output_dim).
+            obj_labels (Optional[NumericalData]): objective labels vector.
 
         """
-        if X is None:
-            assert self.input is not None, ("Cannot update trees without input."
-                                            "Make sure model is called with requires_grad=True")
-            X = self.input
-        n_samples = len(X)
-
+        X, n_samples = step_inputs(X, self.input, self.learner.input_dim)
         if grads is None:
-            assert self.params is not None, "params must be set to compute gradients."
-            assert isinstance(self.params, th.Tensor), "params must be a Tensor to compute gradients."
-            assert self.params.grad is not None, "params.grad must be set to compute gradients."
-            grads = self.params.grad.detach() * n_samples
-
+            grads = stored_grad(self.params, n_samples)
+        if self.learner.n_objs > 1:
+            grads = reshape_objective_gradients(grads, self.learner.n_objs, n_samples,
+                                                self.learner.output_dim)
         grads = clip_grad_norm(grads, max_grad_norm)
         validate_array(grads)
-        self.learner.step(inputs=X, grads=grads)
-
+        self.learner.step(inputs=X, grads=grads, obj_labels=obj_labels)
         self.grads = grads
         self.input = None
 
@@ -212,28 +214,28 @@ class GBTModel(BaseGBT):
             GBRL instance
         """
         instance = cls.__new__(cls)
+        BaseGBT.__init__(instance)
         instance.learner = GBTLearner.load(load_name, device)
-        instance.params = None
         return instance
 
-    def __call__(self, X: Union[th.Tensor, np.ndarray],
+    def __call__(self, X: NumericalData,
                  requires_grad: bool = True, start_idx: Optional[int] = None,
-                 stop_idx: Optional[int] = None, tensor: bool = True) -> Union[th.Tensor, np.ndarray]:
+                 stop_idx: Optional[int] = None, tensor: bool = True) -> NumericalData:
         """
         Returns GBRL's output as either a Tensor or a numpy array. if
         `requires_grad=True` then stores differentiable parameters
         in self.params. Return type/device is identical to the input type/device.
 
         Args:
-            X (Union[th.Tensor, np.ndarray]): Input
+            X (NumericalData): Input
             requires_grad (bool, optional). Defaults to True.
             start_idx (int, optional): start tree index for prediction. Defaults to 0.
-            stop_idx (_type_, optional): stop tree index for prediction
+            stop_idx (int, optional): stop tree index for prediction
             (uses all trees in the ensemble if set to 0). Defaults to None.
             tensor (bool, optional): Return PyTorch Tensor, False returns a numpy array. Defaults to True.
 
         Returns:
-            Union[th.Tensor, np.ndarray]: Returns model predictions
+            NumericalData: Returns model predictions
         """
         y_pred = self.learner.predict(X, requires_grad, start_idx, stop_idx, tensor)
         if requires_grad:
